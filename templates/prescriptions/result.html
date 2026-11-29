@@ -13,7 +13,7 @@
         <span>&rsaquo;</span>
         <span style="color: var(--primary);">Intelligence & Verification</span>
       </div>
-      <h1 style="font-size: 1.85rem; font-weight: 800; letter-spacing: -0.02em; color: #FFFFFF;">
+      <h1 style="font-size: 1.85rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text-main);">
         Prescription Intelligence
       </h1>
       <p style="color: var(--text-muted); font-size: 0.92rem;">
@@ -21,50 +21,51 @@
       </p>
     </div>
     
-    <div class="result-actions-grid" style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+    <div class="result-actions-grid" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
       <!-- Voice Prescription Briefing Button -->
-      <button type="button" class="btn btn-outline-primary btn-sm" id="toggleAudioBarBtn" onclick="toggleAudioBar()" style="display: inline-flex; align-items: center; gap: 0.4rem; border-color: rgba(0, 229, 255, 0.4); box-shadow: 0 0 15px rgba(0, 229, 255, 0.15);">
-        <span style="font-size: 1rem;">🎧</span>
-        <span>Listen (ऑडियो सुनें)</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="toggleAudioBarBtn" onclick="toggleAudioBar()" style="display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-mono); font-size: 0.78rem;">
+        <span>🎧</span>
+        <span>Listen (ऑडियो)</span>
       </button>
 
       <!-- 1-Click WhatsApp Share Button -->
-      <button type="button" class="btn btn-secondary btn-sm" onclick="shareOnWhatsApp()" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3);">
-        <span style="font-size: 0.95rem;">📲</span>
-        <span>WhatsApp Share</span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="shareOnWhatsApp()" style="display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-mono); font-size: 0.78rem;">
+        <span>📲</span>
+        <span>WhatsApp</span>
       </button>
 
       <!-- Print / PDF Export Button -->
-      <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()" style="display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-mono); font-size: 0.78rem;">
         <span>🖨️</span>
         <span>Print</span>
       </button>
 
       <!-- Doctor's Visit Handover Report -->
-      <a href="{{ url_for('prescriptions.doctor_report', prescription_id=prescription.id) }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(139, 92, 246, 0.15); color: #C084FC; border: 1px solid rgba(139, 92, 246, 0.3);">
+      <a href="{{ url_for('prescriptions.doctor_report', prescription_id=prescription.id) }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-mono); font-size: 0.78rem;">
         <span>📋</span>
         <span>Doctor's Report</span>
       </a>
 
-      <a href="{{ url_for('pharmacy.index') }}" class="btn btn-outline-primary btn-sm">
+      <a href="{{ url_for('pharmacy.index') }}" class="btn btn-secondary btn-sm" style="font-family: var(--font-mono); font-size: 0.78rem;">
         📍 Pharmacies
       </a>
 
-      <a href="{{ url_for('prescriptions.upload') }}" class="btn btn-secondary btn-sm">
-        + Scan Another
+      <a href="{{ url_for('prescriptions.upload') }}" class="btn-ticket btn-ticket-primary" style="font-size: 0.78rem; padding: 0.45rem 0.95rem;">
+        <span>+ SCAN ANOTHER</span>
+        <span class="btn-ticket-arrow">↗</span>
       </a>
     </div>
   </div>
 
   <!-- AI AUDIO PRESCRIPTION PLAYER BAR -->
-  <div id="aiAudioPlayerBar" style="display: none; margin-bottom: 1.5rem; padding: 1.25rem 1.5rem; background: linear-gradient(135deg, rgba(14, 20, 36, 0.98) 0%, rgba(20, 28, 52, 0.98) 100%); border: 1px solid var(--primary); border-radius: var(--radius-xl); box-shadow: 0 0 30px rgba(0, 229, 255, 0.2);">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.85rem; margin-bottom: 0.85rem;">
+  <div id="aiAudioPlayerBar" style="display: none; margin-bottom: 1.5rem; padding: 1.25rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.85rem; margin-bottom: 0.85rem;">
       <div style="display: flex; align-items: center; gap: 0.75rem;">
-        <span style="font-size: 1.5rem;">🎧</span>
+        <span style="font-size: 1.3rem;">🎧</span>
         <div>
-          <div style="font-size: 0.95rem; font-weight: 800; color: #FFFFFF; display: flex; align-items: center; gap: 0.5rem;">
-            <span>AI Voice Prescription Briefing</span>
-            <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10B981; font-size: 0.68rem;">Live Speech Engine</span>
+          <div style="font-family: var(--font-heading); font-size: 0.95rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+            <span>Voice Prescription Briefing</span>
+            <span class="badge" style="background: var(--bg-card-subtle); color: var(--text-muted); border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.68rem;">LIVE SYNTHESIS</span>
           </div>
           <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.15rem;">
             Listen to your complete medication schedule, meal directions & food warnings aloud.
@@ -74,20 +75,20 @@
 
       <!-- Controls & Language Selector -->
       <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-        <div style="display: flex; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.15rem;">
-          <button type="button" id="langHiBtn" onclick="setAudioLanguage('hi')" style="background: rgba(0, 229, 255, 0.2); color: var(--primary); border: none; padding: 0.3rem 0.7rem; border-radius: 4px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
+        <div style="display: flex; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.15rem;">
+          <button type="button" id="langHiBtn" onclick="setAudioLanguage('hi')" style="background: #111111; color: #FFFFFF; border: none; padding: 0.3rem 0.7rem; border-radius: 4px; font-size: 0.78rem; font-family: var(--font-mono); font-weight: 700; cursor: pointer;">
             🇮🇳 हिंदी
           </button>
-          <button type="button" id="langEnBtn" onclick="setAudioLanguage('en')" style="background: transparent; color: var(--text-muted); border: none; padding: 0.3rem 0.7rem; border-radius: 4px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
+          <button type="button" id="langEnBtn" onclick="setAudioLanguage('en')" style="background: transparent; color: var(--text-muted); border: none; padding: 0.3rem 0.7rem; border-radius: 4px; font-size: 0.78rem; font-family: var(--font-mono); font-weight: 700; cursor: pointer;">
             🇬🇧 English
           </button>
         </div>
 
-        <button type="button" class="btn btn-primary btn-sm" id="playAudioBtn" onclick="togglePlayAudio()" style="padding: 0.4rem 1.1rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
-          <span id="playIcon">▶️</span> <span id="playText">Play Briefing</span>
+        <button type="button" class="btn btn-primary btn-sm" id="playAudioBtn" onclick="togglePlayAudio()" style="padding: 0.4rem 1.1rem; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
+          <span id="playIcon">▶</span> <span id="playText">Play Briefing</span>
         </button>
 
-        <button type="button" class="btn btn-secondary btn-sm" onclick="stopAudio()" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="stopAudio()" style="padding: 0.4rem 0.8rem; font-family: var(--font-mono); font-size: 0.78rem;">
           ⏹ Stop
         </button>
       </div>
@@ -95,14 +96,14 @@
 
     <!-- Active Audio Subtitle & Equalizer -->
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: 0.85rem;">
-      <div style="color: #94A3B8; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 650px;" id="audioSubtitleText">
+      <div style="color: var(--text-muted); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 650px;" id="audioSubtitleText">
         Press Play to listen to your morning, noon and bedtime plan in natural voice.
       </div>
       <div id="equalizerWave" style="display: none; align-items: center; gap: 3px; height: 16px;">
-        <span style="display:inline-block; width: 3px; height: 14px; background: var(--primary); border-radius: 2px;"></span>
-        <span style="display:inline-block; width: 3px; height: 8px; background: var(--secondary); border-radius: 2px;"></span>
-        <span style="display:inline-block; width: 3px; height: 16px; background: #34D399; border-radius: 2px;"></span>
-        <span style="display:inline-block; width: 3px; height: 10px; background: var(--primary); border-radius: 2px;"></span>
+        <span style="display:inline-block; width: 3px; height: 14px; background: #111111; border-radius: 2px;"></span>
+        <span style="display:inline-block; width: 3px; height: 8px; background: #666666; border-radius: 2px;"></span>
+        <span style="display:inline-block; width: 3px; height: 16px; background: #111111; border-radius: 2px;"></span>
+        <span style="display:inline-block; width: 3px; height: 10px; background: #999999; border-radius: 2px;"></span>
       </div>
     </div>
   </div>
@@ -112,27 +113,27 @@
     <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.25rem; margin-bottom: 1.25rem;">
       <div>
         <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.35rem;">
-          <h2 style="font-size: 1.35rem; font-weight: 800; color: #FFFFFF;">
+          <h2 style="font-family: var(--font-heading); font-size: 1.45rem; font-weight: 800; color: var(--text-main); margin: 0;">
             {{ prescription.original_filename }}
           </h2>
           {% if prescription.has_unclear_fields %}
-            <span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #EF4444; border: 1px solid rgba(239, 68, 68, 0.3);">
-              ⚠️ Verification Flagged
+            <span class="badge" style="background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; font-family: var(--font-mono); font-size: 0.72rem;">
+              VERIFICATION FLAGGED
             </span>
           {% else %}
-            <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3);">
-              ✓ High Clarity
+            <span class="badge" style="background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; font-family: var(--font-mono); font-size: 0.72rem;">
+              ✓ HIGH CLARITY
             </span>
           {% endif %}
         </div>
-        <div style="font-size: 0.85rem; color: var(--text-muted);">
-          Scanned on {{ prescription.created_at.strftime('%d %b %Y at %I:%M %p') }} &bull; {{ prescription.page_count }} Page(s) &bull; OCR Quality: <strong style="color: #FFFFFF; text-transform: uppercase;">{{ prescription.ocr_quality }}</strong>
+        <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);">
+          Scanned on {{ prescription.created_at.strftime('%d %b %Y at %I:%M %p') }} &bull; {{ prescription.page_count }} Page(s) &bull; OCR Quality: <strong style="color: var(--text-main); text-transform: uppercase;">{{ prescription.ocr_quality }}</strong>
         </div>
       </div>
 
       <div style="display: flex; gap: 0.5rem; align-items: center;">
-        <span class="badge" style="background: rgba(0, 229, 255, 0.1); color: var(--primary); border: 1px solid rgba(0, 229, 255, 0.3); font-weight: 700; padding: 0.4rem 0.75rem;">
-          ⚡ MediLens AI Verified
+        <span class="badge" style="background: #111111; color: #FFFFFF; font-family: var(--font-mono); font-size: 0.72rem; padding: 0.35rem 0.75rem; letter-spacing: 0.04em;">
+          AUDITED RECORD
         </span>
       </div>
     </div>
@@ -141,7 +142,7 @@
     <div class="result-summary-grid">
       <div class="summary-item">
         <span class="summary-label">Patient Profile</span>
-        <div class="summary-value" style="color: #FFFFFF; font-weight: 700;">
+        <div class="summary-value" style="color: var(--text-main); font-weight: 700;">
           {{ prescription.profile.name if prescription.profile else (prescription.patient_name or 'Default Patient') }}
         </div>
         {% if prescription.profile %}
@@ -175,11 +176,11 @@
     </div>
 
     {% if prescription.general_instructions %}
-      <div style="margin-top: 1.25rem; padding: 1rem; background: rgba(0, 0, 0, 0.25); border-radius: var(--radius-md); border: 1px solid rgba(255, 255, 255, 0.05);">
+      <div style="margin-top: 1.25rem; padding: 1rem; background: var(--bg-card-subtle); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
         <strong style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.4rem;">
           Doctor's General Clinical Advice:
         </strong>
-        <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.88rem; color: #E2E8F0; line-height: 1.6;">
+        <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">
           {% for inst in prescription.general_instructions %}
             <li>{{ inst }}</li>
           {% endfor %}
@@ -193,29 +194,29 @@
     <div style="display: flex; align-items: center; gap: 0.65rem;">
       <span style="font-size: 1.2rem;">🚨</span>
       <div>
-        <span style="font-size: 0.85rem; font-weight: 800; color: #FFFFFF;">24x7 Emergency Medical Helpline:</span>
+        <span style="font-size: 0.85rem; font-weight: 800; color: var(--text-main);">24x7 Emergency Medical Helpline:</span>
         <span style="font-size: 0.8rem; color: #FECACA; margin-left: 0.35rem;">In case of severe acute reactions, immediately contact national dispatch:</span>
       </div>
     </div>
     <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-      <a href="tel:108" class="badge" style="background: #EF4444; color: #FFFFFF; font-weight: 800; padding: 0.35rem 0.65rem; text-decoration: none; font-size: 0.8rem;">
+      <a href="tel:108" class="badge" style="background: #EF4444; color: var(--text-main); font-weight: 800; padding: 0.35rem 0.65rem; text-decoration: none; font-size: 0.8rem;">
         🚑 Ambulance: 108
       </a>
       <a href="tel:112" class="badge" style="background: rgba(239, 68, 68, 0.2); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.4); font-weight: 700; padding: 0.35rem 0.65rem; text-decoration: none; font-size: 0.8rem;">
         🚨 Emergency: 112
       </a>
-      <a href="tel:1075" class="badge" style="background: rgba(255, 255, 255, 0.05); color: #E2E8F0; border: 1px solid var(--border-color); font-weight: 700; padding: 0.35rem 0.65rem; text-decoration: none; font-size: 0.8rem;">
+      <a href="tel:1075" class="badge" style="background: rgba(255, 255, 255, 0.05); color: var(--text-secondary); border: 1px solid var(--border-color); font-weight: 700; padding: 0.35rem 0.65rem; text-decoration: none; font-size: 0.8rem;">
         🏥 Health Helpline: 1075
       </a>
     </div>
   </div>
 
   <!-- ORGAN SAFETY PROFILE & TOXICITY INDEX -->
-  <div class="card" style="margin-bottom: 1.5rem; padding: 1.5rem; background: linear-gradient(135deg, rgba(14, 20, 36, 0.95) 0%, rgba(20, 26, 48, 0.95) 100%); border-left: 4px solid var(--primary);">
+  <div class="card" style="margin-bottom: 1.5rem; padding: 1.5rem; background: #FFFFFF; border-left: 4px solid var(--primary);">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
       <div style="display: flex; align-items: center; gap: 0.5rem;">
         <span style="font-size: 1.2rem;">🛡️</span>
-        <h3 style="font-size: 1.15rem; font-weight: 800; color: #FFFFFF; margin: 0;">
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0;">
           Organ Safety & Toxicity Index
         </h3>
       </div>
@@ -227,7 +228,7 @@
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
       
       <!-- Stomach / Gastric Safety -->
-      <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: var(--radius-md); padding: 0.85rem;">
+      <div style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
           <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">🥣 Gastric Protection</span>
           <span style="font-size: 0.85rem; font-weight: 800; color: #34D399;">98% High</span>
@@ -235,11 +236,11 @@
         <div class="progress-track" style="height: 6px; margin: 0.4rem 0;">
           <div class="progress-fill" style="width: 98%; background: #34D399;"></div>
         </div>
-        <div style="font-size: 0.72rem; color: #94A3B8;">Stomach lining protected with meal directives & PPI.</div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">Stomach lining protected with meal directives & PPI.</div>
       </div>
 
       <!-- Renal / Kidney Load -->
-      <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: var(--radius-md); padding: 0.85rem;">
+      <div style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
           <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">💧 Renal Filtration</span>
           <span style="font-size: 0.85rem; font-weight: 800; color: #38BDF8;">92% Normal</span>
@@ -247,11 +248,11 @@
         <div class="progress-track" style="height: 6px; margin: 0.4rem 0;">
           <div class="progress-fill" style="width: 92%; background: #38BDF8;"></div>
         </div>
-        <div style="font-size: 0.72rem; color: #94A3B8;">Drink 2.5-3L water daily to support drug excretion.</div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">Drink 2.5-3L water daily to support drug excretion.</div>
       </div>
 
       <!-- Hepatic / Liver Load -->
-      <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: var(--radius-md); padding: 0.85rem;">
+      <div style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
           <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">🍺 Hepatic Load</span>
           <span style="font-size: 0.85rem; font-weight: 800; color: #34D399;">94% Optimal</span>
@@ -259,11 +260,11 @@
         <div class="progress-track" style="height: 6px; margin: 0.4rem 0;">
           <div class="progress-fill" style="width: 94%; background: #34D399;"></div>
         </div>
-        <div style="font-size: 0.72rem; color: #94A3B8;">Zero hepatotoxic alcohol interactions allowed.</div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">Zero hepatotoxic alcohol interactions allowed.</div>
       </div>
 
       <!-- Cardiovascular / Heart Safety -->
-      <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: var(--radius-md); padding: 0.85rem;">
+      <div style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
           <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">🫀 Cardiovascular</span>
           <span style="font-size: 0.85rem; font-weight: 800; color: #38BDF8;">95% Safe</span>
@@ -271,7 +272,7 @@
         <div class="progress-track" style="height: 6px; margin: 0.4rem 0;">
           <div class="progress-fill" style="width: 95%; background: #38BDF8;"></div>
         </div>
-        <div style="font-size: 0.72rem; color: #94A3B8;">No QT-prolonging dual combination identified.</div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">No QT-prolonging dual combination identified.</div>
       </div>
 
     </div>
@@ -281,11 +282,11 @@
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 1.75rem;">
     
     <!-- 1. Real-Time Food-Drug Compatibility Scanner -->
-    <div class="card" style="margin-bottom: 0; padding: 1.5rem; background: linear-gradient(135deg, rgba(14, 20, 36, 0.95) 0%, rgba(16, 26, 42, 0.95) 100%); border-left: 4px solid #10B981;">
+    <div class="card" style="margin-bottom: 0; padding: 1.5rem; background: #FFFFFF; border-left: 4px solid #10B981;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
         <div style="display: flex; align-items: center; gap: 0.5rem;">
           <span style="font-size: 1.2rem;">🥗</span>
-          <h4 style="font-size: 1.05rem; font-weight: 800; color: #FFFFFF; margin: 0;">Food Compatibility Scanner</h4>
+          <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0;">Food Compatibility Scanner</h4>
         </div>
         <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34D399; font-size: 0.7rem;">Live Checker</span>
       </div>
@@ -304,11 +305,11 @@
     </div>
 
     <!-- 2. Symptom & Adverse-Effect Sentinel -->
-    <div class="card" style="margin-bottom: 0; padding: 1.5rem; background: linear-gradient(135deg, rgba(14, 20, 36, 0.95) 0%, rgba(26, 20, 36, 0.95) 100%); border-left: 4px solid #C084FC;">
+    <div class="card" style="margin-bottom: 0; padding: 1.5rem; background: #FFFFFF; border-left: 4px solid #C084FC;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
         <div style="display: flex; align-items: center; gap: 0.5rem;">
           <span style="font-size: 1.2rem;">🩺</span>
-          <h4 style="font-size: 1.05rem; font-weight: 800; color: #FFFFFF; margin: 0;">Symptom Sentinel & Triage</h4>
+          <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0;">Symptom Sentinel & Triage</h4>
         </div>
         <span class="badge" style="background: rgba(192, 132, 252, 0.15); color: #C084FC; font-size: 0.7rem;">Auto-Triage</span>
       </div>
@@ -392,10 +393,10 @@
         {% for dup in safety.duplicates %}
           <div class="clinical-alert-box alert-info-box">
             <div class="alert-header-row">
-              <span style="font-size: 1.2rem;">🔄</span>
+              <span style="font-size: 1.1rem;">🔄</span>
               <div class="alert-title">Duplicate Therapeutic Class: {{ dup.therapeutic_class }}</div>
-              <span class="badge" style="margin-left: auto; background: rgba(0, 229, 255, 0.2); color: #00E5FF; font-size: 0.72rem;">
-                Duplicate Alert
+              <span class="badge" style="margin-left: auto; background: var(--bg-card-subtle); color: var(--text-main); border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.72rem;">
+                DUPLICATE NOTICE
               </span>
             </div>
             <div class="alert-body-text">
@@ -412,13 +413,13 @@
   {% endif %}
 
   <!-- EMERGENCY RED FLAGS & TRIAGE RADAR -->
-  <div class="card" style="margin-bottom: 1.75rem; border-left: 4px solid #EF4444; background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(14, 20, 36, 0.95) 100%);">
-    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.06); padding-bottom: 0.75rem; margin-bottom: 1rem;">
-      <h3 class="card-title" style="color: #F87171; font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
-        <span>🚨</span> SYMPTOM & SIDE-EFFECT TRIAGE RADAR
+  <div class="card" style="margin-bottom: 1.75rem; border-left: 4px solid #DC2626; background: var(--bg-card); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+      <h3 class="card-title" style="color: #DC2626; font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; margin: 0; font-family: var(--font-heading);">
+        <span>🚨</span> SYMPTOM & SIDE-EFFECT TRIAGE
       </h3>
-      <span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #F87171; font-size: 0.72rem; border: 1px solid rgba(239, 68, 68, 0.3);">
-        Safety First
+      <span class="badge" style="background: #FEE2E2; color: #991B1B; font-size: 0.72rem; border: 1px solid #FECACA; font-family: var(--font-mono);">
+        SAFETY PROTOCOL
       </span>
     </div>
 
@@ -429,7 +430,7 @@
         <div style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: #34D399; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
           <span>🟢</span> Normal & Mild Expected Effects
         </div>
-        <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.84rem; color: #E2E8F0; line-height: 1.6;">
+        <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6;">
           <li>Mild drowsiness (take evening medicines strictly before bedtime).</li>
           <li>Slight stomach fullness (ensure food is taken before antibiotics/NSAIDs).</li>
           <li>Temporary harmless color changes in urine or metallic taste in mouth.</li>
@@ -458,14 +459,14 @@
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
         <div style="display: flex; align-items: center; gap: 0.5rem;">
           <span style="font-size: 1.2rem;">🌱</span>
-          <h3 style="font-size: 1.15rem; font-weight: 800; color: #FFFFFF; margin: 0;">Prescription Evolution & Diff</h3>
+          <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0;">Prescription Evolution & Diff</h3>
         </div>
         <span style="font-size: 0.8rem; color: var(--primary); font-weight: 600;">
           Compared against previous prescription
         </span>
       </div>
 
-      <p style="font-size: 0.92rem; color: #E2E8F0; margin-bottom: 1.25rem;">
+      <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
         {{ comp.summary_sentence }}
       </p>
 
@@ -477,7 +478,7 @@
             <div style="font-size: 0.75rem; font-weight: 800; color: #34D399; text-transform: uppercase; margin-bottom: 0.5rem;">
               + Newly Prescribed ({{ comp.added|length }})
             </div>
-            <ul style="margin: 0; padding-left: 1.1rem; font-size: 0.85rem; color: #E2E8F0;">
+            <ul style="margin: 0; padding-left: 1.1rem; font-size: 0.85rem; color: var(--text-secondary);">
               {% for a in comp.added %}
                 <li><strong>{{ a.name }}</strong> {{ a.strength or '' }} ({{ a.frequency or '1-0-1' }})</li>
               {% endfor %}
@@ -491,7 +492,7 @@
             <div style="font-size: 0.75rem; font-weight: 800; color: #F87171; text-transform: uppercase; margin-bottom: 0.5rem;">
               - Discontinued ({{ comp.discontinued|length }})
             </div>
-            <ul style="margin: 0; padding-left: 1.1rem; font-size: 0.85rem; color: #E2E8F0;">
+            <ul style="margin: 0; padding-left: 1.1rem; font-size: 0.85rem; color: var(--text-secondary);">
               {% for d in comp.discontinued %}
                 <li><del>{{ d.name }}</del> {{ d.strength or '' }}</li>
               {% endfor %}
@@ -501,11 +502,11 @@
 
         <!-- Dose / Duration Changed -->
         {% if (comp.dose_changed and comp.dose_changed|length > 0) or (comp.duration_changed and comp.duration_changed|length > 0) %}
-          <div style="background: rgba(0, 229, 255, 0.05); border: 1px solid rgba(0, 229, 255, 0.2); border-radius: var(--radius-md); padding: 0.85rem;">
-            <div style="font-size: 0.75rem; font-weight: 800; color: #38BDF8; text-transform: uppercase; margin-bottom: 0.5rem;">
+          <div style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.85rem;">
+            <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; color: var(--text-main); text-transform: uppercase; margin-bottom: 0.5rem;">
               ↗ Modifications
             </div>
-            <ul style="margin: 0; padding-left: 1.1rem; font-size: 0.85rem; color: #E2E8F0;">
+            <ul style="margin: 0; padding-left: 1.1rem; font-size: 0.85rem; color: var(--text-secondary);">
               {% for m in comp.dose_changed %}
                 <li><strong>{{ m.name }}</strong>: {{ m.details }}</li>
               {% endfor %}
@@ -524,7 +525,7 @@
   <div class="prescription-map-container">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
       <div>
-        <h3 style="font-size: 1.15rem; font-weight: 800; color: #FFFFFF; margin: 0;">Prescription Map</h3>
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0;">Prescription Map</h3>
         <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">Visual daily flow across time slots. Click any medicine to jump to its intelligence card.</p>
       </div>
       <span class="badge" style="background: rgba(255, 255, 255, 0.05); color: var(--text-muted); border: 1px solid var(--border-color);">
@@ -647,19 +648,20 @@
       <div style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.65rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); font-size: 0.75rem; color: #34D399; font-weight: 700; margin-bottom: 0.4rem;">
         ✓ 100% Fully Automated AI Medication Plan Active
       </div>
-      <h2 style="font-size: 1.55rem; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em;">
-        AI-Formulated Prescription Care Plan
+      <h2 style="font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.02em; margin: 0 0 0.35rem;">
+        Formulated Care Plan.
       </h2>
       <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">
-        All dosages, circadian timings, food precautions, and reminder schedules have been formulated and activated automatically by Gemini & Groq. Zero manual typing required.
+        All dosages, circadian timings, food precautions, and reminder schedules have been formulated and activated automatically.
       </p>
     </div>
     <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-      <a href="{{ url_for('schedule.index') }}" class="btn btn-primary" style="padding: 0.7rem 1.4rem; font-weight: 700; box-shadow: 0 0 20px var(--primary-glow); display: flex; align-items: center; gap: 0.5rem; text-decoration: none;">
-        <span>📅</span> View 24-Hour Medication Schedule &rarr;
+      <a href="{{ url_for('schedule.index') }}" class="btn-ticket btn-ticket-primary" style="padding: 0.7rem 1.4rem; font-size: 0.85rem; text-decoration: none;">
+        <span>VIEW 24-HOUR SCHEDULE</span>
+        <span class="btn-ticket-arrow">↗</span>
       </a>
-      <button type="submit" form="carePlanForm" class="btn btn-secondary btn-sm" style="padding: 0.7rem 1rem;">
-        💾 Save Custom Adjustments
+      <button type="submit" form="carePlanForm" class="btn btn-secondary btn-sm" style="padding: 0.7rem 1rem; font-family: var(--font-mono); font-size: 0.8rem;">
+        Save Adjustments
       </button>
     </div>
   </div>
@@ -676,12 +678,12 @@
             <h3>
               {{ med.display_name }}
               {% if med.display_strength %}
-                <span style="font-size: 0.85rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: var(--radius-full); background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border-color); color: #E2E8F0;">
+                <span style="font-size: 0.85rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: var(--radius-full); background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border-color); color: var(--text-secondary);">
                   {{ med.display_strength }}
                 </span>
               {% endif %}
               {% set form_lower = (med.display_form or 'Tablet')|lower %}
-              <span style="font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: var(--radius-sm); background: rgba(0, 229, 255, 0.12); border: 1px solid rgba(0, 229, 255, 0.25); color: var(--primary); display: inline-flex; align-items: center; gap: 0.35rem;">
+              <span style="font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: var(--radius-sm); background: rgba(0, 229, 255, 0.12); border: 1px solid var(--border-color); color: var(--primary); display: inline-flex; align-items: center; gap: 0.35rem;">
                 {% if 'cap' in form_lower %}💊 Capsule
                 {% elif 'syr' in form_lower or 'susp' in form_lower or 'liq' in form_lower or 'sol' in form_lower %}🧪 Syrup
                 {% elif 'drop' in form_lower %}💧 Drops
@@ -695,9 +697,9 @@
             
             <div class="med-subtitle">
               {% if med.generic_name and med.generic_name != med.name %}
-                Generic: <strong style="color: #94A3B8;">{{ med.generic_name }}</strong>
+                Generic: <strong style="color: var(--text-muted);">{{ med.generic_name }}</strong>
               {% elif med.brand_name and med.brand_name != med.name %}
-                Brand: <strong style="color: #94A3B8;">{{ med.brand_name }}</strong>
+                Brand: <strong style="color: var(--text-muted);">{{ med.brand_name }}</strong>
               {% else %}
                 Extracted Active Substance
               {% endif %}
@@ -731,7 +733,7 @@
         <!-- Independent AI Confidence Meters -->
         {% set cb = med.confidence_breakdown %}
         {% if cb %}
-          <div style="padding: 0.75rem 1.75rem; background: rgba(0, 0, 0, 0.2); border-bottom: 1px solid var(--border-color);">
+          <div style="padding: 0.75rem 1.75rem; background: var(--bg-card-subtle); border-bottom: 1px solid var(--border-color);">
             <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 0.4rem;">
               Independent AI Confidence Breakdown:
             </div>
@@ -806,18 +808,18 @@
             <div style="display: flex; flex-direction: column; gap: 0.9rem;">
               
               <!-- Clean Care Plan Presentation (Zero Manual Typing) -->
-              <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: var(--radius-md); padding: 0.9rem;">
+              <div style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.9rem;">
                 <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 0.4rem;">
                   Prescribed Medication & Strength
                 </div>
-                <div style="font-size: 1.15rem; font-weight: 800; color: #FFFFFF; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <div style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                   <span>{{ med.display_name }}</span>
                   {% if med.display_strength %}
-                    <span style="font-size: 0.8rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 9999px; background: rgba(0, 229, 255, 0.12); color: var(--primary); border: 1px solid rgba(0, 229, 255, 0.25);">
+                    <span style="font-size: 0.8rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 9999px; background: rgba(0, 229, 255, 0.12); color: var(--primary); border: 1px solid var(--border-color);">
                       {{ med.display_strength }}
                     </span>
                   {% endif %}
-                  <span style="font-size: 0.75rem; font-weight: 600; padding: 0.18rem 0.5rem; border-radius: 4px; background: rgba(255, 255, 255, 0.06); color: #CBD5E1;">
+                  <span style="font-size: 0.75rem; font-weight: 600; padding: 0.18rem 0.5rem; border-radius: 4px; background: var(--bg-card-subtle); color: var(--text-secondary);">
                     {{ med.display_form or 'Tablet' }}
                   </span>
                 </div>
@@ -830,34 +832,34 @@
 
               <!-- Circadian Dosage Schedule Badges -->
               <div>
-                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 0.45rem;">
+                <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 0.45rem;">
                   Daily Circadian Timing:
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem;">
-                  <div style="text-align: center; background: {% if med.morning and med.morning > 0 %}rgba(0, 229, 255, 0.08){% else %}rgba(255, 255, 255, 0.02){% endif %}; border: 1px solid {% if med.morning and med.morning > 0 %}rgba(0, 229, 255, 0.25){% else %}var(--border-color){% endif %}; border-radius: var(--radius-sm); padding: 0.5rem 0.25rem;">
-                    <div style="font-size: 0.72rem; color: var(--text-muted);">🌅 Morning</div>
-                    <div style="font-size: 1.1rem; font-weight: 800; color: {% if med.morning and med.morning > 0 %}var(--primary){% else %}#64748B{% endif %}; margin-top: 0.15rem;">
+                  <div style="text-align: center; background: {% if med.morning and med.morning > 0 %}#111111{% else %}var(--bg-card-subtle){% endif %}; border: 1px solid {% if med.morning and med.morning > 0 %}#111111{% else %}var(--border-color){% endif %}; border-radius: var(--radius-sm); padding: 0.5rem 0.25rem;">
+                    <div style="font-family: var(--font-mono); font-size: 0.7rem; color: {% if med.morning and med.morning > 0 %}#DFDFD8{% else %}var(--text-muted){% endif %};">Morning</div>
+                    <div style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: {% if med.morning and med.morning > 0 %}#FFFFFF{% else %}var(--text-muted){% endif %}; margin-top: 0.15rem;">
                       {{ med.morning if med.morning is not none else (1 if '1-' in (med.display_frequency or '') else 0) }}
                     </div>
                   </div>
 
-                  <div style="text-align: center; background: {% if med.afternoon and med.afternoon > 0 %}rgba(0, 229, 255, 0.08){% else %}rgba(255, 255, 255, 0.02){% endif %}; border: 1px solid {% if med.afternoon and med.afternoon > 0 %}rgba(0, 229, 255, 0.25){% else %}var(--border-color){% endif %}; border-radius: var(--radius-sm); padding: 0.5rem 0.25rem;">
-                    <div style="font-size: 0.72rem; color: var(--text-muted);">☀️ Noon</div>
-                    <div style="font-size: 1.1rem; font-weight: 800; color: {% if med.afternoon and med.afternoon > 0 %}var(--primary){% else %}#64748B{% endif %}; margin-top: 0.15rem;">
+                  <div style="text-align: center; background: {% if med.afternoon and med.afternoon > 0 %}#111111{% else %}var(--bg-card-subtle){% endif %}; border: 1px solid {% if med.afternoon and med.afternoon > 0 %}#111111{% else %}var(--border-color){% endif %}; border-radius: var(--radius-sm); padding: 0.5rem 0.25rem;">
+                    <div style="font-family: var(--font-mono); font-size: 0.7rem; color: {% if med.afternoon and med.afternoon > 0 %}#DFDFD8{% else %}var(--text-muted){% endif %};">Noon</div>
+                    <div style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: {% if med.afternoon and med.afternoon > 0 %}#FFFFFF{% else %}var(--text-muted){% endif %}; margin-top: 0.15rem;">
                       {{ med.afternoon if med.afternoon is not none else (1 if '-1-' in (med.display_frequency or '') else 0) }}
                     </div>
                   </div>
 
-                  <div style="text-align: center; background: {% if med.evening and med.evening > 0 %}rgba(0, 229, 255, 0.08){% else %}rgba(255, 255, 255, 0.02){% endif %}; border: 1px solid {% if med.evening and med.evening > 0 %}rgba(0, 229, 255, 0.25){% else %}var(--border-color){% endif %}; border-radius: var(--radius-sm); padding: 0.5rem 0.25rem;">
-                    <div style="font-size: 0.72rem; color: var(--text-muted);">🌇 Evening</div>
-                    <div style="font-size: 1.1rem; font-weight: 800; color: {% if med.evening and med.evening > 0 %}var(--primary){% else %}#64748B{% endif %}; margin-top: 0.15rem;">
+                  <div style="text-align: center; background: {% if med.evening and med.evening > 0 %}#111111{% else %}var(--bg-card-subtle){% endif %}; border: 1px solid {% if med.evening and med.evening > 0 %}#111111{% else %}var(--border-color){% endif %}; border-radius: var(--radius-sm); padding: 0.5rem 0.25rem;">
+                    <div style="font-family: var(--font-mono); font-size: 0.7rem; color: {% if med.evening and med.evening > 0 %}#DFDFD8{% else %}var(--text-muted){% endif %};">Evening</div>
+                    <div style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: {% if med.evening and med.evening > 0 %}#FFFFFF{% else %}var(--text-muted){% endif %}; margin-top: 0.15rem;">
                       {{ med.evening if med.evening is not none else 0 }}
                     </div>
                   </div>
 
-                  <div style="text-align: center; background: {% if med.night and med.night > 0 %}rgba(0, 229, 255, 0.08){% else %}rgba(255, 255, 255, 0.02){% endif %}; border: 1px solid {% if med.night and med.night > 0 %}rgba(0, 229, 255, 0.25){% else %}var(--border-color){% endif %}; border-radius: var(--radius-sm); padding: 0.5rem 0.25rem;">
-                    <div style="font-size: 0.72rem; color: var(--text-muted);">🌙 Night</div>
-                    <div style="font-size: 1.1rem; font-weight: 800; color: {% if med.night and med.night > 0 %}var(--primary){% else %}#64748B{% endif %}; margin-top: 0.15rem;">
+                  <div style="text-align: center; background: {% if med.night and med.night > 0 %}#111111{% else %}var(--bg-card-subtle){% endif %}; border: 1px solid {% if med.night and med.night > 0 %}#111111{% else %}var(--border-color){% endif %}; border-radius: var(--radius-sm); padding: 0.5rem 0.25rem;">
+                    <div style="font-family: var(--font-mono); font-size: 0.7rem; color: {% if med.night and med.night > 0 %}#DFDFD8{% else %}var(--text-muted){% endif %};">Night</div>
+                    <div style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: {% if med.night and med.night > 0 %}#FFFFFF{% else %}var(--text-muted){% endif %}; margin-top: 0.15rem;">
                       {{ med.night if med.night is not none else (1 if (med.display_frequency or '').endswith('-1') else 0) }}
                     </div>
                   </div>
@@ -866,21 +868,21 @@
 
               <!-- Administration Protocol Badges -->
               <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <div style="flex: 1; min-width: 140px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem;">
+                <div style="flex: 1; min-width: 140px; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem;">
                   <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">Meal Direction</div>
-                  <div style="font-size: 0.86rem; font-weight: 700; color: #FFFFFF; margin-top: 0.15rem;">
+                  <div style="font-size: 0.86rem; font-weight: 700; color: var(--text-main); margin-top: 0.15rem;">
                     {{ med.display_food_instruction or '🍽 After food' }}
                   </div>
                 </div>
 
-                <div style="flex: 1; min-width: 110px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem;">
+                <div style="flex: 1; min-width: 110px; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem;">
                   <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">Prescribed Course</div>
                   <div style="font-size: 0.86rem; font-weight: 700; color: #34D399; margin-top: 0.15rem;">
                     ⏱ {{ med.display_duration_days or 5 }} Days
                   </div>
                 </div>
 
-                <div style="flex: 1; min-width: 110px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem;">
+                <div style="flex: 1; min-width: 110px; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem;">
                   <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">Frequency Pattern</div>
                   <div style="font-size: 0.86rem; font-weight: 700; color: var(--primary); margin-top: 0.15rem;">
                     {{ med.display_frequency or '1-0-1' }}
@@ -893,7 +895,7 @@
                 <summary style="font-size: 0.76rem; color: var(--text-muted); cursor: pointer; user-select: none;">
                   ✏️ Need to edit or adjust? Click to fine-tune dosages
                 </summary>
-                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.75rem; padding: 0.75rem; background: rgba(0, 0, 0, 0.25); border-radius: var(--radius-sm);">
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.75rem; padding: 0.75rem; background: var(--bg-card-subtle); border-radius: var(--radius-sm);">
                   
                   <div class="form-group" style="margin-bottom: 0;">
                     <label class="form-label" style="font-size: 0.75rem;">Medicine Name</label>
@@ -970,19 +972,19 @@
               <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.85rem;">
                 
                 <div>
-                  <strong style="color: #94A3B8; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">
+                  <strong style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">
                     Clinical Indications:
                   </strong>
-                  <div style="color: #E2E8F0; line-height: 1.45;">
+                  <div style="color: var(--text-secondary); line-height: 1.45;">
                     {{ intel.indications|truncate(220) }}
                   </div>
                 </div>
 
                 <div>
-                  <strong style="color: #94A3B8; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">
+                  <strong style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">
                     Administration & Safety:
                   </strong>
-                  <div style="color: #CBD5E1; line-height: 1.45;">
+                  <div style="color: var(--text-secondary); line-height: 1.45;">
                     {{ intel.administration|truncate(180) }}
                   </div>
                 </div>
@@ -1028,7 +1030,7 @@
               <div style="padding: 1.5rem 0.5rem; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
                 <div style="font-size: 1.5rem; margin-bottom: 0.5rem; opacity: 0.6;">🏛️</div>
                 <div>External clinical package insert could not be retrieved from FDA/DailyMed for this specific item.</div>
-                <div style="font-size: 0.75rem; margin-top: 0.5rem; color: #94A3B8;">Please consult your physician or dispensing pharmacist.</div>
+                <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--text-muted);">Please consult your physician or dispensing pharmacist.</div>
               </div>
             {% endif %}
           </div>
@@ -1059,7 +1061,7 @@
                   <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #34D399; letter-spacing: 0.05em; display: flex; align-items: center; gap: 0.35rem;">
                     <span>💰</span> Price Intelligence (Tata 1mg / Netmeds / Jan Aushadhi)
                   </div>
-                  <div class="price-numbers" style="margin-top: 0.25rem; font-size: 1.15rem; font-weight: 800; color: #FFFFFF;">
+                  <div class="price-numbers" style="margin-top: 0.25rem; font-size: 1.15rem; font-weight: 800; color: var(--text-main);">
                     {% if price.price %}
                       <span>{{ price.price }}</span>
                     {% elif price.total_price_inr %}
@@ -1071,7 +1073,7 @@
                     {% endif %}
                   </div>
                   {% if price.generic_alternative %}
-                    <div style="font-size: 0.78rem; color: #94A3B8; margin-top: 0.25rem;">
+                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">
                       Jan Aushadhi Alternative: <strong style="color: #34D399;">{{ price.generic_alternative }}</strong>
                       {% if price.generic_price %} &bull; <span>{{ price.generic_price }}</span>{% endif %}
                     </div>
@@ -1097,14 +1099,14 @@
             </div>
 
             <!-- Explainable AI Trace Box -->
-            <div id="xai-box-{{ med.id }}" class="xai-details-box" style="display: none; margin-top: 0.85rem; padding: 0.85rem; background: rgba(0, 0, 0, 0.4); border-radius: var(--radius-md); border: 1px solid rgba(255, 255, 255, 0.08);">
-              <h5 style="font-weight: 700; font-size: 0.82rem; margin-bottom: 0.5rem; color: #FFFFFF;">Explainable AI Cross-Check Trace:</h5>
+            <div id="xai-box-{{ med.id }}" class="xai-details-box" style="display: none; margin-top: 0.85rem; padding: 0.85rem; background: rgba(0, 0, 0, 0.4); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+              <h5 style="font-weight: 700; font-size: 0.82rem; margin-bottom: 0.5rem; color: var(--text-main);">Explainable AI Cross-Check Trace:</h5>
               <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.78rem;">
-                <div style="background: rgba(255, 255, 255, 0.03); padding: 0.5rem; border-radius: 4px;">
+                <div style="background: var(--bg-card-subtle); padding: 0.5rem; border-radius: 4px;">
                   <strong style="color: var(--text-muted);">Tesseract OCR:</strong>
                   <code style="color: #93C5FD; display: block; margin-top: 0.2rem;">{{ med.ocr_extracted_text or 'No raw text token match' }}</code>
                 </div>
-                <div style="background: rgba(255, 255, 255, 0.03); padding: 0.5rem; border-radius: 4px;">
+                <div style="background: var(--bg-card-subtle); padding: 0.5rem; border-radius: 4px;">
                   <strong style="color: var(--text-muted);">Gemini Multimodal Vision:</strong>
                   <code style="color: #A7F3D0; display: block; margin-top: 0.2rem;">{{ med.gemini_extracted_text or med.name }}</code>
                 </div>
@@ -1118,34 +1120,33 @@
         <!-- DUAL-AI FOOD & DIETARY PRECAUTIONS (क्या खाएं और क्या न खाएं) -->
         {% set diet = med.dietary_guidelines %}
         {% if diet %}
-          <div style="background: rgba(14, 20, 36, 0.95); border-top: 1px solid var(--border-color); padding: 1.25rem 1.75rem;">
+          <div style="background: var(--bg-card); border-top: 1px solid var(--border-color); padding: 1.5rem 1.75rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
               <div style="display: flex; align-items: center; gap: 0.5rem;">
-                <span style="font-size: 1.15rem;">🥗</span>
-                <h4 style="font-size: 0.95rem; font-weight: 800; color: #FFFFFF; margin: 0;">
-                  Food & Dietary Precautions <span style="color: var(--primary); font-weight: 600;">(क्या खाएं और क्या न खाएं)</span>
+                <h4 style="font-family: var(--font-heading); font-size: 0.95rem; font-weight: 800; color: var(--text-main); margin: 0;">
+                  Food & Dietary Precautions <span style="color: var(--text-muted); font-size: 0.85rem; font-weight: 600;">(क्या खाएं और क्या न खाएं)</span>
                 </h4>
               </div>
-              <span class="badge" style="background: rgba(0, 229, 255, 0.1); color: var(--primary); border: 1px solid rgba(0, 229, 255, 0.25); font-size: 0.72rem;">
-                ⚡ Groq + Gemini Clinical AI
+              <span class="badge" style="background: var(--bg-card-subtle); color: var(--text-muted); border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.7rem;">
+                NUTRITIONAL AUDIT
               </span>
             </div>
 
             <!-- Hindi Summary Highlight Box -->
             {% if diet.hindi_summary %}
-              <div style="background: rgba(0, 229, 255, 0.04); border-left: 3px solid var(--primary); border-radius: 4px; padding: 0.6rem 0.9rem; font-size: 0.86rem; color: #E2E8F0; margin-bottom: 1rem; line-height: 1.5;">
-                <strong>💡 मुख्य सलाह:</strong> {{ diet.hindi_summary }}
+              <div style="background: var(--bg-card-subtle); border-left: 3px solid var(--text-main); border-radius: 4px; padding: 0.65rem 0.95rem; font-size: 0.86rem; color: var(--text-main); margin-bottom: 1rem; line-height: 1.5;">
+                <strong>मुख्य सलाह:</strong> {{ diet.hindi_summary }}
               </div>
             {% endif %}
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
               
               <!-- What to Eat (क्या खाएं) -->
-              <div style="background: rgba(16, 185, 129, 0.04); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
-                <div style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: #34D399; letter-spacing: 0.05em; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.35rem;">
-                  <span>🟢</span> Recommended Foods to Eat (क्या खाएं)
+              <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: var(--radius-sm); padding: 0.9rem 1.1rem;">
+                <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #166534; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                  Recommended Foods (क्या खाएं)
                 </div>
-                <ul style="margin: 0; padding-left: 1.15rem; font-size: 0.82rem; color: #E2E8F0; line-height: 1.55;">
+                <ul style="margin: 0; padding-left: 1.15rem; font-size: 0.82rem; color: #14532D; line-height: 1.55;">
                   {% for item in diet.foods_to_eat %}
                     <li>{{ item }}</li>
                   {% endfor %}
@@ -1153,11 +1154,11 @@
               </div>
 
               <!-- What to Avoid (क्या न खाएं) -->
-              <div style="background: rgba(239, 68, 68, 0.04); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
-                <div style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: #F87171; letter-spacing: 0.05em; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.35rem;">
-                  <span>🔴</span> Strictly Avoid / Caution (क्या न खाएं)
+              <div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: var(--radius-sm); padding: 0.9rem 1.1rem;">
+                <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #991B1B; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                  Strictly Avoid (क्या न खाएं)
                 </div>
-                <ul style="margin: 0; padding-left: 1.15rem; font-size: 0.82rem; color: #FECACA; line-height: 1.55;">
+                <ul style="margin: 0; padding-left: 1.15rem; font-size: 0.82rem; color: #7F1D1D; line-height: 1.55;">
                   {% for item in diet.foods_to_avoid %}
                     <li>{{ item }}</li>
                   {% endfor %}
@@ -1167,15 +1168,15 @@
             </div>
 
             <!-- Substance & Timing Row -->
-            <div style="display: flex; gap: 1rem; margin-top: 0.85rem; font-size: 0.8rem; color: var(--text-muted); flex-wrap: wrap;">
+            <div style="display: flex; gap: 1rem; margin-top: 0.85rem; font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); flex-wrap: wrap;">
               {% if diet.timing_guidance %}
-                <div style="flex: 1; min-width: 240px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem;">
-                  <strong style="color: #93C5FD;">⏰ Timing:</strong> {{ diet.timing_guidance }}
+                <div style="flex: 1; min-width: 240px; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem;">
+                  <strong style="color: var(--text-main);">TIMING:</strong> {{ diet.timing_guidance }}
                 </div>
               {% endif %}
               {% if diet.substances_warning %}
-                <div style="flex: 1; min-width: 240px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem;">
-                  <strong style="color: #FCA5A5;">⚠️ Alcohol / Tobacco:</strong> {{ diet.substances_warning }}
+                <div style="flex: 1; min-width: 240px; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem;">
+                  <strong style="color: #991B1B;">ALCOHOL / TOBACCO:</strong> {{ diet.substances_warning }}
                 </div>
               {% endif %}
             </div>
@@ -1184,37 +1185,37 @@
         {% endif %}
 
         <!-- MISSED DOSE RECOVERY & DOMESTIC CHEMIST SUBSTITUTES -->
-        <div style="background: rgba(10, 15, 29, 0.98); border-top: 1px solid var(--border-color); padding: 1.25rem 1.75rem;">
+        <div style="background: var(--bg-card-subtle); border-top: 1px solid var(--border-color); padding: 1.5rem 1.75rem;">
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
             
             <!-- Missed Dose Safety Protocol -->
-            <div style="background: rgba(245, 158, 11, 0.04); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: var(--radius-md); padding: 0.9rem 1.1rem;">
+            <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1rem 1.15rem;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                <div style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: #F59E0B; letter-spacing: 0.05em; display: flex; align-items: center; gap: 0.4rem;">
-                  <span>⏰</span> Missed Dose Protocol (भूल जाने पर क्या करें)
+                <div style="font-family: var(--font-mono); font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--text-main); letter-spacing: 0.05em;">
+                  Missed Dose Protocol (भूल जाने पर)
                 </div>
-                <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #FBBF24; font-size: 0.68rem;">Safety Rule</span>
+                <span class="badge" style="background: var(--bg-card-subtle); color: var(--text-muted); border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.68rem;">SAFETY RULE</span>
               </div>
-              <ul style="margin: 0; padding-left: 1.15rem; font-size: 0.82rem; color: #E2E8F0; line-height: 1.55;">
+              <ul style="margin: 0; padding-left: 1.15rem; font-size: 0.82rem; color: var(--text-main); line-height: 1.55;">
                 <li><strong>Within 4-6 hours:</strong> Take the missed dose as soon as remembered with water.</li>
                 <li><strong>Close to next dose:</strong> If within 4 hours of next scheduled dose, skip it and continue your normal schedule.</li>
-                <li style="color: #FCA5A5;"><strong>⚠️ Never double dose:</strong> Do not take 2 tablets together to compensate.</li>
+                <li style="color: #DC2626;"><strong>Never double dose:</strong> Do not take 2 tablets together to compensate.</li>
               </ul>
-              <div style="font-size: 0.74rem; color: #94A3B8; margin-top: 0.5rem; border-top: 1px dashed rgba(255, 255, 255, 0.08); padding-top: 0.4rem;">
-                💡 <em>यदि खुराक छूट जाए तो याद आते ही लें, लेकिन दो खुराक कभी एक साथ न लें।</em>
+              <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.5rem; border-top: 1px dashed var(--border-color); padding-top: 0.4rem;">
+                <em>यदि खुराक छूट जाए तो याद आते ही लें, लेकिन दो खुराक कभी एक साथ न लें।</em>
               </div>
             </div>
 
             <!-- Domestic Chemist Brand Substitutes -->
-            <div style="background: rgba(56, 189, 248, 0.04); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: var(--radius-md); padding: 0.9rem 1.1rem;">
+            <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1rem 1.15rem;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                <div style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: #38BDF8; letter-spacing: 0.05em; display: flex; align-items: center; gap: 0.4rem;">
-                  <span>🏷️</span> Chemist Brand Substitutes (दुकान पर न मिलने पर)
+                <div style="font-family: var(--font-mono); font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--text-main); letter-spacing: 0.05em;">
+                  Chemist Brand Equivalents (दुकान पर विकल्प)
                 </div>
-                <span class="badge" style="background: rgba(56, 189, 248, 0.12); color: #38BDF8; font-size: 0.68rem;">CDSCO Equivalents</span>
+                <span class="badge" style="background: var(--bg-card-subtle); color: var(--text-muted); border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.68rem;">CDSCO</span>
               </div>
               <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.5rem;">
-                If <strong>{{ med.display_name }}</strong> is unavailable at your local chemist, ask for these equivalent brands:
+                If <strong>{{ med.display_name }}</strong> is out of stock, these bioequivalent brands share the active formula:
               </div>
               
               {% set intel = med.external_intelligence %}
@@ -1222,30 +1223,30 @@
               {% if subs %}
                 <div style="display: flex; flex-direction: column; gap: 0.35rem;">
                   {% for sub in subs %}
-                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; background: rgba(255, 255, 255, 0.03); padding: 0.35rem 0.6rem; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; background: var(--bg-card-subtle); padding: 0.35rem 0.6rem; border-radius: 4px; border: 1px solid var(--border-color);">
                       <div>
-                        <strong style="color: #FFFFFF;">{{ sub.brand }}</strong>
+                        <strong style="color: var(--text-main);">{{ sub.brand }}</strong>
                         <span style="color: var(--text-muted); font-size: 0.72rem; margin-left: 0.3rem;">({{ sub.company }})</span>
                       </div>
-                      <span style="color: #34D399; font-weight: 700; font-size: 0.75rem;">{{ sub.approx_price }}</span>
+                      <span style="color: #059669; font-weight: 700; font-size: 0.75rem;">{{ sub.approx_price }}</span>
                     </div>
                   {% endfor %}
                 </div>
               {% else %}
                 <div style="display: flex; flex-direction: column; gap: 0.35rem;">
-                  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; background: rgba(255, 255, 255, 0.03); padding: 0.35rem 0.6rem; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; background: var(--bg-card-subtle); padding: 0.35rem 0.6rem; border-radius: 4px; border: 1px solid var(--border-color);">
                     <div>
-                      <strong style="color: #FFFFFF;">Generic {{ med.generic_name or med.display_name }}</strong>
-                      <span style="color: var(--text-muted); font-size: 0.72rem; margin-left: 0.3rem;">(Jan Aushadhi PMBJP)</span>
+                      <strong style="color: var(--text-main);">Generic {{ med.generic_name or med.display_name }}</strong>
+                      <span style="color: var(--text-muted); font-size: 0.72rem; margin-left: 0.3rem;">(PMBJP Kendra)</span>
                     </div>
-                    <span style="color: #34D399; font-weight: 700; font-size: 0.75rem;">₹20 - ₹45</span>
+                    <span style="color: #059669; font-weight: 700; font-size: 0.75rem;">₹20 - ₹45</span>
                   </div>
-                  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; background: rgba(255, 255, 255, 0.03); padding: 0.35rem 0.6rem; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; background: var(--bg-card-subtle); padding: 0.35rem 0.6rem; border-radius: 4px; border: 1px solid var(--border-color);">
                     <div>
-                      <strong style="color: #FFFFFF;">Equivalent Brand Formulation</strong>
+                      <strong style="color: var(--text-main);">Standard Formulation</strong>
                       <span style="color: var(--text-muted); font-size: 0.72rem; margin-left: 0.3rem;">(Cipla / Sun / Mankind)</span>
                     </div>
-                    <span style="color: #38BDF8; font-weight: 700; font-size: 0.75rem;">Chemist Alternate</span>
+                    <span style="color: var(--text-muted); font-weight: 700; font-size: 0.75rem;">Chemist Alternate</span>
                   </div>
                 </div>
               {% endif %}
@@ -1257,25 +1258,27 @@
       </div>
     {% endfor %}
 
-    <!-- Bottom Sticky-Like Confirmation Banner -->
-    <div class="card" style="padding: 2.5rem 2rem; text-align: center; margin-top: 2rem; background: linear-gradient(135deg, rgba(14, 20, 36, 0.95) 0%, rgba(20, 26, 48, 0.95) 100%); border: 1px solid var(--border-color-glow); box-shadow: var(--shadow-ai-glow); border-radius: var(--radius-xl);">
-      <div style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.75rem; border-radius: 9999px; background: rgba(0, 229, 255, 0.1); border: 1px solid rgba(0, 229, 255, 0.25); font-size: 0.75rem; color: var(--primary); font-weight: 700; margin-bottom: 0.75rem;">
-        ⚡ Ready for Instant Activation
+    <!-- Bottom Confirmation Banner -->
+    <div class="card" style="padding: 2.5rem 2rem; text-align: center; margin-top: 2rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+      <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.65rem;">
+        // CARE PLAN ACTIVATION
       </div>
-      <h3 style="font-size: 1.55rem; font-weight: 800; margin-bottom: 0.5rem; color: #FFFFFF; letter-spacing: -0.02em;">
-        Activate Your 24-Hour AI Medication Schedule
+      <h3 style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--text-main); letter-spacing: -0.02em;">
+        Activate 24-Hour Medication Schedule.
       </h3>
-      <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 620px; margin: 0 auto 1.75rem; line-height: 1.6;">
-        MediLens AI has automatically formulated your complete daily timeline, meal associations, and dietary precautions. Click below to activate real-time adherence reminders.
+      <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 600px; margin: 0 auto 1.75rem; line-height: 1.55;">
+        MediLens has formulated your daily timeline, meal associations, and generic alternatives. Activate your schedule to initiate real-time adherence reminders.
       </p>
       <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
-        <button type="submit" class="btn btn-primary btn-lg" style="padding: 0.9rem 2.25rem; font-weight: 700; font-size: 1rem; box-shadow: 0 0 30px var(--primary-glow); display: flex; align-items: center; gap: 0.5rem;">
-          <span>⚡</span> Confirm & Activate 24-Hour Care Plan
+        <button type="submit" class="btn-ticket btn-ticket-primary" style="padding: 0.85rem 2rem; font-size: 0.9rem;">
+          <span>CONFIRM & ACTIVATE CARE PLAN</span>
+          <span class="btn-ticket-arrow">↗</span>
         </button>
-        <a href="{{ url_for('pharmacy.index') }}" class="btn btn-secondary btn-lg" style="padding: 0.9rem 1.6rem; font-size: 0.95rem;">
-          📍 Find Nearby Pharmacies
+        <a href="{{ url_for('pharmacy.index') }}" class="btn btn-secondary" style="font-family: var(--font-mono); font-size: 0.82rem; padding: 0.8rem 1.4rem;">
+          📍 Nearby Pharmacies
         </a>
       </div>
+    </div>
     </div>
 
   </form>
@@ -1541,7 +1544,7 @@
             <strong style="color: ${color}; font-size: 0.88rem;">${item.headline || badge}</strong>
             <span style="font-size: 0.72rem; font-weight: 800; color: ${color}; text-transform: uppercase;">${badge}</span>
           </div>
-          <div style="color: #E2E8F0; font-size: 0.8rem; line-height: 1.5; margin-bottom: 0.35rem;">${item.mechanism}</div>
+          <div style="color: var(--text-secondary); font-size: 0.8rem; line-height: 1.5; margin-bottom: 0.35rem;">${item.mechanism}</div>
           <div style="font-size: 0.78rem; color: #93C5FD;"><strong>⏰ Timing Rule:</strong> ${item.spacing_recommendation}</div>
           ${item.hindi_summary ? `<div style="font-size: 0.76rem; color: #FDE68A; margin-top: 0.25rem;">💡 <em>${item.hindi_summary}</em></div>` : ''}
         `;
@@ -1607,7 +1610,7 @@
           <div style="font-size: 0.78rem; color: #E0E7FF; margin-bottom: 0.3rem;">
             <strong>Possible Correlation:</strong> ${tr.possible_related_medicine}
           </div>
-          <div style="color: #CBD5E1; font-size: 0.8rem; line-height: 1.45; margin-bottom: 0.35rem;">${tr.mechanism}</div>
+          <div style="color: var(--text-secondary); font-size: 0.8rem; line-height: 1.45; margin-bottom: 0.35rem;">${tr.mechanism}</div>
           <div style="font-size: 0.78rem; color: #93C5FD;"><strong>Action:</strong> ${tr.doctor_recommendation}</div>
           ${tr.hindi_summary ? `<div style="font-size: 0.76rem; color: #FDE68A; margin-top: 0.25rem;">💡 <em>${tr.hindi_summary}</em></div>` : ''}
         `;
@@ -1623,8 +1626,8 @@
     const el = document.getElementById('med-card-' + medId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.style.borderColor = 'var(--primary)';
-      el.style.boxShadow = '0 0 30px var(--primary-glow)';
+      el.style.borderColor = 'var(--text-main)';
+      el.style.boxShadow = 'var(--shadow-md)';
       setTimeout(() => {
         el.style.borderColor = '';
         el.style.boxShadow = '';

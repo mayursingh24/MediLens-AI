@@ -1,469 +1,907 @@
 {% extends "base.html" %}
 
-{% block title %}MediLens AI — Autonomous Clinical Prescription Care Platform{% endblock %}
+{% block title %}MediLens AI — Clinical Prescription Understanding Platform{% endblock %}
 
 {% block content %}
-<div style="max-width: 1200px; margin: 0 auto; padding-top: 0.5rem;">
+<div class="landing-page-container">
 
   <!-- ====================================================================
-       1. HERO SECTION: Apple x Linear Minimalist Luxury
+       1. HERO SECTION: Architectural Protera Design Truth
+       Massive Headline • Centerpiece 3D Biotech Asset • Ticket CTA • Crosshairs
        ==================================================================== -->
-  <section style="text-align: center; padding: 3rem 1rem 4rem; position: relative;">
-    
-    <!-- Ambient Aura Glow Behind Hero -->
-    <div style="position: absolute; top: -80px; left: 50%; transform: translateX(-50%); width: 680px; height: 320px; background: radial-gradient(ellipse at center, rgba(0, 229, 255, 0.12) 0%, rgba(99, 102, 241, 0.08) 50%, transparent 75%); filter: blur(50px); pointer-events: none; z-index: 0;"></div>
+  <section class="editorial-hero">
+    <!-- Architectural Corner Crosshairs -->
+    <span class="crosshair crosshair-tl">+</span>
+    <span class="crosshair crosshair-tr">+</span>
+    <span class="crosshair crosshair-bl">+</span>
+    <span class="crosshair crosshair-br">+</span>
 
-    <div style="position: relative; z-index: 1;">
+    <div class="hero-stage-grid">
       
-      <!-- Eyebrow Pill Badge -->
-      <div class="hero-eyebrow-badge" style="display: inline-flex; align-items: center; gap: 0.6rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(0, 229, 255, 0.28); padding: 0.4rem 1.15rem; border-radius: var(--radius-full); margin-bottom: 2rem; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 20px rgba(0, 229, 255, 0.12); backdrop-filter: blur(16px); max-width: 100%;">
-        <span class="ai-pulse-dot" style="background: var(--primary); flex-shrink: 0;"></span>
-        <span style="font-family: var(--font-display); color: #FFFFFF; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em;">
-          Introducing MediLens AI 2.0 &bull; Dual-AI Clinical Care Architecture
-        </span>
-        <span style="color: var(--primary); font-size: 0.85rem; font-weight: 800; flex-shrink: 0;">&rarr;</span>
+      <!-- Left Column: Giant Editorial Headline -->
+      <div class="hero-typography-block">
+        <h1 class="hero-huge-headline">
+          Understand<br>Every<br>Prescription.
+        </h1>
       </div>
 
-      <!-- Main Magnetic Headline -->
-      <h1 class="hero-headline" style="font-size: clamp(2rem, 5vw, 4.4rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.035em; margin-bottom: 1.5rem; color: #FFFFFF;">
-        Decode Any Doctor's Handwriting. <br>
-        <span class="gradient-text-ai">Formulate a 24-Hour Care Plan in Seconds.</span>
-      </h1>
-
-      <!-- Compelling Subhead -->
-      <p class="hero-subhead" style="font-size: clamp(1rem, 1.8vw, 1.25rem); color: var(--text-secondary); max-width: 820px; margin: 0 auto 2.5rem; line-height: 1.65; font-weight: 400;">
-        Upload a photo of any scribbled prescription or discharge slip. Gemini Vision and Groq 120B decode complex dosages (<code style="color: var(--primary); font-family: var(--font-mono); background: rgba(0, 229, 255, 0.08); padding: 0.15rem 0.4rem; border-radius: 4px;">1-0-1</code>, <code style="color: var(--primary); font-family: var(--font-mono); background: rgba(0, 229, 255, 0.08); padding: 0.15rem 0.4rem; border-radius: 4px;">TDS</code>, <code style="color: var(--primary); font-family: var(--font-mono); background: rgba(0, 229, 255, 0.08); padding: 0.15rem 0.4rem; border-radius: 4px;">BD</code>), synthesize dietary rules, find ~76% Jan Aushadhi savings, and deliver bilingual audio briefings.
-      </p>
-
-      <!-- Primary Action Buttons -->
-      <div class="hero-cta-buttons" style="display: flex; gap: 1rem; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 3rem;">
-        <a href="{{ url_for('prescriptions.upload') }}" class="btn btn-primary btn-lg" style="gap: 0.65rem; padding: 0.9rem 2.25rem; font-size: 1.05rem; box-shadow: 0 0 30px var(--primary-glow);">
-          <span>📸 Scan Your Prescription</span>
-          <span style="opacity: 0.7;">&rarr;</span>
-        </a>
-        <button type="button" onclick="loadSampleInteractiveDemo()" class="btn btn-secondary btn-lg" style="gap: 0.6rem; padding: 0.9rem 1.85rem; font-size: 1.05rem;">
-          <span>⚡ Try Live Interactive Demo</span>
-        </button>
-      </div>
-
-      <!-- Trust Badges & Clinical Standards Strip -->
-      <div class="hero-trust-strip" style="display: flex; justify-content: center; align-items: center; gap: 1.5rem; flex-wrap: wrap; color: var(--text-muted); font-size: 0.78rem; font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; padding-bottom: 1.5rem; opacity: 0.85;">
-        <span style="display: inline-flex; align-items: center; gap: 0.4rem;">
-          <span style="color: #34D399;">✓</span> Indian Pharmacopoeia (IP)
-        </span>
-        <span style="display: inline-flex; align-items: center; gap: 0.4rem;">
-          <span style="color: #34D399;">✓</span> CDSCO National Formulary
-        </span>
-        <span style="display: inline-flex; align-items: center; gap: 0.4rem;">
-          <span style="color: #34D399;">✓</span> PMBJP Jan Aushadhi Directives
-        </span>
-        <span style="display: inline-flex; align-items: center; gap: 0.4rem;">
-          <span style="color: #34D399;">✓</span> OpenFDA Clinical Monographs
-        </span>
+      <!-- Centerpiece 3D Biological Macromolecular Structure -->
+      <div class="hero-biotech-visual-wrap">
+        <img 
+          src="{{ url_for('static', filename='images/hero-biotech-structure.jpg') }}" 
+          alt="Macromolecular pharmacological structure representing precision clinical understanding" 
+          class="hero-biotech-visual"
+          loading="eager"
+        >
       </div>
 
     </div>
 
-    <!-- ====================================================================
-         2. LIVE INTERACTIVE PRESCRIPTION CONSOLE (The "Aha!" Moment)
-         ==================================================================== -->
-    <div id="demoConsole" class="card" style="max-width: 1040px; margin: 1.5rem auto 0; padding: 0; overflow: hidden; border: 1px solid rgba(0, 229, 255, 0.28); border-radius: var(--radius-xl); box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 229, 255, 0.12); text-align: left;">
-      
-      <!-- Top Chrome Bar -->
-      <div style="padding: 1rem 1.5rem; background: rgba(10, 14, 26, 0.95); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-        <div style="display: flex; align-items: center; gap: 0.75rem;">
-          <div style="display: flex; gap: 6px;">
-            <span style="width: 10px; height: 10px; border-radius: 50%; background: #EF4444; opacity: 0.85;"></span>
-            <span style="width: 10px; height: 10px; border-radius: 50%; background: #F59E0B; opacity: 0.85;"></span>
-            <span style="width: 10px; height: 10px; border-radius: 50%; background: #10B981; opacity: 0.85;"></span>
-          </div>
-          <span style="font-family: var(--font-mono); font-size: 0.78rem; color: #94A3B8; margin-left: 0.5rem;">
-            medilens-pipeline://inference-runtime/v2.5-live
-          </span>
+    <!-- Bottom Alignment Bar (Directly from Reference) -->
+    <div class="hero-bottom-manifesto-row">
+      <div class="hero-caption-meta">
+        <p>
+          Clinical vision engine for handwritten prescription transcription, pharmacological verification, and circadian care schedules.
+        </p>
+      </div>
+
+      <div class="hero-cta-action">
+        <a href="{{ url_for('prescriptions.upload') }}" class="btn-ticket btn-ticket-primary hero-ticket-btn">
+          <span>ANALYZE PRESCRIPTION</span>
+          <span class="ticket-arrow">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hairline Divider -->
+  <div class="section-hairline"></div>
+
+  <!-- ====================================================================
+       2. CLINICAL INFERENCE BENCHMARK (Interactive Specimen vs Structured Data)
+       ==================================================================== -->
+  <section id="how-it-works" class="editorial-section">
+    <div class="section-header-row">
+      <div>
+        <span class="section-kicker">INFRASTRUCTURE / VALIDATION</span>
+        <h2 class="section-title">Clinical Transcription & Verification Console</h2>
+      </div>
+      <div class="section-badge-wrap">
+        <span class="badge badge-ai">Multimodal Gemini + Groq</span>
+      </div>
+    </div>
+
+    <!-- Interactive Console Box -->
+    <div id="demoConsole" class="console-box">
+      <!-- Console Top Ribbon -->
+      <div class="console-ribbon">
+        <div class="console-status-group">
+          <span class="status-marker"></span>
+          <span class="console-runtime-tag">pipeline://runtime/v2.5-live</span>
         </div>
 
-        <!-- Interactive Switcher Tabs -->
-        <div class="demo-tabs-bar" style="display: flex; gap: 0.35rem; background: rgba(255, 255, 255, 0.04); padding: 0.25rem; border-radius: var(--radius-full); border: 1px solid var(--border-subtle); overflow-x: auto; max-width: 100%;">
+        <!-- Pill Tab Switcher -->
+        <div class="demo-tabs-bar">
           <button type="button" onclick="switchDemoTab('transcription')" id="tabBtn-transcription" class="demo-tab-btn active">
-            🔍 AI Vision OCR
+            Vision OCR Specimen
           </button>
           <button type="button" onclick="switchDemoTab('schedule')" id="tabBtn-schedule" class="demo-tab-btn">
-            ⏰ 24h Timetable
+            Circadian Timetable
           </button>
           <button type="button" onclick="switchDemoTab('pricing')" id="tabBtn-pricing" class="demo-tab-btn">
-            💰 Jan Aushadhi Savings
+            Jan Aushadhi Arbitrage
           </button>
           <button type="button" onclick="switchDemoTab('audio')" id="tabBtn-audio" class="demo-tab-btn">
-            🎧 Voice Briefing
+            Voice Synthesis
           </button>
         </div>
       </div>
 
-      <!-- Tab 1: AI Vision Transcription Screen -->
-      <div id="demoContent-transcription" class="demo-tab-panel" style="padding: 2rem 2.25rem;">
-        <div class="demo-ocr-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 2rem; align-items: stretch;">
+      <!-- Tab 1: Vision OCR & Entity Extraction -->
+      <div id="demoContent-transcription" class="demo-tab-panel">
+        <div class="console-two-col">
           
-          <!-- Mockup Rx Document with Scanning Line -->
-          <div style="background: rgba(6, 9, 18, 0.9); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius-lg); padding: 1.5rem; position: relative; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);">
-            <div class="scanner-beam"></div>
-            
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px dashed rgba(255, 255, 255, 0.1); padding-bottom: 0.65rem;">
+          <!-- Specimen Document Mock -->
+          <div class="specimen-document-card">
+            <div class="specimen-header">
               <div>
-                <strong style="color: #FFFFFF; font-size: 0.95rem; display: block;">Dr. R. K. Sharma, MD, Chest Physician</strong>
-                <span style="font-size: 0.72rem; color: var(--text-muted);">Apollo Clinics &bull; Reg: 84920/MCI</span>
+                <strong>Dr. R. K. Sharma, MD, Chest Physician</strong>
+                <span class="specimen-sub">Apollo Clinics &bull; Reg: 84920/MCI</span>
               </div>
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34D399; font-size: 0.7rem;">99.4% Verified</span>
+              <span class="badge badge-verified">99.4% Verified</span>
             </div>
 
-            <!-- Scribbled Handwriting Mockup -->
-            <div style="font-family: var(--font-mono); font-size: 0.88rem; line-height: 1.9; color: #CBD5E1; background: rgba(0, 0, 0, 0.35); padding: 1rem 1.15rem; border-radius: var(--radius-sm); border-left: 3px solid var(--primary);">
-              <div style="color: #94A3B8; font-size: 0.76rem; margin-bottom: 0.4rem;">Patient: Rajesh Verma (42y / Male &bull; Adult)</div>
-              <div><strong style="color: #38BDF8;">1. Tab LEINSO 500</strong> &mdash; 1-0-1 &times; 5 days (After food)</div>
-              <div><strong style="color: #38BDF8;">2. Tab DOXOVENT 400</strong> &mdash; 0-0-1 &times; 5 days (Bedtime)</div>
-              <div><strong style="color: #38BDF8;">3. Tab PAN-40</strong> &mdash; 1-0-0 &times; 5 days (Empty stomach)</div>
-              <div><strong style="color: #38BDF8;">4. Syp LUPITUSS</strong> &mdash; 10ml TDS &times; 5 days</div>
+            <!-- Doctor Handwritten Specimen Lines -->
+            <div class="specimen-lines">
+              <div class="specimen-patient-meta">Patient: Rajesh Verma &bull; 42y / Male</div>
+              <div class="specimen-rx-item">1. Tab LEINSO 500 — 1-0-1 &times; 5 days (After meals)</div>
+              <div class="specimen-rx-item">2. Tab DOXOVENT 400 — 0-0-1 &times; 5 days (Bedtime)</div>
+              <div class="specimen-rx-item">3. Tab PAN-40 — 1-0-0 &times; 5 days (Empty stomach)</div>
+              <div class="specimen-rx-item">4. Syp LUPITUSS — 10ml TDS &times; 5 days</div>
             </div>
 
-            <div style="margin-top: 1rem; font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between;">
-              <span>Gemini 2.5 Multimodal Tokenized</span>
-              <span style="color: #34D399; font-weight: 700;">Latency: 280ms</span>
+            <div class="specimen-footer">
+              <span>Specimen: Outpatient Slip</span>
+              <span class="mono-meta">Token Latency: 280ms</span>
             </div>
           </div>
 
           <!-- Structured Intelligence Output -->
-          <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
-            <div>
-              <div style="font-family: var(--font-display); font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); margin-bottom: 0.6rem;">
-                Autonomous Resolution
-              </div>
-              <h3 style="font-size: 1.35rem; font-weight: 800; color: #FFFFFF; margin-bottom: 0.85rem;">
-                Domestic Indian Brands Resolved to Generics
-              </h3>
-              <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1.25rem;">
-                Unlike western tools that fail on Indian medical brand trade names, MediLens decodes domestic drugs (LEINSO &rarr; Levofloxacin, DOXOVENT &rarr; Doxofylline) and references official CDSCO & Indian Pharmacopoeia monographs.
-              </p>
-
-              <!-- Feature Pills -->
-              <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                <div style="display: flex; align-items: center; gap: 0.65rem; font-size: 0.84rem; color: #E2E8F0; background: rgba(255, 255, 255, 0.03); padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid rgba(255, 255, 255, 0.05);">
-                  <span style="color: #34D399;">✓</span>
-                  <span><strong>Zero Manual Typing:</strong> Full dosage schedules committed automatically.</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 0.65rem; font-size: 0.84rem; color: #E2E8F0; background: rgba(255, 255, 255, 0.03); padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid rgba(255, 255, 255, 0.05);">
-                  <span style="color: #34D399;">✓</span>
-                  <span><strong>Smart Meal Directives:</strong> Pantoprazole before food, antibiotics after food.</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 0.65rem; font-size: 0.84rem; color: #E2E8F0; background: rgba(255, 255, 255, 0.03); padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid rgba(255, 255, 255, 0.05);">
-                  <span style="color: #34D399;">✓</span>
-                  <span><strong>Age/Weight Filter:</strong> Differentiates pediatric vs adult safety profiles.</span>
-                </div>
-              </div>
-            </div>
-
-            <div style="display: flex; gap: 0.75rem; align-items: center;">
-              <a href="{{ url_for('prescriptions.upload') }}" class="btn btn-primary btn-sm" style="padding: 0.6rem 1.35rem;">
-                Test With Your Own Prescription &rarr;
-              </a>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- Tab 2: 24h Timetable Screen -->
-      <div id="demoContent-schedule" class="demo-tab-panel" style="display: none; padding: 2rem 2.25rem;">
-        <div style="margin-bottom: 1.5rem;">
-          <h3 style="font-size: 1.35rem; font-weight: 800; color: #FFFFFF; margin-bottom: 0.35rem;">
-            Circadian Medication Schedule (Formulated Instantly)
-          </h3>
-          <p style="color: var(--text-muted); font-size: 0.88rem;">
-            Doses are partitioned automatically by biological circadian rhythm and gastric protection requirements.
-          </p>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
-          
-          <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.15rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
-              <span style="font-size: 0.75rem; font-weight: 800; color: #38BDF8; text-transform: uppercase;">🌅 Morning (08:00 AM)</span>
-              <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38BDF8; font-size: 0.68rem;">2 Doses</span>
-            </div>
-            <div style="font-size: 0.85rem; color: #FFFFFF; font-weight: 700; margin-bottom: 0.2rem;">Pan 40mg (1 Tab)</div>
-            <div style="font-size: 0.75rem; color: #34D399; margin-bottom: 0.65rem;">🥗 30 mins Before Breakfast (Empty Stomach)</div>
-            <div style="font-size: 0.85rem; color: #FFFFFF; font-weight: 700; margin-bottom: 0.2rem;">Leinso 500mg (1 Tab)</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">🍽 After Breakfast with water</div>
-          </div>
-
-          <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.15rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
-              <span style="font-size: 0.75rem; font-weight: 800; color: #F59E0B; text-transform: uppercase;">☀️ Afternoon (01:30 PM)</span>
-              <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #FBBF24; font-size: 0.68rem;">1 Dose</span>
-            </div>
-            <div style="font-size: 0.85rem; color: #FFFFFF; font-weight: 700; margin-bottom: 0.2rem;">Lupituss Syrup (10ml)</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">After Lunch for dry cough suppression</div>
-          </div>
-
-          <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.15rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
-              <span style="font-size: 0.75rem; font-weight: 800; color: #A855F7; text-transform: uppercase;">🌙 Night (09:00 PM)</span>
-              <span class="badge" style="background: rgba(168, 85, 247, 0.15); color: #C084FC; font-size: 0.68rem;">2 Doses</span>
-            </div>
-            <div style="font-size: 0.85rem; color: #FFFFFF; font-weight: 700; margin-bottom: 0.2rem;">Leinso 500mg (1 Tab)</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.65rem;">🍽 After Dinner</div>
-            <div style="font-size: 0.85rem; color: #FFFFFF; font-weight: 700; margin-bottom: 0.2rem;">Doxovent 400mg (1 Tab)</div>
-            <div style="font-size: 0.75rem; color: #93C5FD;">🌙 Strictly at bedtime for airway dilatation</div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- Tab 3: Jan Aushadhi Pricing Screen -->
-      <div id="demoContent-pricing" class="demo-tab-panel" style="display: none; padding: 2rem 2.25rem;">
-        <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-          <div>
-            <h3 style="font-size: 1.35rem; font-weight: 800; color: #FFFFFF; margin-bottom: 0.35rem;">
-              PMBJP Jan Aushadhi Generic Cost Arbitrage
-            </h3>
-            <p style="color: var(--text-muted); font-size: 0.88rem;">
-              Dual-AI queries live Tata 1mg / Netmeds brand retail prices and cross-checks government generic equivalents.
+          <div class="structured-output-col">
+            <span class="section-kicker">AUTONOMOUS CLINICAL RESOLUTION</span>
+            <h3 class="output-title">Domestic Indian Brands Resolved to Verified Active Generics</h3>
+            <p class="output-desc">
+              Prescription handwriting is transcribed and validated against official monographs in OpenFDA, DailyMed, and the Indian Pharmacopoeia.
             </p>
+
+            <div class="resolution-items-list">
+              <div class="resolution-item">
+                <div class="resolution-title-row">
+                  <strong>LEINSO 500</strong>
+                  <span class="badge badge-verified">Active: Levofloxacin (500mg)</span>
+                </div>
+                <div class="resolution-detail">Broad-spectrum respiratory fluoroquinolone &bull; 1-0-1 post-prandial</div>
+              </div>
+
+              <div class="resolution-item">
+                <div class="resolution-title-row">
+                  <strong>PAN 40</strong>
+                  <span class="badge badge-verified">Active: Pantoprazole (40mg)</span>
+                </div>
+                <div class="resolution-detail">Proton Pump Inhibitor (PPI) &bull; Strictly morning before food</div>
+              </div>
+
+              <div class="resolution-item">
+                <div class="resolution-title-row">
+                  <strong>DOXOVENT 400</strong>
+                  <span class="badge badge-verified">Active: Doxofylline (400mg)</span>
+                </div>
+                <div class="resolution-detail">Bronchodilator &bull; Bedtime night dose for airway patency</div>
+              </div>
+            </div>
           </div>
-          <span class="badge" style="background: #10B981; color: #052E26; font-size: 0.85rem; font-weight: 800; padding: 0.4rem 0.85rem;">
-            Save Total ~₹480 (74% Lower)
-          </span>
+
+        </div>
+      </div>
+
+      <!-- Tab 2: 24h Timetable -->
+      <div id="demoContent-schedule" class="demo-tab-panel" style="display: none;">
+        <div class="schedule-circadian-grid">
+          
+          <div class="circadian-card">
+            <div class="circadian-header">
+              <span class="circadian-time">07:30 AM &bull; Morning Fasting</span>
+              <span class="badge badge-ai">1 Dose</span>
+            </div>
+            <div class="circadian-med-name">Pan 40mg (1 Tablet)</div>
+            <div class="circadian-instruction">Take with a glass of water 30 minutes before breakfast.</div>
+          </div>
+
+          <div class="circadian-card">
+            <div class="circadian-header">
+              <span class="circadian-time">08:30 AM &bull; Post-Breakfast</span>
+              <span class="badge badge-ai">1 Dose</span>
+            </div>
+            <div class="circadian-med-name">Leinso 500mg (1 Tablet)</div>
+            <div class="circadian-instruction">Take after breakfast. Do not consume milk or antacids within 2 hours.</div>
+          </div>
+
+          <div class="circadian-card">
+            <div class="circadian-header">
+              <span class="circadian-time">01:30 PM &bull; Post-Lunch</span>
+              <span class="badge badge-ai">1 Dose</span>
+            </div>
+            <div class="circadian-med-name">Lupituss Syrup (10ml)</div>
+            <div class="circadian-instruction">Take after meals for cough relief.</div>
+          </div>
+
+          <div class="circadian-card">
+            <div class="circadian-header">
+              <span class="circadian-time">09:00 PM &bull; Bedtime</span>
+              <span class="badge badge-ai">2 Doses</span>
+            </div>
+            <div class="circadian-med-name">Leinso 500mg + Doxovent 400mg</div>
+            <div class="circadian-instruction">Doxovent taken strictly at bedtime to ensure overnight airway dilation.</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Tab 3: Jan Aushadhi Generic Savings -->
+      <div id="demoContent-pricing" class="demo-tab-panel" style="display: none;">
+        <div class="pricing-header-row">
+          <div>
+            <h3 class="output-title">PMBJP Jan Aushadhi Generic Cost Arbitrage</h3>
+            <p class="output-desc">Direct price comparison between private branded retail medications and certified government generic equivalents.</p>
+          </div>
+          <span class="badge badge-generic">Total Savings: ~76%</span>
         </div>
 
-        <div class="table-responsive-wrapper" style="background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%;">
-          <table style="width: 100%; min-width: 540px; border-collapse: collapse; font-size: 0.88rem; text-align: left;">
-            <thead style="background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid var(--border-color);">
+        <div class="table-responsive-wrapper">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th style="padding: 0.85rem 1rem; color: var(--text-muted); font-weight: 600;">Prescribed Medicine</th>
-                <th style="padding: 0.85rem 1rem; color: var(--text-muted); font-weight: 600;">Private Pharmacy Brand Rate</th>
-                <th style="padding: 0.85rem 1rem; color: var(--text-muted); font-weight: 600;">Jan Aushadhi Generic Substitute</th>
-                <th style="padding: 0.85rem 1rem; color: #34D399; font-weight: 800;">Your Savings</th>
+                <th>Prescribed Medicine</th>
+                <th>Branded Retail Price</th>
+                <th>Jan Aushadhi Generic Equivalent</th>
+                <th>Patient Savings</th>
               </tr>
             </thead>
             <tbody>
-              <tr style="border-bottom: 1px solid var(--border-color);">
-                <td style="padding: 0.85rem 1rem; font-weight: 700; color: #FFFFFF;">LEINSO 500 (Levofloxacin)</td>
-                <td style="padding: 0.85rem 1rem; color: #FCA5A5; text-decoration: line-through;">₹185 (Strip)</td>
-                <td style="padding: 0.85rem 1rem; color: #34D399; font-weight: 700;">₹38 (Jan Aushadhi Generic)</td>
-                <td style="padding: 0.85rem 1rem;"><span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34D399;">79% OFF</span></td>
-              </tr>
-              <tr style="border-bottom: 1px solid var(--border-color);">
-                <td style="padding: 0.85rem 1rem; font-weight: 700; color: #FFFFFF;">DOXOVENT 400 (Doxofylline)</td>
-                <td style="padding: 0.85rem 1rem; color: #FCA5A5; text-decoration: line-through;">₹210 (Strip)</td>
-                <td style="padding: 0.85rem 1rem; color: #34D399; font-weight: 700;">₹45 (Jan Aushadhi Generic)</td>
-                <td style="padding: 0.85rem 1rem;"><span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34D399;">78% OFF</span></td>
+              <tr>
+                <td><strong>LEINSO 500</strong> (Levofloxacin 500mg)</td>
+                <td style="text-decoration: line-through; color: var(--text-muted);">₹185 (Strip)</td>
+                <td style="color: var(--success); font-weight: 700;">₹38 (Jan Aushadhi)</td>
+                <td><span class="badge badge-verified">79% OFF</span></td>
               </tr>
               <tr>
-                <td style="padding: 0.85rem 1rem; font-weight: 700; color: #FFFFFF;">PAN 40 (Pantoprazole)</td>
-                <td style="padding: 0.85rem 1rem; color: #FCA5A5; text-decoration: line-through;">₹155 (Strip)</td>
-                <td style="padding: 0.85rem 1rem; color: #34D399; font-weight: 700;">₹30 (Jan Aushadhi Generic)</td>
-                <td style="padding: 0.85rem 1rem;"><span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34D399;">80% OFF</span></td>
+                <td><strong>DOXOVENT 400</strong> (Doxofylline 400mg)</td>
+                <td style="text-decoration: line-through; color: var(--text-muted);">₹210 (Strip)</td>
+                <td style="color: var(--success); font-weight: 700;">₹45 (Jan Aushadhi)</td>
+                <td><span class="badge badge-verified">78% OFF</span></td>
+              </tr>
+              <tr>
+                <td><strong>PAN 40</strong> (Pantoprazole 40mg)</td>
+                <td style="text-decoration: line-through; color: var(--text-muted);">₹155 (Strip)</td>
+                <td style="color: var(--success); font-weight: 700;">₹30 (Jan Aushadhi)</td>
+                <td><span class="badge badge-verified">80% OFF</span></td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- Tab 4: Audio Voice Briefing Screen -->
-      <div id="demoContent-audio" class="demo-tab-panel" style="display: none; padding: 2rem 2.25rem;">
-        <div style="background: linear-gradient(135deg, rgba(14, 20, 38, 0.9) 0%, rgba(22, 30, 56, 0.9) 100%); border: 1px solid var(--border-color-glow); border-radius: var(--radius-lg); padding: 1.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
-          
-          <div style="max-width: 580px;">
-            <div style="font-size: 0.76rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem;">
-              🎧 AI Voice Prescription Briefing
-            </div>
-            <h3 style="font-size: 1.25rem; font-weight: 800; color: #FFFFFF; margin-bottom: 0.4rem;">
-              Listen in Hindi & Indian English
-            </h3>
-            <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.55; margin: 0;">
-              Elderly patients and caregivers can listen to clear spoken instructions: morning timings, empty stomach PPI directives, and what foods to avoid.
+      <!-- Tab 4: Audio Voice Briefing -->
+      <div id="demoContent-audio" class="demo-tab-panel" style="display: none;">
+        <div class="audio-demo-container">
+          <div class="audio-demo-text">
+            <span class="section-kicker">SYNTHETIC CLINICAL SPEECH</span>
+            <h3 class="output-title">Spoken Instructions in Hindi & Indian English</h3>
+            <p class="output-desc">
+              Designed for elderly patients and caregivers. Outlines morning timings, fasting instructions, and food-spacing directives aloud.
             </p>
           </div>
 
-          <div style="display: flex; align-items: center; gap: 1rem;">
-            <button type="button" onclick="playSampleVoiceDemo('hi')" class="btn btn-primary" style="padding: 0.65rem 1.25rem; font-size: 0.88rem;">
-              <span>🔊 Listen in Hindi (हिंदी)</span>
+          <div class="audio-actions-row">
+            <button type="button" onclick="playSampleVoiceDemo('hi')" class="btn btn-primary btn-sm">
+              Listen in Hindi (हिंदी) ↗
             </button>
-            <button type="button" onclick="playSampleVoiceDemo('en')" class="btn btn-secondary" style="padding: 0.65rem 1.25rem; font-size: 0.88rem;">
-              <span>🔊 Listen in English</span>
+            <button type="button" onclick="playSampleVoiceDemo('en')" class="btn btn-secondary btn-sm">
+              Listen in English ↗
             </button>
           </div>
-
         </div>
 
-        <div id="liveVoiceSubtitle" style="margin-top: 1rem; padding: 0.85rem 1.25rem; background: rgba(0, 0, 0, 0.35); border-radius: var(--radius-md); border-left: 3px solid var(--primary); font-size: 0.88rem; color: #E2E8F0; min-height: 48px; display: flex; align-items: center;">
-          <em>Click a language above to hear the live synthetic medical voice assistant...</em>
+        <div id="liveVoiceSubtitle" class="audio-live-subtitle">
+          <em>Select a language button above to test spoken prescription instructions...</em>
         </div>
       </div>
 
     </div>
-
   </section>
 
+  <!-- Hairline Divider -->
+  <div class="section-hairline"></div>
+
   <!-- ====================================================================
-       3. ENTERPRISE BENTO GRID: Complete Precision Capabilities
+       3. ARCHITECTURAL CAPABILITIES GRID (No Slop, True Clinical Value)
        ==================================================================== -->
-  <section style="padding: 4rem 1rem 3rem;">
-    
-    <div style="text-align: center; margin-bottom: 3.5rem;">
-      <div style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.85rem; border-radius: var(--radius-full); background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.22); font-size: 0.74rem; color: var(--primary); font-weight: 700; margin-bottom: 0.75rem; text-transform: uppercase;">
-        ⚡ Enterprise Clinical Suite
+  <section id="clinical-data" class="editorial-section">
+    <div class="section-header-row">
+      <div>
+        <span class="section-kicker">CAPABILITIES & RIGOR</span>
+        <h2 class="section-title">Built for Patient Safety & Clinical Adherence</h2>
       </div>
-      <h2 style="font-size: clamp(2rem, 3.8vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em; color: #FFFFFF; margin-bottom: 0.75rem;">
-        Everything You Need for Clinical Adherence & Safety
-      </h2>
-      <p style="color: var(--text-muted); font-size: 1.05rem; max-width: 680px; margin: 0 auto; line-height: 1.6;">
-        Built for patients, families, and clinicians. MediLens eliminates guesswork and adverse drug interactions with clinical rigor.
+      <p class="section-subtext">
+        Every prescription parsed is correlated with authoritative clinical monographs to eliminate medication errors.
       </p>
     </div>
 
-    <!-- Bento Grid Container -->
-    <div class="bento-grid-container" style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem;">
+    <div class="editorial-grid-quad">
       
-      <!-- Bento 1: 100% Zero Manual Input (Col 7) -->
-      <div class="card" style="grid-column: span 7; background: var(--bg-card); padding: 2.25rem;">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem;">
-          <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: rgba(0, 229, 255, 0.1); border: 1px solid rgba(0, 229, 255, 0.25); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
-            🤖
-          </div>
-          <span class="badge badge-ai">100% Fully Autonomous</span>
-        </div>
-        <h3 style="font-size: 1.35rem; font-weight: 800; color: #FFFFFF; margin-bottom: 0.6rem;">
-          Zero-Manual Care Formulation
-        </h3>
-        <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.65; margin-bottom: 1.25rem;">
-          Never type in medicine names, strengths, or timings. Prescription scan immediately decodes <code style="color: var(--primary);">1-0-1</code>, <code style="color: var(--primary);">BD</code>, <code style="color: var(--primary);">TDS</code> and automatically commits active 24-hour schedules to your timeline database.
-        </p>
-        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <span class="badge" style="background: rgba(255, 255, 255, 0.04); color: #E2E8F0;">Automatic 24h Commit</span>
-          <span class="badge" style="background: rgba(255, 255, 255, 0.04); color: #E2E8F0;">Self-Healing Sync</span>
-          <span class="badge" style="background: rgba(255, 255, 255, 0.04); color: #E2E8F0;">Empty Stomach PPI Rules</span>
-        </div>
-      </div>
-
-      <!-- Bento 2: 🥗 Food & Dietary Precautions (Col 5) -->
-      <div class="card" style="grid-column: span 5; background: var(--bg-card); padding: 2.25rem;">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem;">
-          <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
-            🥗
-          </div>
-          <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #34D399;">क्या खाएं / न खाएं</span>
-        </div>
-        <h3 style="font-size: 1.35rem; font-weight: 800; color: #FFFFFF; margin-bottom: 0.6rem;">
-          Food-Drug Compatibility
-        </h3>
-        <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.65; margin-bottom: 1.25rem;">
-          Real-time checks for dairy (milk/curd with fluoroquinolones), citrus absorption interference, caffeine spikes, and alcohol toxicity with exact hour-spacing rules.
-        </p>
-        <div style="font-size: 0.8rem; color: #34D399; font-weight: 600;">
-          ✓ Includes Live Food Scanner Endpoint
-        </div>
-      </div>
-
-      <!-- Bento 3: 🛡️ Organ Safety Profile (Col 4) -->
-      <div class="card" style="grid-column: span 4; background: var(--bg-card); padding: 2.25rem;">
-        <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.25); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin-bottom: 1.25rem;">
-          🛡️
-        </div>
-        <h3 style="font-size: 1.2rem; font-weight: 800; color: #FFFFFF; margin-bottom: 0.6rem;">
-          Multi-Organ Toxicity Index
-        </h3>
-        <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6;">
-          Visual safety meters for Gastric Protection (98%), Renal Filtration (92%), and Hepatic Load with clinical clearance recommendations.
+      <div class="editorial-feature-card">
+        <span class="card-num">01</span>
+        <h3 class="feature-title">Zero Manual Input</h3>
+        <p class="feature-text">
+          Direct multimodal transcription extracts complex abbreviations (<code class="mono-code">1-0-1</code>, <code class="mono-code">BD</code>, <code class="mono-code">TDS</code>, <code class="mono-code">SOS</code>) and automatically compiles your active 24-hour treatment plan.
         </p>
       </div>
 
-      <!-- Bento 4: 📲 WhatsApp Caregiver Dispatch (Col 4) -->
-      <div class="card" style="grid-column: span 4; background: var(--bg-card); padding: 2.25rem;">
-        <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: rgba(37, 211, 102, 0.1); border: 1px solid rgba(37, 211, 102, 0.25); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin-bottom: 1.25rem;">
-          📲
-        </div>
-        <h3 style="font-size: 1.2rem; font-weight: 800; color: #FFFFFF; margin-bottom: 0.6rem;">
-          1-Click WhatsApp Family Share
-        </h3>
-        <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6;">
-          Instantly dispatch daily medicine timetables, meal instructions, and Jan Aushadhi generic savings directly to family or caregivers.
+      <div class="editorial-feature-card">
+        <span class="card-num">02</span>
+        <h3 class="feature-title">Food-Drug Safety Directives</h3>
+        <p class="feature-text">
+          Real-time interaction rules detect dairy absorption interference with fluoroquinolones, empty stomach proton-pump inhibitor rules, and beverage spacing guidance.
         </p>
       </div>
 
-      <!-- Bento 5: 📋 Doctor's Handover & Hospital Discharge Report (Col 4) -->
-      <div class="card" style="grid-column: span 4; background: var(--bg-card); padding: 2.25rem;">
-        <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: rgba(0, 229, 255, 0.1); border: 1px solid rgba(0, 229, 255, 0.25); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin-bottom: 1.25rem;">
-          📋
-        </div>
-        <h3 style="font-size: 1.2rem; font-weight: 800; color: #FFFFFF; margin-bottom: 0.6rem;">
-          Clinical Doctor's Handover
-        </h3>
-        <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6;">
-          Generate formal printable hospital discharge charts with 14-day adherence tables, patient demographics, and physician verification stamps.
+      <div class="editorial-feature-card">
+        <span class="card-num">03</span>
+        <h3 class="feature-title">Multi-Organ Toxicity Screening</h3>
+        <p class="feature-text">
+          Audit renal filtration load and gastric protection scores. Flags medications requiring liver function monitoring or specific fluid intake intervals.
+        </p>
+      </div>
+
+      <div class="editorial-feature-card">
+        <span class="card-num">04</span>
+        <h3 class="feature-title">Clinical Handover Summary</h3>
+        <p class="feature-text">
+          Generate structured clinical summaries with 14-day adherence tracking, documented patient demographics, and active pharmacology for your next physician consultation.
         </p>
       </div>
 
     </div>
-
   </section>
 
+  <!-- Hairline Divider -->
+  <div class="section-hairline"></div>
+
   <!-- ====================================================================
-       4. CONVERTING CALL TO ACTION BANNER
+       4. CONVERTING TICKET CTA
        ==================================================================== -->
-  <section style="padding: 3rem 1rem 5rem; text-align: center;">
-    <div class="card" style="padding: 3.5rem 2rem; background: linear-gradient(135deg, rgba(14, 20, 36, 0.95) 0%, rgba(24, 32, 58, 0.95) 100%); border: 1px solid var(--border-color-glow); border-radius: var(--radius-xl); box-shadow: var(--shadow-ai-glow); max-width: 960px; margin: 0 auto;">
-      
-      <div style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.85rem; border-radius: var(--radius-full); background: rgba(0, 229, 255, 0.12); border: 1px solid rgba(0, 229, 255, 0.3); font-size: 0.76rem; color: var(--primary); font-weight: 700; margin-bottom: 1rem;">
-        ⚡ Ready for Instant Clinical Extraction
-      </div>
-
-      <h2 style="font-size: clamp(2rem, 3.6vw, 2.75rem); font-weight: 800; letter-spacing: -0.03em; color: #FFFFFF; margin-bottom: 0.75rem;">
-        Take Control of Your Medication Plan Today
-      </h2>
-
-      <p style="color: var(--text-secondary); font-size: 1.05rem; max-width: 620px; margin: 0 auto 2.25rem; line-height: 1.65;">
-        Upload your handwritten prescription or hospital chart. No manual typing, no medical jargon, and complete peace of mind.
+  <section class="editorial-cta-section">
+    <div class="cta-inner-card">
+      <span class="section-kicker">INSTANT ACCESS</span>
+      <h2 class="cta-heading">Decode Your Prescription in Seconds.</h2>
+      <p class="cta-subheading">
+        Upload a handwritten prescription or discharge summary. No manual typing, no ambiguous handwriting, complete clinical clarity.
       </p>
-
-      <div class="cta-actions-wrap" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-        <a href="{{ url_for('prescriptions.upload') }}" class="btn btn-primary btn-lg" style="padding: 0.95rem 2.5rem; font-size: 1.05rem; box-shadow: 0 0 30px var(--primary-glow);">
-          <span>📸 Upload Prescription &rarr;</span>
+      
+      <div class="cta-btn-cluster">
+        <a href="{{ url_for('prescriptions.upload') }}" class="btn-ticket btn-ticket-primary">
+          <span>ANALYZE PRESCRIPTION</span>
+          <span class="ticket-arrow">↗</span>
         </a>
-        <a href="{{ url_for('auth.register') }}" class="btn btn-secondary btn-lg" style="padding: 0.95rem 1.85rem; font-size: 1.05rem;">
-          Create Free Patient Profile
+        <a href="{{ url_for('auth.register') }}" class="btn-ticket">
+          <span>CREATE PATIENT PROFILE</span>
         </a>
       </div>
-
     </div>
   </section>
 
 </div>
 
-<!-- Inline Interactive Script for Live Demo Tabs & Speech Synthesizer -->
+<!-- Styles specific to the Protera Editorial Landing Experience -->
 <style>
+.landing-page-container {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+/* ====================================================================
+   1. HERO STYLING (PROTERA TRUTH)
+   ==================================================================== */
+.editorial-hero {
+  position: relative;
+  padding: 4rem 1.5rem 3.5rem;
+  min-height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.hero-stage-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 2rem;
+  flex: 1;
+  position: relative;
+}
+
+.hero-typography-block {
+  z-index: 2;
+}
+
+.hero-huge-headline {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7.5vw, 6.4rem);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.hero-biotech-visual-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-biotech-visual {
+  width: 100%;
+  max-width: 580px;
+  height: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: contrast(1.05) saturate(1.05);
+}
+
+.hero-bottom-manifesto-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-top: 3rem;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.hero-caption-meta {
+  max-width: 440px;
+}
+
+.hero-caption-meta p {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.hero-ticket-btn {
+  padding: 0.75rem 1.75rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
+
+.ticket-arrow {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.section-hairline {
+  height: 1px;
+  background: var(--border-color);
+  width: 100%;
+}
+
+/* ====================================================================
+   2. CONSOLE & BENCHMARK STYLING
+   ==================================================================== */
+.editorial-section {
+  padding: 4.5rem 1.5rem;
+}
+
+.section-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.section-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.section-title {
+  font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+
+.section-subtext {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  max-width: 500px;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.console-box {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.console-ribbon {
+  background: var(--bg-surface-subtle);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.console-status-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-marker {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.console-runtime-tag {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.demo-tabs-bar {
+  display: inline-flex;
+  gap: 0.35rem;
+  background: var(--bg-pill);
+  padding: 3px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+}
+
 .demo-tab-btn {
   background: transparent;
   border: none;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   padding: 0.35rem 0.85rem;
   border-radius: var(--radius-full);
   cursor: pointer;
   transition: all 0.15s ease;
 }
-.demo-tab-btn:hover {
-  color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.05);
-}
+
 .demo-tab-btn.active {
-  background: rgba(255, 255, 255, 0.1);
-  color: #FFFFFF;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  background: #FFFFFF;
+  color: var(--text-main);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
+
+.demo-tab-panel {
+  padding: 2.25rem;
+}
+
+.console-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 2.5rem;
+  align-items: stretch;
+}
+
+.specimen-document-card {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.specimen-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.specimen-sub {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.specimen-lines {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.8;
+  color: var(--text-main);
+  background: #FFFFFF;
+  padding: 1rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-color);
+  margin-bottom: 1rem;
+}
+
+.specimen-patient-meta {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 1px dashed var(--border-color);
+  padding-bottom: 0.35rem;
+}
+
+.specimen-rx-item {
+  color: var(--text-main);
+}
+
+.specimen-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.65rem;
+}
+
+.mono-meta {
+  font-family: var(--font-mono);
+}
+
+.output-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.output-desc {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: 1.5rem;
+}
+
+.resolution-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.resolution-item {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+}
+
+.resolution-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+.resolution-detail {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+/* Circadian Grid in Tab 2 */
+.schedule-circadian-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+.circadian-card {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+.circadian-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.65rem;
+}
+
+.circadian-time {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.circadian-med-name {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 0.35rem;
+  color: var(--text-main);
+}
+
+.circadian-instruction {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Pricing in Tab 3 */
+.pricing-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+/* Audio in Tab 4 */
+.audio-demo-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.audio-demo-text {
+  max-width: 550px;
+}
+
+.audio-actions-row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.audio-live-subtitle {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg-surface-subtle);
+  border-left: 3px solid var(--text-main);
+  border-radius: var(--radius-xs);
+  font-size: 0.88rem;
+  color: var(--text-main);
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+}
+
+/* ====================================================================
+   3. EDITORIAL GRID QUAD
+   ==================================================================== */
+.editorial-grid-quad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.editorial-feature-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-num {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+.feature-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin-bottom: 0.65rem;
+  color: var(--text-main);
+}
+
+.feature-text {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.mono-code {
+  font-family: var(--font-mono);
+  background: var(--bg-surface-subtle);
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  font-size: 0.82rem;
+}
+
+/* ====================================================================
+   4. CONVERTING CTA BANNER
+   ==================================================================== */
+.editorial-cta-section {
+  padding: 4.5rem 1.5rem 6rem;
+  text-align: center;
+}
+
+.cta-inner-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 4rem 2rem;
+  max-width: 900px;
+  margin: 0 auto;
+  box-shadow: var(--shadow-sm);
+}
+
+.cta-heading {
+  font-size: clamp(2rem, 4vw, 2.85rem);
+  font-weight: 800;
+  margin: 0.5rem 0 1rem;
+  letter-spacing: -0.035em;
+}
+
+.cta-subheading {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  max-width: 580px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.6;
+}
+
+.cta-btn-cluster {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* ====================================================================
+   RESPONSIVE ADJUSTMENTS
+   ==================================================================== */
 @media (max-width: 992px) {
-  .card[style*="grid-column: span"] {
-    grid-column: span 12 !important;
+  .hero-stage-grid {
+    grid-template-columns: 1fr;
+    text-align: left;
+    gap: 1.5rem;
+  }
+
+  .hero-biotech-visual {
+    max-width: 440px;
+  }
+
+  .console-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .editorial-grid-quad {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .editorial-hero {
+    padding: 2.5rem 0 2rem;
+    min-height: auto;
+  }
+
+  .hero-huge-headline {
+    font-size: clamp(2.5rem, 11vw, 3.8rem);
+  }
+
+  .hero-bottom-manifesto-row {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 2rem;
+  }
+
+  .hero-cta-action .btn-ticket {
+    width: 100%;
+  }
+
+  .editorial-grid-quad {
+    grid-template-columns: 1fr;
+  }
+
+  .demo-tab-panel {
+    padding: 1.25rem 1rem;
   }
 }
 </style>
@@ -477,17 +915,6 @@ function switchDemoTab(tabKey) {
   const btn = document.getElementById("tabBtn-" + tabKey);
   if (target) target.style.display = "block";
   if (btn) btn.classList.add("active");
-}
-
-function loadSampleInteractiveDemo() {
-  const consoleEl = document.getElementById("demoConsole");
-  if (consoleEl) {
-    consoleEl.scrollIntoView({ behavior: "smooth", block: "center" });
-    consoleEl.style.boxShadow = "0 0 50px rgba(0, 229, 255, 0.35)";
-    setTimeout(() => {
-      consoleEl.style.boxShadow = "0 20px 60px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 229, 255, 0.12)";
-    }, 1200);
-  }
 }
 
 function playSampleVoiceDemo(lang) {
@@ -504,11 +931,11 @@ function playSampleVoiceDemo(lang) {
   if (lang === "hi") {
     text = "नमस्ते। आपके डॉक्टर की पर्ची के अनुसार: सुबह नाश्ते से 30 मिनट पहले खाली पेट पैन 40 लें। लीनसो 500 भोजन के बाद लें। दूध और दही से 2 घंटे की दूरी रखें।";
     voiceLang = "hi-IN";
-    if (sub) sub.innerHTML = `<strong>🗣️ हिंदी आवाज:</strong> "${text}"`;
+    if (sub) sub.innerHTML = `<strong>हिंदी निर्देश:</strong> "${text}"`;
   } else {
     text = "Hello. According to your prescription: Take Pan 40 thirty minutes before breakfast on an empty stomach. Take Leinso 500 after meals. Avoid milk and dairy products for two hours.";
     voiceLang = "en-IN";
-    if (sub) sub.innerHTML = `<strong>🗣️ English Voice:</strong> "${text}"`;
+    if (sub) sub.innerHTML = `<strong>English Spoken Directive:</strong> "${text}"`;
   }
 
   const u = new SpeechSynthesisUtterance(text);

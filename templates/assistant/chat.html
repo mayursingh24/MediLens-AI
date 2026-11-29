@@ -1,73 +1,86 @@
 {% extends "base.html" %}
 
-{% block title %}AI Health Assistant — MediLens AI{% endblock %}
+{% block title %}Clinical Assistant — MEDILENS{% endblock %}
 
 {% block content %}
-<div style="max-width: 800px; margin: 0 auto;">
+<div style="max-width: 880px; margin: 1.5rem auto 4rem; padding: 0 1rem;">
 
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+  <!-- Header Section -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1.25rem;">
     <div>
-      <h1 style="font-size: 1.8rem; font-weight: 800;">AI Health Assistant</h1>
-      <p style="color: var(--text-muted); font-size: 0.95rem;">Ask questions about your prescribed medicines, schedules, and instructions.</p>
+      <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">
+        // QUERY ENGINE
+      </div>
+      <h1 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.1;">
+        Medication Assistant.
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+        Clinical questions regarding prescribed dosages, drug interactions, meal timing, and circadian schedules.
+      </p>
     </div>
 
-    <!-- Controls: Context Prescription & Language -->
-    <div style="display: flex; gap: 0.5rem; align-items: center;">
-      <select id="chat-prescription-select" class="form-control" style="width: auto; padding: 0.35rem 0.65rem; font-size: 0.85rem;">
+    <!-- Context Prescription & Language Controls -->
+    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+      <select id="chat-prescription-select" class="form-control" style="width: auto; padding: 0.45rem 0.85rem; font-size: 0.82rem; font-family: var(--font-mono); background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
         {% for p in prescriptions %}
           <option value="{{ p.id }}">{{ p.original_filename }} ({{ p.patient_name }})</option>
         {% endfor %}
       </select>
 
-      <select id="chat-language-select" class="form-control" style="width: auto; padding: 0.35rem 0.65rem; font-size: 0.85rem;">
-        <option value="en" {% if preferred_language == 'en' %}selected{% endif %}>English</option>
-        <option value="hi" {% if preferred_language == 'hi' %}selected{% endif %}>हिंदी</option>
+      <select id="chat-language-select" class="form-control" style="width: auto; padding: 0.45rem 0.85rem; font-size: 0.82rem; font-family: var(--font-mono); background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+        <option value="en" {% if preferred_language == 'en' %}selected{% endif %}>English (EN)</option>
+        <option value="hi" {% if preferred_language == 'hi' %}selected{% endif %}>हिंदी (HI)</option>
         <option value="hinglish" {% if preferred_language == 'hinglish' %}selected{% endif %}>Hinglish</option>
       </select>
     </div>
   </div>
 
   <!-- Chat Box Container -->
-  <div class="card chat-card-responsive" style="padding: 0; overflow: hidden; display: flex; flex-direction: column; height: 550px;">
+  <div class="card chat-card-responsive" style="padding: 0; overflow: hidden; display: flex; flex-direction: column; height: 560px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
 
     <!-- Messages Scroll Area -->
-    <div id="chat-messages-container" style="flex: 1; overflow-y: auto; padding: 1.5rem; background: var(--bg-main);">
+    <div id="chat-messages-container" style="flex: 1; overflow-y: auto; padding: 1.5rem; background: var(--bg-card-subtle);">
       <!-- Initial Assistant Welcome Message -->
       <div style="margin-bottom: 1rem; display: flex; justify-content: flex-start;">
-        <div style="max-width: 85%; padding: 0.85rem 1.15rem; border-radius: var(--radius-md); font-size: 0.92rem; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);">
-          👋 Hello! I am your <strong>MediLens AI Health Assistant</strong>. I can explain your prescription, tell you when your next dose is due, or summarize doctor instructions.
-          <br><br>
-          <em>Note: I cannot diagnose conditions, recommend stopping medications, or alter dosages. For medication changes, always consult your prescriber.</em>
+        <div style="max-width: 85%; padding: 1rem 1.25rem; border-radius: var(--radius-sm); font-size: 0.9rem; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); line-height: 1.55;">
+          <div style="font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem;">
+            // MEDILENS CLINICAL DISPATCH
+          </div>
+          Hello. I am your <strong>MediLens Assistant</strong>. I can summarize your active prescription, explain dose timings, and identify potential drug-food precautions.
+          <div style="margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px dashed var(--border-color); font-size: 0.78rem; color: var(--text-muted);">
+            <em>Clinical Notice: MediLens explains documented prescription details. For diagnosis, changes in dosing, or medication discontinuation, always consult your physician directly.</em>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Quick Question Buttons -->
-    <div style="padding: 0.6rem 1rem; background: var(--bg-card); border-top: 1px solid var(--border-color); display: flex; gap: 0.5rem; overflow-x: auto; white-space: nowrap;">
-      <button type="button" class="btn btn-secondary btn-sm quick-question-btn" data-question="What medicines are prescribed?">
-        💊 What medicines are prescribed?
+    <!-- Quick Question Buttons (Pill Cluster) -->
+    <div style="padding: 0.65rem 1rem; background: var(--bg-card); border-top: 1px solid var(--border-color); display: flex; gap: 0.5rem; overflow-x: auto; white-space: nowrap;">
+      <button type="button" class="btn btn-secondary btn-sm quick-question-btn" data-question="What medicines are prescribed?" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px; padding: 0.35rem 0.85rem;">
+        What medicines are prescribed?
       </button>
-      <button type="button" class="btn btn-secondary btn-sm quick-question-btn" data-question="When is my next medicine?">
-        ⏰ When is my next medicine?
+      <button type="button" class="btn btn-secondary btn-sm quick-question-btn" data-question="When is my next medicine?" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px; padding: 0.35rem 0.85rem;">
+        When is my next dose?
       </button>
-      <button type="button" class="btn btn-secondary btn-sm quick-question-btn" data-question="What is scheduled tonight?">
-        🌙 What is scheduled tonight?
+      <button type="button" class="btn btn-secondary btn-sm quick-question-btn" data-question="What is scheduled tonight?" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px; padding: 0.35rem 0.85rem;">
+        Tonight's schedule
       </button>
-      <button type="button" class="btn btn-secondary btn-sm quick-question-btn" data-question="Summarize my prescription.">
-        📋 Summarize my prescription
+      <button type="button" class="btn btn-secondary btn-sm quick-question-btn" data-question="Summarize my prescription." style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px; padding: 0.35rem 0.85rem;">
+        Summarize full prescription
       </button>
     </div>
 
     <!-- Input Form -->
-    <form id="assistant-chat-form" style="padding: 1rem; background: var(--bg-card); border-top: 1px solid var(--border-color); display: flex; gap: 0.5rem; align-items: center;">
-      <input type="text" id="chat-user-input" class="form-control" placeholder="Ask a question about your medication or timing..." autocomplete="off" required>
+    <form id="assistant-chat-form" style="padding: 0.85rem 1rem; background: var(--bg-card); border-top: 1px solid var(--border-color); display: flex; gap: 0.65rem; align-items: center;">
+      <input type="text" id="chat-user-input" class="form-control" placeholder="Ask about dosages, meal timings, or food interactions..." autocomplete="off" required style="border-radius: var(--radius-sm); font-size: 0.9rem;">
 
-      <button type="button" id="voice-mic-btn" class="btn btn-secondary" title="Speak question with microphone">
-        🎤 Voice
+      <button type="button" id="voice-mic-btn" class="btn btn-secondary" title="Speak question with microphone" style="padding: 0.5rem 0.85rem; font-size: 0.82rem; font-family: var(--font-mono); white-space: nowrap;">
+        🎙 Voice
       </button>
 
-      <button type="submit" class="btn btn-primary">
-        Send
+      <button type="submit" class="btn-ticket btn-ticket-primary" style="padding: 0.5rem 1.15rem; font-size: 0.82rem; white-space: nowrap;">
+        <span>SEND</span>
+        <span class="btn-ticket-arrow">↗</span>
       </button>
     </form>
 

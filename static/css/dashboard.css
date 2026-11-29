@@ -1,14 +1,15 @@
 /**
  * ====================================================================
  * MEDILENS AI — DASHBOARD CLINICAL INTELLIGENCE STYLES
- * Enterprise Apple Health x Linear Design System
+ * Architectural Swiss Design System
+ * Clean Alabaster Canvas • Hairlines • High Contrast Typography
  * ====================================================================
  */
 
 .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 
 .col-12 { grid-column: span 12; }
@@ -24,14 +25,14 @@
   }
 }
 
-/* Hero Metrics Header */
+/* Header & Controls */
 .dashboard-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .profile-selector-form {
@@ -48,74 +49,70 @@
   gap: 1rem;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  backdrop-filter: blur(20px) saturate(180%);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s ease;
   box-shadow: var(--shadow-sm);
 }
 
 .stat-card:hover {
   border-color: var(--border-color-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
 }
 
 .stat-icon {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   flex-shrink: 0;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
 }
 
-.stat-icon-primary { background: rgba(0, 229, 255, 0.1); color: var(--primary); border: 1px solid rgba(0, 229, 255, 0.2); }
-.stat-icon-success { background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }
-.stat-icon-warning { background: rgba(245, 158, 11, 0.1); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.2); }
-.stat-icon-info { background: rgba(99, 102, 241, 0.1); color: var(--secondary); border: 1px solid rgba(99, 102, 241, 0.2); }
-
 .stat-details h4 {
-  font-family: var(--font-display);
-  font-size: 0.76rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   margin-bottom: 0.2rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .stat-details p {
-  font-family: var(--font-mono);
-  font-size: 1.55rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
   color: var(--text-main);
   letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 /* Next Dose Banner */
 .next-dose-banner {
-  background: linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(99, 102, 241, 0.15) 100%);
-  border: 1px solid rgba(0, 229, 255, 0.25);
-  color: #FFFFFF;
-  border-radius: var(--radius-xl);
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--text-main);
+  color: var(--text-main);
+  border-radius: var(--radius-md);
   padding: 1.5rem 1.75rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 8px 30px rgba(0, 229, 255, 0.08);
-  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-sm);
 }
 
 .next-dose-banner h3 {
   font-family: var(--font-display);
   font-size: 1.3rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.025em;
   margin-bottom: 0.25rem;
-  color: #FFFFFF;
+  color: var(--text-main);
 }
 
 .next-dose-banner p {
@@ -128,38 +125,35 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.95rem 1.25rem;
+  padding: 1rem 1.25rem;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  margin-bottom: 0.65rem;
-  background: rgba(14, 19, 32, 0.6);
-  backdrop-filter: blur(16px);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.75rem;
+  background: #FFFFFF;
+  transition: all 0.15s ease;
+  box-shadow: var(--shadow-sm);
 }
 
 .dose-item:hover {
   border-color: var(--border-color-hover);
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
 }
 
 .dose-item.taken {
   border-left: 3px solid var(--success);
-  opacity: 0.9;
 }
 
 .dose-item.skipped {
   border-left: 3px solid var(--danger);
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
 .dose-item.pending {
-  border-left: 3px solid var(--primary);
+  border-left: 3px solid var(--text-main);
 }
 
 .dose-meta h4 {
   font-family: var(--font-display);
-  font-size: 0.98rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--text-main);
   letter-spacing: -0.01em;
@@ -169,13 +163,13 @@
   font-size: 0.82rem;
   color: var(--text-muted);
   display: flex;
-  gap: 0.85rem;
-  margin-top: 0.2rem;
+  gap: 1rem;
+  margin-top: 0.25rem;
 }
 
 .dose-actions {
   display: flex;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
 /* Adherence Progress Bar */
@@ -187,9 +181,9 @@
 
 /* Verification Alerts Box */
 .alert-item {
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.25);
-  border-radius: var(--radius-md);
+  background: var(--warning-light);
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-sm);
   padding: 0.85rem 1.15rem;
   margin-bottom: 0.75rem;
   display: flex;
@@ -198,7 +192,7 @@
 }
 
 .alert-item-content {
-  color: #FEF3C7;
+  color: var(--warning);
   font-size: 0.88rem;
 }
 
@@ -215,14 +209,15 @@
 }
 
 .cost-table th {
-  font-family: var(--font-display);
-  font-size: 0.74rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .cost-table td {
   font-size: 0.88rem;
+  color: var(--text-main);
 }

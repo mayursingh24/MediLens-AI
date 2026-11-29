@@ -1,29 +1,35 @@
 {% extends "base.html" %}
 
-{% block title %}Nearby Pharmacies — MediLens AI{% endblock %}
+{% block title %}Nearby Pharmacies — MEDILENS{% endblock %}
 
 {% block content %}
-<div style="max-width: 900px; margin: 0 auto;">
+<div style="max-width: 920px; margin: 1.5rem auto 4rem; padding: 0 1rem;">
 
-  <div style="text-align: center; margin-bottom: 2rem;">
-    <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem;">Find Nearby Pharmacies</h1>
-    <p style="color: var(--text-muted); font-size: 1rem;">
-      Locate verified open pharmacies and medical stores with real navigation routes.
+  <!-- Header Section -->
+  <div style="margin-bottom: 2rem;">
+    <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">
+      // GEOSPATIAL REGISTRY
+    </div>
+    <h1 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.1;">
+      Nearby Pharmacies.
+    </h1>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+      Locate verified open pharmacies, licensed chemists, and PMBJP Jan Aushadhi Kendras with navigation coordinates.
     </p>
   </div>
 
   <!-- Search & Geolocation Controls -->
-  <div class="card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+  <div class="card" style="padding: 2rem; margin-bottom: 2rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
     <form id="pharmacy-search-form">
-      <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
-        <div style="flex: 3; min-width: 240px;">
-          <label class="form-label" for="manual-address-input">Search Location / Landmark / City:</label>
-          <input type="text" id="manual-address-input" class="form-control" placeholder="e.g. Indiranagar, Bangalore or Connaught Place, New Delhi">
+      <div style="display: flex; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1.25rem;">
+        <div style="flex: 3; min-width: 260px;">
+          <label class="form-label" for="manual-address-input" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Location / Landmark / City</label>
+          <input type="text" id="manual-address-input" class="form-control" placeholder="e.g. Indiranagar, Bangalore or Connaught Place, New Delhi" style="border-radius: var(--radius-sm); font-size: 0.9rem;">
         </div>
 
-        <div style="flex: 1; min-width: 140px;">
-          <label class="form-label" for="radius-select">Search Radius:</label>
-          <select id="radius-select" class="form-control">
+        <div style="flex: 1; min-width: 150px;">
+          <label class="form-label" for="radius-select" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Radius</label>
+          <select id="radius-select" class="form-control" style="border-radius: var(--radius-sm); font-size: 0.9rem; font-family: var(--font-mono);">
             <option value="2000">2 km</option>
             <option value="5000" selected>5 km</option>
             <option value="10000">10 km</option>
@@ -33,40 +39,40 @@
       </div>
 
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-        <button type="submit" class="btn btn-primary">
-          🔍 Search Pharmacies
+        <button type="submit" class="btn-ticket btn-ticket-primary" style="padding: 0.7rem 1.4rem; font-size: 0.85rem;">
+          <span>SEARCH PHARMACIES</span>
+          <span class="btn-ticket-arrow">↗</span>
         </button>
 
-        <span style="color: var(--text-muted); font-size: 0.9rem;">— or —</span>
+        <span style="font-family: var(--font-mono); color: var(--text-muted); font-size: 0.8rem;">— OR —</span>
 
-        <button type="button" id="use-location-btn" class="btn btn-secondary">
-          📍 Use My Current Location
+        <button type="button" id="use-location-btn" class="btn btn-secondary" style="font-family: var(--font-mono); font-size: 0.82rem; padding: 0.65rem 1.15rem;">
+          📍 Use Current Location
         </button>
       </div>
 
       <!-- Quick Popular Cities -->
-      <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-color); display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-        <span style="font-size: 0.82rem; color: var(--text-muted);">Quick Search:</span>
-        <button type="button" class="btn btn-outline-secondary btn-sm quick-city-btn" data-city="Delhi">Delhi</button>
-        <button type="button" class="btn btn-outline-secondary btn-sm quick-city-btn" data-city="Mumbai">Mumbai</button>
-        <button type="button" class="btn btn-outline-secondary btn-sm quick-city-btn" data-city="Bengaluru">Bengaluru</button>
-        <button type="button" class="btn btn-outline-secondary btn-sm quick-city-btn" data-city="Lucknow">Lucknow</button>
-        <button type="button" class="btn btn-outline-secondary btn-sm quick-city-btn" data-city="Noida">Noida</button>
-        <button type="button" class="btn btn-outline-secondary btn-sm quick-city-btn" data-city="Hyderabad">Hyderabad</button>
-        <button type="button" class="btn btn-outline-secondary btn-sm quick-city-btn" data-city="Kolkata">Kolkata</button>
+      <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--border-color); display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+        <span style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">Quick Select:</span>
+        <button type="button" class="btn btn-secondary btn-sm quick-city-btn" data-city="Delhi" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px;">Delhi</button>
+        <button type="button" class="btn btn-secondary btn-sm quick-city-btn" data-city="Mumbai" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px;">Mumbai</button>
+        <button type="button" class="btn btn-secondary btn-sm quick-city-btn" data-city="Bengaluru" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px;">Bengaluru</button>
+        <button type="button" class="btn btn-secondary btn-sm quick-city-btn" data-city="Lucknow" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px;">Lucknow</button>
+        <button type="button" class="btn btn-secondary btn-sm quick-city-btn" data-city="Hyderabad" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px;">Hyderabad</button>
+        <button type="button" class="btn btn-secondary btn-sm quick-city-btn" data-city="Kolkata" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px;">Kolkata</button>
       </div>
     </form>
   </div>
 
   <!-- Results Status Indicator -->
-  <div id="pharmacy-search-status" style="margin-bottom: 1rem;"></div>
+  <div id="pharmacy-search-status" style="margin-bottom: 1.25rem; font-size: 0.9rem;"></div>
 
   <!-- Results List Container -->
   <div id="pharmacy-results-list"></div>
 
-  <!-- Medical Safety & Inventory Notice -->
-  <div class="card" style="background: var(--bg-card-subtle); padding: 1.25rem; margin-top: 2rem; font-size: 0.85rem; color: var(--text-muted);">
-    <strong>Pharmacy Stock Notice:</strong> MediLens AI provides verified geolocation coordinates and directions to nearby licensed pharmacies. Because medicine stock fluctuates constantly, please call or visit the pharmacy directly to confirm specific prescription availability.
+  <!-- Clinical Safety & Inventory Notice -->
+  <div class="card" style="background: var(--bg-card); border: 1px solid var(--border-color); padding: 1.25rem 1.5rem; margin-top: 2rem; font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; border-radius: var(--radius-sm);">
+    <strong style="color: var(--text-main);">Clinical Dispensary Notice:</strong> MediLens provides verified geographic coordinates and mapped navigation routes to licensed pharmacies. Because inventory changes dynamically, patients should contact the chemist in advance to verify specific brand and dosage availability.
   </div>
 
 </div>

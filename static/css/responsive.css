@@ -47,9 +47,9 @@ img, video, canvas, svg {
 }
 
 .summary-item {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   padding: 0.85rem 1.15rem;
 }
 
@@ -61,11 +61,13 @@ img, video, canvas, svg {
   color: var(--text-muted);
   margin-bottom: 0.25rem;
   font-weight: 700;
+  font-family: var(--font-mono);
 }
 
 .summary-value {
   font-size: 1.05rem;
-  color: #FFFFFF;
+  color: var(--text-main);
+  font-weight: 700;
 }
 
 /* Mobile Bottom Navigation Structure */
@@ -76,12 +78,12 @@ img, video, canvas, svg {
   left: 0;
   right: 0;
   height: 60px;
-  background: rgba(6, 8, 15, 0.94);
-  backdrop-filter: blur(25px) saturate(180%);
-  -webkit-backdrop-filter: blur(25px) saturate(180%);
+  background: rgba(244, 244, 240, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--border-color);
   z-index: 1000;
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.04);
   justify-content: space-around;
   align-items: center;
   padding: 0 0.5rem;
@@ -352,9 +354,9 @@ img, video, canvas, svg {
   .map-time-slot {
     width: 100% !important;
     min-width: 0 !important;
-    background: rgba(255, 255, 255, 0.02) !important;
+    background: var(--bg-card) !important;
     border: 1px solid var(--border-color) !important;
-    border-radius: var(--radius-lg) !important;
+    border-radius: var(--radius-md) !important;
     padding: 1.15rem 1rem !important;
     text-align: left !important;
   }
