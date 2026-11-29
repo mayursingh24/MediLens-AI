@@ -553,4 +553,36 @@ img, video, canvas, svg {
   .confidence-meter-grid {
     grid-template-columns: 1fr !important;
   }
+
+  /* Motion Primitives Responsive Fixes */
+  .toolbar-dynamic-anchor {
+    bottom: 1.25rem !important;
+    width: calc(100% - 2rem) !important;
+    max-width: 400px !important;
+  }
+
+  .toolbar-dynamic-card.is-open {
+    width: 100% !important;
+  }
+
+  .segmented-control-wrap {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    padding: 2px !important;
+  }
+
+  .segmented-btn {
+    padding: 0.4rem 0.75rem !important;
+    font-size: 0.75rem !important;
+  }
+
+  .accordion-trigger {
+    font-size: 0.95rem !important;
+    padding: 0.75rem 0.25rem !important;
+  }
+
+  .accordion-content-inner {
+    padding: 0.25rem 0.25rem 1rem 1.85rem !important;
+    font-size: 0.85rem !important;
+  }
 }
