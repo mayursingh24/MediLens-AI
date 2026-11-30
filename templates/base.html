@@ -60,7 +60,7 @@
           </a>
           <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary btn-sm" style="font-size: 0.78rem; padding: 0.38rem 0.75rem;">Logout</a>
         {% else %}
-          <a href="{{ url_for('auth.login') }}" class="btn-ticket" style="font-size: 0.78rem; padding: 0.38rem 0.95rem;">Log In</a>
+          <a href="{{ url_for('auth.login') }}" class="btn-ticket nav-login-btn" style="font-size: 0.78rem; padding: 0.38rem 0.95rem;">Log In</a>
           <a href="{{ url_for('auth.register') }}" class="btn-ticket btn-ticket-primary" style="font-size: 0.78rem; padding: 0.38rem 1rem;">Get Started ↗</a>
         {% endif %}
       </div>
@@ -103,31 +103,54 @@
     {% block content %}{% endblock %}
   </main>
 
-  {% if session.get('user_id') %}
-  <!-- Mobile Bottom Navigation (Visible on screen <= 768px) -->
+  <!-- Mobile Bottom Navigation (Visible on screen <= 768px for both guests & members) -->
   <nav class="mobile-bottom-nav">
-    <a href="{{ url_for('dashboard.index') }}" class="mobile-nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
-      <span class="icon">⌂</span>
-      <span>Home</span>
-    </a>
-    <a href="{{ url_for('prescriptions.upload') }}" class="mobile-nav-item {% if request.endpoint and 'prescriptions.upload' in request.endpoint %}active{% endif %}">
-      <span class="icon">⌕</span>
-      <span>Scan</span>
-    </a>
-    <a href="{{ url_for('schedule.index') }}" class="mobile-nav-item {% if request.endpoint and 'schedule' in request.endpoint %}active{% endif %}">
-      <span class="icon">⏱</span>
-      <span>Timeline</span>
-    </a>
-    <a href="{{ url_for('medicines.index') }}" class="mobile-nav-item {% if request.endpoint and 'medicines' in request.endpoint %}active{% endif %}">
-      <span class="icon">⚚</span>
-      <span>Meds</span>
-    </a>
-    <a href="{{ url_for('assistant.chat') }}" class="mobile-nav-item {% if request.endpoint and 'assistant' in request.endpoint %}active{% endif %}">
-      <span class="icon">↗</span>
-      <span>Consult</span>
-    </a>
+    {% if session.get('user_id') %}
+      <a href="{{ url_for('dashboard.index') }}" class="mobile-nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+        <span class="icon">⌂</span>
+        <span>Home</span>
+      </a>
+      <a href="{{ url_for('prescriptions.upload') }}" class="mobile-nav-item {% if request.endpoint and 'prescriptions.upload' in request.endpoint %}active{% endif %}">
+        <span class="icon">⌕</span>
+        <span>Scan</span>
+      </a>
+      <a href="{{ url_for('schedule.index') }}" class="mobile-nav-item {% if request.endpoint and 'schedule' in request.endpoint %}active{% endif %}">
+        <span class="icon">⏱</span>
+        <span>Timeline</span>
+      </a>
+      <a href="{{ url_for('medicines.index') }}" class="mobile-nav-item {% if request.endpoint and 'medicines' in request.endpoint %}active{% endif %}">
+        <span class="icon">⚚</span>
+        <span>Meds</span>
+      </a>
+      <a href="{{ url_for('assistant.chat') }}" class="mobile-nav-item {% if request.endpoint and 'assistant' in request.endpoint %}active{% endif %}">
+        <span class="icon">↗</span>
+        <span>Consult</span>
+      </a>
+    {% else %}
+      <a href="/" class="mobile-nav-item {% if request.endpoint == 'dashboard.root' or request.endpoint == 'landing' %}active{% endif %}">
+        <span class="icon">⌂</span>
+        <span>Home</span>
+      </a>
+      <a href="{{ url_for('prescriptions.upload') }}" class="mobile-nav-item {% if request.endpoint and 'prescriptions.upload' in request.endpoint %}active{% endif %}">
+        <span class="icon">⌕</span>
+        <span>Scan</span>
+      </a>
+      <a href="{{ url_for('medicines.index') }}" class="mobile-nav-item {% if request.endpoint and 'medicines' in request.endpoint %}active{% endif %}">
+        <span class="icon">⚚</span>
+        <span>Meds</span>
+      </a>
+      <a href="{{ url_for('pharmacy.index') }}" class="mobile-nav-item {% if request.endpoint and 'pharmacy' in request.endpoint %}active{% endif %}">
+        <span class="icon">📍</span>
+        <span>Chemist</span>
+      </a>
+      <a href="{{ url_for('auth.login') }}" class="mobile-nav-item {% if request.endpoint and 'auth.login' in request.endpoint %}active{% endif %}">
+        <span class="icon">↗</span>
+        <span>Sign In</span>
+      </a>
+    {% endif %}
   </nav>
 
+  {% if session.get('user_id') %}
   <!-- Floating Consultation Trigger -->
   <button type="button" class="floating-ai-trigger" id="global-ai-trigger" title="Open clinical consultation assistant">
     <span>Ask Assistant ↗</span>

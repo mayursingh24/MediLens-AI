@@ -556,13 +556,31 @@ img, video, canvas, svg {
 
   /* Motion Primitives Responsive Fixes */
   .toolbar-dynamic-anchor {
-    bottom: 1.25rem !important;
+    bottom: calc(60px + 14px) !important;
     width: calc(100% - 2rem) !important;
-    max-width: 400px !important;
+    max-width: 380px !important;
   }
 
   .toolbar-dynamic-card.is-open {
     width: 100% !important;
+  }
+
+  .nav-actions .nav-login-btn {
+    display: none !important;
+  }
+
+  .nav-actions {
+    gap: 0.35rem !important;
+  }
+
+  .nav-actions .btn-ticket {
+    font-size: 0.72rem !important;
+    padding: 0.3rem 0.65rem !important;
+  }
+
+  #global-lang-select {
+    font-size: 0.72rem !important;
+    padding: 0.25rem 0.45rem !important;
   }
 
   .segmented-control-wrap {
