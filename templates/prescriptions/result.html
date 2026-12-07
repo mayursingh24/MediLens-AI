@@ -303,6 +303,48 @@
                 </div>
               </div>
 
+              <!-- Purpose, Food & Avoidance Reference Notes (Non-diagnostic, does not alter Rx timings) -->
+              {% set diet = med.dietary_guidelines %}
+              {% if med.why_taking_this or diet %}
+                <div style="margin-bottom: 0.85rem; padding: 0.8rem 0.95rem; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-xs); font-size: 0.82rem; line-height: 1.5;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap; gap: 0.35rem;">
+                    <strong style="color: var(--text-main);">Reference Monograph &amp; Food Precautions</strong>
+                    <span style="font-size: 0.72rem; color: var(--text-muted);">Informational only &mdash; follow verified Rx timing</span>
+                  </div>
+                  {% if med.why_taking_this %}
+                    <div style="margin-bottom: 0.4rem; color: var(--text-secondary);">
+                      <strong style="color: var(--text-main);">Purpose:</strong> {{ med.why_taking_this }}
+                    </div>
+                  {% endif %}
+                  {% if diet is mapping %}
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.55rem; margin-top: 0.35rem;">
+                      {% if diet.foods_to_eat %}
+                        <div style="color: var(--text-secondary);">
+                          <strong style="color: var(--success);">Take with / Supportive meals:</strong>
+                          {{ diet.foods_to_eat|join(', ') }}
+                        </div>
+                      {% endif %}
+                      {% if diet.foods_to_avoid %}
+                        <div style="color: var(--text-secondary);">
+                          <strong style="color: var(--danger);">Avoid with this medicine:</strong>
+                          {{ diet.foods_to_avoid|join(', ') }}
+                        </div>
+                      {% endif %}
+                    </div>
+                    {% if diet.substances_warning %}
+                      <div style="margin-top: 0.35rem; color: var(--text-secondary);">
+                        <strong style="color: var(--text-main);">Caution:</strong> {{ diet.substances_warning }}
+                      </div>
+                    {% endif %}
+                    {% if diet.hindi_summary %}
+                      <div style="margin-top: 0.35rem; color: var(--text-secondary);">
+                        <strong style="color: var(--text-main);">हिंदी निर्देश:</strong> {{ diet.hindi_summary }}
+                      </div>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              {% endif %}
+
               <!-- Reviewer Notes & Reference Info Link -->
               <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
                 <input type="text" name="med_{{ med.id }}_notes" class="form-control" style="flex: 1; min-width: 220px;" value="{{ med.verification_notes or '' }}" placeholder="Verification or clinician confirmation note">

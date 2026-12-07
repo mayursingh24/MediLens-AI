@@ -176,6 +176,71 @@
     </div>
   </div>
 
+  <!-- Reference Food, Drink & Avoidance Precautions -->
+  {% set diet = medicine.dietary_guidelines %}
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+    <div class="card">
+      <span class="section-kicker">Reference Drug-Food Guidance</span>
+      <h2 style="font-size: 1.15rem; font-weight: 600; margin: 0 0 0.75rem;">What to Take With &amp; Avoid</h2>
+
+      {% if diet is mapping %}
+        <div style="display: flex; flex-direction: column; gap: 0.7rem; font-size: 0.87rem; line-height: 1.5;">
+          {% if diet.foods_to_eat %}
+            <div>
+              <strong style="color: var(--success);">Supportive food / spacing:</strong>
+              <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem; color: var(--text-secondary);">
+                {% for item in diet.foods_to_eat %}
+                  <li>{{ item }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+          {% if diet.foods_to_avoid %}
+            <div>
+              <strong style="color: var(--danger);">Foods &amp; drinks to avoid:</strong>
+              <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem; color: var(--text-secondary);">
+                {% for item in diet.foods_to_avoid %}
+                  <li>{{ item }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+          {% if diet.substances_warning %}
+            <div><strong>Alcohol &amp; supplement caution:</strong> <span style="color: var(--text-secondary);">{{ diet.substances_warning }}</span></div>
+          {% endif %}
+          {% if diet.timing_guidance %}
+            <div><strong>Meal timing note:</strong> <span style="color: var(--text-secondary);">{{ diet.timing_guidance }}</span></div>
+          {% endif %}
+          {% if diet.hindi_summary %}
+            <div style="padding-top: 0.5rem; border-top: 1px solid var(--border-color); color: var(--text-main);">
+              <strong>हिंदी सारांश:</strong> {{ diet.hindi_summary }}
+            </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0;">
+          Standard meal precaution summary was not stored for this item. Use the checker beside this panel or confirm food spacing with your pharmacist.
+        </p>
+      {% endif %}
+    </div>
+
+    <!-- Interactive Food / Beverage Checker -->
+    <div class="card">
+      <span class="section-kicker">Specific Item Lookup</span>
+      <h2 style="font-size: 1.15rem; font-weight: 600; margin: 0 0 0.45rem;">Check a Food or Drink</h2>
+      <p style="font-size: 0.84rem; color: var(--text-secondary); margin: 0 0 1rem;">
+        Ask whether milk, tea/coffee, citrus juice, curd, or alcohol requires spacing alongside this prescription.
+      </p>
+
+      <form id="food-check-form" style="display: flex; gap: 0.55rem; flex-wrap: wrap; margin-bottom: 0.85rem;">
+        <input type="text" id="food-check-input" class="form-control" placeholder="e.g. Milk, Grapefruit juice, Coffee, Alcohol" style="flex: 1; min-width: 190px;" required>
+        <button type="submit" id="food-check-btn" class="btn btn-primary btn-sm">Check interaction</button>
+      </form>
+
+      <div id="food-check-result" style="display: none; padding: 0.85rem; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-xs); font-size: 0.85rem; line-height: 1.5;"></div>
+    </div>
+  </div>
+
   <!-- Informational Registered Indian Brand References -->
   {% if general_info and general_info.brand_references %}
     <div class="card" style="margin-bottom: 1.5rem;">
@@ -246,6 +311,61 @@
       msg += "\nPMBI Reference: " + {{ pricing_info.generic_alternative|tojson }} + " — " + {{ pricing_info.generic_price|tojson }} + "\n";
     {% endif %}
     window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msg), "_blank");
+  }
+
+  const foodForm = document.getElementById("food-check-form");
+  const foodInput = document.getElementById("food-check-input");
+  const foodResultBox = document.getElementById("food-check-result");
+  const foodBtn = document.getElementById("food-check-btn");
+
+  if (foodForm && foodInput && foodResultBox) {
+    foodForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const item = foodInput.value.trim();
+      if (!item) return;
+
+      foodBtn.disabled = true;
+      foodResultBox.style.display = "block";
+      foodResultBox.textContent = "Checking reference interaction notes...";
+
+      try {
+        const res = await fetch("{{ url_for('medicines.check_food_interaction') }}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            food_item: item,
+            prescription_id: {{ medicine.prescription_id }},
+          }),
+        });
+        const payload = await res.json();
+        const d = payload.data || {};
+        foodResultBox.textContent = "";
+
+        const heading = document.createElement("div");
+        heading.style.fontWeight = "600";
+        heading.style.marginBottom = "0.25rem";
+        heading.textContent = d.headline || payload.message || "Reference food guidance";
+
+        const mech = document.createElement("div");
+        mech.style.color = "var(--text-secondary)";
+        mech.style.marginBottom = "0.25rem";
+        mech.textContent = d.mechanism || "";
+
+        const space = document.createElement("div");
+        space.style.marginBottom = "0.25rem";
+        space.textContent = d.spacing_recommendation ? "Guidance: " + d.spacing_recommendation : "";
+
+        const hi = document.createElement("div");
+        hi.style.color = "var(--text-main)";
+        hi.textContent = d.hindi_summary || "";
+
+        foodResultBox.append(heading, mech, space, hi);
+      } catch (err) {
+        foodResultBox.textContent = "Could not retrieve food reference right now. Ask your pharmacist.";
+      } finally {
+        foodBtn.disabled = false;
+      }
+    });
   }
 </script>
 {% endblock %}

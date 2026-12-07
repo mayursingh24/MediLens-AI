@@ -357,6 +357,15 @@ def test_end_to_end_routes_and_templates(client, app):
             ocr_agreement_status="ocr_matched",
             human_verification_status="pending_review",
             is_user_verified=False,
+            why_taking_this="Angiotensin II receptor blocker (ARB) used in managing blood pressure and cardiovascular risk.",
+            dietary_guidelines={
+                "status": "success",
+                "foods_to_eat": ["Light regular meal", "Plain water"],
+                "foods_to_avoid": ["Excess potassium-rich salt substitutes", "Alcohol"],
+                "substances_warning": "Avoid potassium supplements unless prescribed.",
+                "timing_guidance": "Take consistently at the same time each day.",
+                "hindi_summary": "डॉक्टर की पर्ची के अनुसार नियमित समय पर लें और अधिक नमक के विकल्प से बचें।",
+            },
         )
         db.session.add(med)
         db.session.commit()
@@ -473,3 +482,6 @@ def test_end_to_end_routes_and_templates(client, app):
     for route in routes_to_check:
         resp = client.get(route)
         assert resp.status_code == 200, f"Route {route} returned {resp.status_code}"
+
+    assert b"Reference Monograph" in client.get(f"/prescriptions/{rx_id}/result").data
+    assert b"What to Take With" in client.get(f"/medicines/{med_id}").data
