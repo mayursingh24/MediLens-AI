@@ -20,7 +20,7 @@ MediLens AI 2.0 upgrades the repository from a single-document prescription scan
 2. [How MediLens AI 2.0 Works End-to-End](#2-how-medilens-ai-20-works-end-to-end)
 3. [Phase 0 Safety Architecture (Core Engineering Fixes)](#3-phase-0-safety-architecture-core-engineering-fixes)
 4. [Platform Capabilities](#4-platform-capabilities)
-5. [Multimodal Extraction & Reconciliation Pipeline](#5-multimodal-extraction--reconciliation-pipeline)
+5. [System Architecture & End-to-End Flow](#5-system-architecture--end-to-end-flow)
 6. [Database Schema & Audit Model](#6-database-schema--audit-model)
 7. [Design System & Accessibility](#7-design-system--accessibility)
 8. [Repository Structure](#8-repository-structure)
@@ -104,7 +104,46 @@ Before adding new capabilities, MediLens AI 2.0 resolved five foundational safet
 
 ---
 
-## 5. Multimodal Extraction & Reconciliation Pipeline
+## 5. System Architecture & End-to-End Flow
+
+### High-Level System Architecture
+
+```mermaid
+flowchart LR
+    subgraph UI["Frontend Layer (Jinja2 + Alabaster UI)"]
+        U1["Landing (WebGL 3D) & Auth"]
+        U2["Side-by-Side Verification Workspace"]
+        U3["Discharge Reconciliation & Care Report"]
+        U4["Schedule Gate, FamilyCare & RecallGuard"]
+    end
+
+    subgraph WEB["Flask Blueprints (12 Modules / 58 Routes)"]
+        R1["prescriptions, reconciliation, schedule"]
+        R2["familycare, recallguard, registry, profiles"]
+        R3["medicines, assistant, pharmacy, dashboard, auth"]
+    end
+
+    subgraph SVC["Core Services & Deterministic Safety Engines"]
+        S1["Poppler + OpenCV + Tesseract OCR + Gemini 3.8 Flash"]
+        S2["ABDM Active-Ingredient Registry"]
+        S3["MedGuard Engine (Curated DDIs, FDC Overlap, Allergy Tree)"]
+        S4["Verification Gate + 6-Class Reconciler"]
+        S5["PMBI MRP Engine + RecallGuard CDSCO Matcher + Groq Explainer"]
+    end
+
+    subgraph DB["Persistence Layer (MySQL 8.0 / SQLite Testing)"]
+        D1["prescriptions, medicines, schedules, profiles"]
+        D2["documents, extraction_runs, medication_orders"]
+        D3["reconciliation_sessions, safety_alerts, verification_events"]
+        D4["allergy_records, caregiver_access, batch_alert_records"]
+    end
+
+    UI --> WEB
+    WEB --> SVC
+    SVC --> DB
+```
+
+### Multimodal Extraction & Verification Pipeline
 
 ```mermaid
 flowchart TD
@@ -129,6 +168,27 @@ flowchart TD
 ## 6. Database Schema & Audit Model
 
 Supported on **MySQL 8.0+** (production / Railway) and **SQLite in-memory** (automated pytest suite via `TestingConfig`), synced cleanly via `app/utils/db_sync.py`.
+
+```mermaid
+erDiagram
+    users ||--o{ profiles : "owns"
+    users ||--o{ prescriptions : "uploads"
+    users ||--o{ reconciliation_sessions : "runs"
+    users ||--o{ caregiver_access : "grants"
+    profiles ||--o{ prescriptions : "receives"
+    profiles ||--o{ allergy_records : "documents"
+    profiles ||--o{ schedules : "tracks"
+    prescriptions ||--o{ medicines : "extracts"
+    prescriptions ||--o{ documents : "anchors"
+    documents ||--o{ extraction_runs : "logs"
+    prescriptions ||--o{ medication_orders : "snapshots"
+    medicines ||--o{ schedules : "activates when verified"
+    schedules ||--o{ medication_logs : "records taken/skipped"
+    reconciliation_sessions ||--o{ reconciliation_items : "compares"
+    reconciliation_sessions ||--o{ safety_alerts : "flags"
+    reconciliation_items ||--o{ verification_events : "audits"
+    medicines ||--o{ verification_events : "tracks edits"
+```
 
 | Table / Model | File | Purpose |
 |---|---|---|
