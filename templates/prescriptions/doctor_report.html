@@ -1,188 +1,173 @@
 {% extends "base.html" %}
 
-{% block title %}Clinical Consultation Summary — MediLens AI{% endblock %}
+{% block title %}Clinical Handover Summary — {{ prescription.patient_name or 'Patient' }} | MediLens AI{% endblock %}
 
 {% block content %}
-<div style="max-width: 900px; margin: 0 auto; padding-bottom: 5rem;">
+<div style="max-width: 960px; margin: 0 auto; padding-bottom: 5rem;">
 
-  <!-- Print & Navigation Bar -->
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+  <!-- Toolbar -->
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem;" class="no-print">
     <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem;">
-        <a href="{{ url_for('prescriptions.result', prescription_id=prescription.id) }}" style="color: var(--text-muted); text-decoration: none;">&larr; Back to Care Plan</a>
-      </div>
-      <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-main); margin: 0;">
-        Clinical Consultation Handover Summary
-      </h1>
-      <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0.25rem 0 0 0;">
-        Synthesized clinical document designed for direct review by attending physician or specialist.
-      </p>
+      <a href="{{ url_for('prescriptions.result', prescription_id=prescription.id) }}" style="font-size: 0.85rem; color: var(--text-secondary);">&larr; Back to verification workspace</a>
     </div>
-
-    <div style="display: flex; gap: 0.75rem;">
-      <button type="button" class="btn btn-primary" onclick="window.print()" style="display: flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1.25rem; font-weight: 700;">
-        <span>🖨️</span> Print Doctor's Slip ↗
-      </button>
+    <div style="display: flex; gap: 0.5rem;">
+      <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">Print handover summary</button>
     </div>
   </div>
 
-  <!-- Medical Document Sheet -->
-  <div class="card" style="padding: 2.5rem; background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);">
-    
-    <!-- Top Header -->
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--border-color); padding-bottom: 1.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+  <!-- Report Header Card -->
+  <div class="card" style="margin-bottom: 1.25rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem;">
       <div>
-        <div style="font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.02em;">
-          MEDILENS CLINICAL SUMMARY
-        </div>
-        <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">
-          Autonomous Prescription Transcription & Adherence Monitoring Platform
-        </div>
+        <span class="section-kicker">AI-Assisted Medication Handover &amp; Verification Summary</span>
+        <h1 style="font-size: 1.65rem; font-weight: 600; margin: 0.15rem 0 0;">Clinical Verification &amp; Regimen Sheet</h1>
       </div>
-      <div style="text-align: right;">
-        <div style="font-size: 0.75rem; text-transform: uppercase; font-family: var(--font-mono); color: var(--text-muted);">Generated On:</div>
-        <div style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); font-family: var(--font-mono);">{{ today }}</div>
+      <div style="text-align: right; font-size: 0.82rem; color: var(--text-muted);">
+        <div>Report date: {{ today }}</div>
+        <div>Source file: <span style="font-family: var(--font-mono);">{{ prescription.original_filename }}</span></div>
       </div>
     </div>
 
-    <!-- Patient Demographics & Prescribing Physician Grid -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; background: var(--bg-card-subtle); border: 1px solid var(--border-color); padding: 1.25rem; border-radius: var(--radius-sm); margin-bottom: 1.75rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; font-size: 0.88rem;">
       <div>
-        <span style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Patient Name</span>
-        <div style="font-size: 1.1rem; font-weight: 800; color: var(--text-main); margin-top: 0.15rem;">
-          {{ profile.name if profile else prescription.patient_name }}
-        </div>
+        <div style="font-size: 0.74rem; color: var(--text-muted);">Patient</div>
+        <strong>{{ prescription.patient_name or (profile.name if profile else 'Unspecified') }}</strong>
         {% if profile %}
           <div style="font-size: 0.78rem; color: var(--text-secondary);">
-            {{ profile.age_category|title }} {% if profile.age %}({{ profile.age }} yrs){% endif %}
-            {% if profile.weight_kg %} &bull; {{ profile.weight_kg }} kg{% endif %}
+            {{ profile.age_category|replace('_', ' ')|title }}{% if profile.age %}, {{ profile.age }} yrs{% endif %}
           </div>
         {% endif %}
       </div>
-
       <div>
-        <span style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Attending Physician</span>
-        <div style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-top: 0.15rem;">
-          Dr. {{ prescription.doctor_name or 'Unspecified Clinician' }}
-        </div>
-        <div style="font-size: 0.78rem; color: var(--text-muted);">
-          Prescribed: {{ prescription.prescription_date or 'Recent' }}
-        </div>
+        <div style="font-size: 0.74rem; color: var(--text-muted);">Prescriber / Facility</div>
+        <strong>{{ ('Dr. ' ~ prescription.doctor_name) if prescription.doctor_name else 'Not documented' }}</strong>
+        <div style="font-size: 0.78rem; color: var(--text-secondary);">{{ prescription.facility_name or ((prescription.document_type or 'Document')|replace('_', ' ')|title) }}</div>
       </div>
-
       <div>
-        <span style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Known Allergies</span>
-        <div style="font-size: 0.95rem; font-weight: 700; color: {% if profile and profile.known_allergies %}var(--danger){% else %}var(--success){% endif %}; margin-top: 0.15rem;">
-          {{ profile.known_allergies if (profile and profile.known_allergies) else 'No drug allergies documented' }}
-        </div>
+        <div style="font-size: 0.74rem; color: var(--text-muted);">Document date</div>
+        <strong>{{ prescription.prescription_date or 'Not documented' }}</strong>
       </div>
-
       <div>
-        <span style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">14-Day Adherence</span>
-        <div style="font-size: 1.15rem; font-weight: 800; color: {% if adherence.adherence_percentage >= 80 %}var(--success){% else %}var(--warning){% endif %}; margin-top: 0.15rem;">
-          {{ adherence.adherence_percentage }}% Compliant
-        </div>
-        <div style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">
-          {{ adherence.taken }} taken / {{ adherence.missed + adherence.skipped }} missed
-        </div>
+        <div style="font-size: 0.74rem; color: var(--text-muted);">Verification gate status</div>
+        <span class="badge {% if prescription.verification_gate_status == 'transcription_confirmed' %}badge-verified{% elif prescription.verification_gate_status == 'escalated' %}badge-unclear{% else %}badge-review{% endif %}">
+          {{ (prescription.verification_gate_status or 'pending_verification')|replace('_', ' ') }}
+        </span>
       </div>
     </div>
+  </div>
 
-    <!-- Active Prescribed Regimen Table -->
-    <div style="margin-bottom: 2rem;">
-      <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.85rem;">
-        Active Pharmacological Regimen
-      </h3>
+  <!-- Documented Allergies -->
+  <div class="card" style="margin-bottom: 1.25rem; border-left: 3px solid {% if allergies or (profile and profile.allergies) %}var(--danger){% else %}var(--border-color){% endif %};">
+    <h2 style="font-size: 1.05rem; font-weight: 600; margin: 0 0 0.5rem;">Recorded Patient Allergies</h2>
+    {% if allergies %}
+      <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+        {% for al in allergies %}
+          <span class="badge badge-unclear">{{ al.allergen_name }} ({{ al.severity }}){% if al.reaction_description %} — {{ al.reaction_description }}{% endif %}</span>
+        {% endfor %}
+      </div>
+    {% elif profile and profile.allergies %}
+      <p style="margin: 0; font-size: 0.9rem;">{{ profile.allergies|join(', ') }}</p>
+    {% else %}
+      <p style="margin: 0; font-size: 0.86rem; color: var(--text-muted);">No allergies documented in profile. Confirm NKDA or known sensitivities directly with patient.</p>
+    {% endif %}
+  </div>
 
+  <!-- Extracted & Verified Medicines Table -->
+  <div class="card" style="margin-bottom: 1.25rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+      <h2 style="font-size: 1.08rem; font-weight: 600; margin: 0;">Medication Orders ({{ medicines|length }})</h2>
+      <span style="font-size: 0.78rem; color: var(--text-muted);">14-day adherence (logged): {{ adherence.adherence_percentage }}% ({{ adherence.taken }}/{{ adherence.total_expected }} doses)</span>
+    </div>
+
+    {% if medicines %}
       <div class="table-responsive-wrapper">
         <table class="data-table">
           <thead>
             <tr>
-              <th>Medicine / Brand</th>
-              <th>Active Substance</th>
-              <th>Strength & Form</th>
-              <th>Circadian Pattern</th>
-              <th>Meal Direction</th>
+              <th>Medicine &amp; generic</th>
+              <th>Strength</th>
+              <th>Dose &amp; frequency</th>
               <th>Duration</th>
+              <th>Verification state</th>
             </tr>
           </thead>
           <tbody>
             {% for med in medicines %}
               <tr>
-                <td style="font-weight: 800; color: var(--text-main);">
-                  {{ med.display_name }}
-                </td>
-                <td style="color: var(--text-secondary);">
-                  {{ med.generic_name or med.display_name }}
-                </td>
-                <td style="color: var(--text-secondary);">
-                  {{ med.display_strength or 'Standard' }} &bull; {{ med.display_form or 'Tablet' }}
-                </td>
                 <td>
-                  <span style="font-weight: 800; font-family: var(--font-mono); color: var(--text-main);">
-                    {{ med.morning|int }}-{{ med.afternoon|int }}-{{ med.night|int }}
-                  </span>
-                  <span style="font-size: 0.72rem; color: var(--text-muted); display: block;">
-                    {{ med.display_frequency }}
-                  </span>
+                  <strong>{{ med.display_name }}</strong>
+                  {% if med.is_explicitly_discontinued %}
+                    <span class="badge badge-unclear" style="margin-left: 0.25rem;">STOPPED</span>
+                  {% endif %}
+                  {% if med.generic_name %}
+                    <div style="font-size: 0.76rem; color: var(--text-muted);">{{ med.generic_name }}</div>
+                  {% endif %}
                 </td>
-                <td style="color: var(--text-secondary);">
-                  {{ med.display_food_instruction or 'After meals' }}
+                <td>{{ med.display_strength or 'Not specified' }}</td>
+                <td>
+                  {{ med.display_dosage or 'Dose unspecified' }}
+                  <div style="font-size: 0.76rem; color: var(--text-secondary);">
+                    {{ med.display_frequency or 'Frequency unspecified' }}{% if med.display_food_instruction %} &bull; {{ med.display_food_instruction }}{% endif %}
+                  </div>
                 </td>
-                <td style="color: var(--success); font-weight: 700; font-family: var(--font-mono);">
-                  {{ med.display_duration_days }} Days
+                <td>{% if med.display_duration_days %}{{ med.display_duration_days }} days{% else %}Not specified{% endif %}</td>
+                <td>
+                  {% if med.is_user_verified %}
+                    <span class="badge badge-verified">Human confirmed</span>
+                  {% else %}
+                    <span class="badge badge-review">Pending review</span>
+                  {% endif %}
+                  <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.15rem;">OCR: {{ med.ocr_agreement_status }}</div>
                 </td>
               </tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
-    </div>
+    {% else %}
+      <p style="margin: 0; color: var(--text-muted); font-size: 0.88rem;">No medication lines extracted from this document.</p>
+    {% endif %}
+  </div>
 
-    <!-- Active Precautions & Clinical Flags -->
-    {% set safety = prescription.clinical_safety %}
-    {% if safety %}
-      <div style="margin-bottom: 2rem;">
-        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.85rem;">
-          Pharmacovigilance & Drug Interaction Review
-        </h3>
+  <!-- MedGuard Screening Notes -->
+  {% set safety = prescription.clinical_safety or {} %}
+  {% set interactions = safety.get('interactions', []) %}
+  {% set duplicates = safety.get('duplicates', []) %}
+  {% set p_alerts = safety.get('patient_context', {}).get('clinical_alerts', []) if safety.get('patient_context') is mapping else [] %}
 
-        {% if safety.interactions and safety.interactions|length > 0 %}
-          <div style="background: var(--warning-light); border: 1px solid var(--warning-border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1rem;">
-            <strong style="color: var(--warning); font-size: 0.85rem; text-transform: uppercase; display: block; margin-bottom: 0.35rem;">
-              ⚠️ Potential Drug-Drug Interaction Detected:
-            </strong>
-            {% for inter in safety.interactions %}
-              <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.4rem;">
-                &bull; <strong>{{ inter.title }}:</strong> {{ inter.mechanism }} <em>(Rec: {{ inter.management }})</em>
-              </div>
-            {% endfor %}
+  <div class="card" style="margin-bottom: 1.25rem;">
+    <h2 style="font-size: 1.08rem; font-weight: 600; margin: 0 0 0.75rem;">MedGuard Safety Screening Summary</h2>
+
+    {% if interactions or duplicates or p_alerts %}
+      <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 0.85rem;">
+        {% for inter in interactions %}
+          <div style="padding: 0.75rem; background: var(--danger-light); border: 1px solid var(--danger-border); border-radius: var(--radius-xs); font-size: 0.85rem;">
+            <strong>Interaction ({{ inter.severity or 'Review' }}): {{ inter.drug_a }} + {{ inter.drug_b }}</strong><br>
+            {{ inter.mechanism }} {{ inter.management or '' }}
           </div>
-        {% else %}
-          <div style="background: var(--success-light); border: 1px solid var(--success-border); border-radius: var(--radius-sm); padding: 0.85rem 1rem; color: var(--success); font-size: 0.88rem;">
-            ✓ No major drug-drug interactions or duplicate toxicities detected in this combination.
+        {% endfor %}
+        {% for dup in duplicates %}
+          <div style="padding: 0.75rem; background: var(--warning-light); border: 1px solid var(--warning-border); border-radius: var(--radius-xs); font-size: 0.85rem;">
+            <strong>Duplicate Class / Ingredient: {{ dup.therapeutic_class or 'Active ingredient overlap' }}</strong><br>
+            {{ dup.message }}
           </div>
-        {% endif %}
+        {% endfor %}
+        {% for pa in p_alerts %}
+          <div style="padding: 0.75rem; background: var(--danger-light); border: 1px solid var(--danger-border); border-radius: var(--radius-xs); font-size: 0.85rem;">
+            <strong>Patient Alert: {{ pa.title or pa.type }}</strong><br>
+            {{ pa.message }}
+          </div>
+        {% endfor %}
       </div>
+    {% else %}
+      <p style="font-size: 0.86rem; color: var(--text-secondary); margin: 0 0 0.65rem;">
+        No curated rule matches flagged within this single document upload.
+      </p>
     {% endif %}
 
-    <!-- Doctor's Notes & Stamp Space -->
-    <div style="margin-top: 2rem; border-top: 2px dashed var(--border-color); padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 2rem;">
-      <div style="flex: 1; min-width: 280px;">
-        <span style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.5rem;">
-          Doctor's Consultation Observations / Modifications:
-        </span>
-        <div style="height: 60px; border-bottom: 1px solid var(--border-color);"></div>
-      </div>
-
-      <div style="text-align: right; min-width: 200px;">
-        <div style="height: 40px;"></div>
-        <div style="border-top: 1px solid var(--border-color); padding-top: 0.4rem; font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">
-          Clinician Signature & Date
-        </div>
-      </div>
+    <div style="font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 0.6rem;">
+      Screening is limited to curated source-backed active-ingredient rules and patient allergies documented above. Confirm complete home and hospital regimen with the prescribing clinician or licensed pharmacist.
     </div>
-
   </div>
 
 </div>

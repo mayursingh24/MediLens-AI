@@ -28,20 +28,25 @@ def test_string_similarity():
 
 
 def test_cross_validation_high_confidence():
-    """Verify cross-validation passes when OCR and Gemini match."""
+    """Verify Problem 04 separation: OCR match never auto-marks human_verified or inflates confidence >= 90."""
     medicine = {
         "name": "Paracetamol",
         "strength": "500 mg",
         "dosage": "1 tablet",
+        "frequency": "1-0-1",
+        "duration_days": 5,
         "confidence": 95.0,
-        "verification_status": "verified"
+        "confidence_breakdown": {"medicine": 95, "strength": 95, "dose": 90, "frequency": 90, "duration": 90},
+        "verification_status": "ocr_matched",
     }
     raw_ocr = "Rx Dr. Sharma Paracetamol 500mg 1 tab after food"
 
     validated = cross_validate_medicine(medicine, raw_ocr, ocr_quality="good")
-    assert validated["verification_status"] == "verified"
-    assert validated["confidence"] >= 90.0
-    assert "High confidence match" in validated["conflict_details"]
+    assert validated["ocr_agreement_status"] == "ocr_matched"
+    assert validated["human_verification_status"] == "pending_review"
+    assert validated["verification_status"] == "ocr_matched"
+    assert validated["confidence"] <= 88.0
+    assert "OCR matched" in validated["conflict_details"]
 
 
 def test_cross_validation_conflict_detection():

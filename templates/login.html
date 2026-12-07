@@ -1,49 +1,33 @@
 {% extends "base.html" %}
 
-{% block title %}Sign In — MEDILENS{% endblock %}
+{% block title %}Sign In — MediLens AI{% endblock %}
 
 {% block content %}
-<div style="max-width: 460px; margin: 3.5rem auto 5rem; padding: 0 1rem;">
-  <div class="card" style="padding: 2.75rem 2.25rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
-    
-    <div style="margin-bottom: 2rem;">
-      <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.65rem;">
-        // CLINICAL SYSTEM ACCESS
-      </div>
-      <h1 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text-main); margin: 0 0 0.5rem; line-height: 1.1;">
-        Sign In.
-      </h1>
-      <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin: 0;">
-        Access your patient records, prescription intelligence audits, and circadian dosing timetables.
-      </p>
-    </div>
+<div style="max-width: 440px; margin: 2.5rem auto 4rem;">
+  <div class="card" style="padding: 2rem;">
+    <span class="section-kicker">Patient &amp; Caregiver Portal</span>
+    <h1 style="font-size: 1.75rem; font-weight: 600; margin: 0 0 0.35rem;">Sign In</h1>
+    <p style="font-size: 0.88rem; color: var(--text-secondary); margin: 0 0 1.5rem;">
+      Access verified prescriptions, hospital discharge reconciliation sessions, and family medication schedules.
+    </p>
 
     <form method="POST" action="{{ url_for('auth.login') }}">
-      <div class="form-group" style="margin-bottom: 1.25rem;">
-        <label class="form-label" for="email" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Email Address</label>
-        <input type="email" id="email" name="email" class="form-control" placeholder="physician@clinic.org" value="{{ email or '' }}" required autofocus>
+      <div class="form-group">
+        <label class="form-label" for="login-email">Email address</label>
+        <input type="email" id="login-email" name="email" value="{{ email or '' }}" class="form-control" placeholder="name@example.com" required autofocus>
       </div>
 
-      <div class="form-group" style="margin-bottom: 1.75rem;">
-        <div style="display: flex; justify-content: space-between; align-items: baseline;">
-          <label class="form-label" for="password" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Password</label>
-        </div>
-        <input type="password" id="password" name="password" class="form-control" placeholder="••••••••••••" required>
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <input type="password" id="login-password" name="password" class="form-control" placeholder="Enter your password" required>
       </div>
 
-      <button type="submit" class="btn-ticket btn-ticket-primary" style="width: 100%; justify-content: center; padding: 0.85rem 1.5rem; font-size: 0.88rem;">
-        <span>SIGN IN TO MEDILENS</span>
-        <span class="btn-ticket-arrow">↗</span>
-      </button>
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Sign in</button>
     </form>
 
-    <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; color: var(--text-muted);">
-      <span>New to MediLens?</span>
-      <a href="{{ url_for('auth.register') }}" style="color: var(--text-main); font-weight: 700; text-decoration: underline;">
-        Create Account ↗
-      </a>
+    <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-color); font-size: 0.85rem; color: var(--text-secondary); text-align: center;">
+      Need an account? <a href="{{ url_for('auth.register') }}" style="font-weight: 500; text-decoration: underline;">Create one</a>
     </div>
-
   </div>
 </div>
 {% endblock %}

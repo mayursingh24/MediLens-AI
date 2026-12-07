@@ -24,11 +24,14 @@
   --border-subtle: #EBEBE6;
   --border-strong: #111111;
 
-  /* Primary Monochrome Accent (Technical Black) */
+  /* Primary Accent (Apothecary Deep Teal) & Editorial Ink */
   --primary: #111111;
   --primary-hover: #2A2A28;
   --primary-light: #E8E8E2;
   --primary-text: #111111;
+  --accent-clinical: #0F766E;
+  --accent-clinical-bg: #F0FDFA;
+  --accent-clinical-border: #99F6E4;
 
   /* Secondary Neutral */
   --secondary: #52524D;
@@ -91,6 +94,103 @@ html {
   scroll-behavior: smooth;
   background-color: var(--bg-main);
   color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+html.large-print {
+  font-size: 18px;
+}
+
+html.large-print .btn,
+html.large-print .btn-ticket,
+html.large-print .form-control {
+  min-height: 46px;
+}
+
+.icon-svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.section-kicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  margin-bottom: 0.25rem;
+}
+
+.split-verify-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.35fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 992px) {
+  .split-verify-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sticky-document-pane {
+  position: sticky;
+  top: 84px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 992px) {
+  .sticky-document-pane {
+    position: static;
+  }
+}
+
+.missing-field-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  background: var(--warning-light);
+  border: 1px solid var(--warning-border);
+  color: var(--warning);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.a11y-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background: var(--bg-pill);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.a11y-toggle-btn.active {
+  background: #111111;
+  color: #FFFFFF;
+  border-color: #111111;
 }
 
 body {

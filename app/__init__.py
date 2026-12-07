@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 from flask import Flask, render_template, session, jsonify, request
 from config import Config
@@ -10,51 +11,55 @@ from app.models.notification import Notification
 
 
 def create_app(config_class=Config):
-    """Application factory for MediLens AI."""
-    app = Flask(
+    """Application factory for MediLens AI 2.0."""
+    flask_app = Flask(
         __name__,
         template_folder=str(Path(__file__).resolve().parent.parent / "templates"),
         static_folder=str(Path(__file__).resolve().parent.parent / "static")
     )
-    app.config.from_object(config_class)
+    flask_app.config.from_object(config_class)
 
-    # Initialize Logger
-    setup_logger(app)
+    setup_logger(flask_app)
 
-    # Ensure vital directories exist
-    for folder in [app.config["UPLOAD_FOLDER"], app.config["PROCESSED_FOLDER"], app.config["LOG_DIR"]]:
+    for folder in [flask_app.config["UPLOAD_FOLDER"], flask_app.config["PROCESSED_FOLDER"], flask_app.config["LOG_DIR"]]:
         Path(folder).mkdir(parents=True, exist_ok=True)
 
-    # Initialize Extensions
-    db.init_app(app)
-    migrate.init_app(app, db)
-    cors.init_app(app)
+    db.init_app(flask_app)
+    migrate.init_app(flask_app, db)
+    cors.init_app(flask_app)
 
-    # Register Blueprints
-    register_blueprints(app)
+    register_blueprints(flask_app)
 
-    # Automatically create missing database tables on boot
-    with app.app_context():
+    with flask_app.app_context():
         try:
-            from app.models import User, Profile, Prescription, Medicine, Schedule, MedicationLog, Notification, AuditLog
+            import app.models  # noqa: F401
             db.create_all()
-            from app.utils.db_sync import sync_database_schema
-            sync_database_schema()
-            app.logger.info("Database schema initialized and synced on boot.")
-        except Exception as e:
-            app.logger.warning(f"Startup db initialization deferred: {e}")
 
-    # Register CLI commands
-    @app.cli.command("init-db")
+            db_uri = flask_app.config.get("SQLALCHEMY_DATABASE_URI", "")
+            if not db_uri.startswith("sqlite"):
+                from app.utils.db_sync import sync_database_schema
+                sync_database_schema()
+
+            from app.services.drug_registry.abdm_service import seed_abdm_drug_reference
+            from app.services.safety.recallguard_service import seed_cdsco_batch_alerts
+            seed_abdm_drug_reference()
+            seed_cdsco_batch_alerts()
+
+            flask_app.logger.info("Database schema initialized and synced on boot.")
+        except Exception as e:
+            flask_app.logger.warning(f"Startup db initialization deferred: {e}")
+
+    @flask_app.cli.command("init-db")
     def init_db_command():
         """CLI helper to non-destructively initialize and sync database tables."""
         from app.utils.db_sync import sync_database_schema
-        with app.app_context():
-            sync_database_schema()
+        with flask_app.app_context():
+            db.create_all()
+            if not flask_app.config.get("SQLALCHEMY_DATABASE_URI", "").startswith("sqlite"):
+                sync_database_schema()
             print("Database tables initialized successfully.")
 
-    # Context Processors for Templates
-    @app.context_processor
+    @flask_app.context_processor
     def inject_global_variables():
         current_user = None
         unread_notifications = 0
@@ -76,31 +81,30 @@ def create_app(config_class=Config):
             "unread_notifications_count": unread_notifications,
         }
 
-    # Safe Error Handlers (Never expose stack traces)
-    @app.errorhandler(404)
+    @flask_app.errorhandler(404)
     def page_not_found(e):
         if request.is_json or request.path.startswith("/api/"):
             return jsonify({"error": "Resource not found", "status": 404}), 404
         return render_template("base.html", error_title="Page Not Found", error_message="The requested page could not be located."), 404
 
-    @app.errorhandler(413)
+    @flask_app.errorhandler(413)
     def file_too_large(e):
         msg = "File upload size exceeds the allowed limit (16 MB)."
         if request.is_json or request.path.startswith("/api/"):
             return jsonify({"error": msg, "status": 413}), 413
         return render_template("base.html", error_title="Upload Too Large", error_message=msg), 413
 
-    @app.errorhandler(500)
+    @flask_app.errorhandler(500)
     def internal_error(e):
-        app.logger.error(f"Internal server error encountered: {e}")
+        flask_app.logger.error(f"Internal server error encountered: {e}")
         db.session.rollback()
         msg = "An unexpected error occurred. Our engineering team has logged this issue."
         if request.is_json or request.path.startswith("/api/"):
             return jsonify({"error": msg, "status": 500}), 500
         return render_template("base.html", error_title="Server Error", error_message=msg), 500
 
-    return app
+    return flask_app
 
 
-# Export module-level app instance so both `gunicorn app:app` and `gunicorn wsgi:app` work seamlessly
-app = create_app()
+if "pytest" not in sys.modules and os.environ.get("MEDILENS_NO_EAGER_APP") != "1":
+    app = create_app()

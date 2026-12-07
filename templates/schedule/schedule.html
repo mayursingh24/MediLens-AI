@@ -1,218 +1,157 @@
 {% extends "base.html" %}
 
-{% block title %}Personal Medication Timeline — MediLens AI{% endblock %}
+{% block title %}Verified Medication Schedule — MediLens AI{% endblock %}
 
 {% block content %}
-<div style="max-width: 1040px; margin: 0 auto; padding-bottom: 5rem;">
+<div style="max-width: 1180px; margin: 0 auto; padding-bottom: 5rem;">
 
-  <!-- Header & Profile Filter -->
-  <div class="dashboard-header">
+  <!-- Header -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem;">
     <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-        <span class="badge badge-ai">
-          24-HOUR MEDICATION FLOW
-        </span>
-        <span style="font-size: 0.82rem; color: var(--text-muted); font-family: var(--font-mono);">{{ today_date }}</span>
-      </div>
-      <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text-main); margin: 0;">
-        Personal Medication Timeline.
-      </h1>
-      <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 0.25rem;">
-        Structured daily doses grouped by circadian intervals with real-time adherence tracking.
+      <span class="section-kicker">Verified-Only Daily Regimen</span>
+      <h1 style="font-size: 2rem; font-weight: 600; margin: 0;">Daily Medication Schedule</h1>
+      <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0.35rem 0 0;">
+        {{ today_date }}. Reminder alarms are activated strictly from human-verified prescriptions with confirmed strength, frequency, and duration.
       </p>
     </div>
 
-    <!-- Profile Filter -->
-    <form method="GET" action="{{ url_for('schedule.index') }}" style="display: flex; align-items: center; gap: 0.5rem; background: #FFFFFF; border: 1px solid var(--border-color); padding: 0.35rem 0.75rem; border-radius: var(--radius-sm);">
-      <label class="form-label" style="margin: 0; font-size: 0.82rem; color: var(--text-muted);">Patient:</label>
-      <select name="profile_id" class="form-control" style="width: auto; padding: 0.2rem 0.5rem; font-size: 0.85rem; border: none; background: transparent; color: var(--text-main);" onchange="this.form.submit()">
-        {% for p in profiles %}
-          <option value="{{ p.id }}" {% if active_profile_id == p.id %}selected{% endif %}>
-            {{ p.name }} ({{ p.relationship }})
-          </option>
-        {% endfor %}
-      </select>
-    </form>
+    <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+      <form method="GET" action="{{ url_for('schedule.index') }}" style="display: flex; align-items: center; gap: 0.5rem;">
+        <label for="sched-profile-filter" style="font-size: 0.84rem; color: var(--text-secondary); font-weight: 500;">Profile</label>
+        <select id="sched-profile-filter" name="profile_id" onchange="this.form.submit()" class="form-control" style="width: auto; min-width: 175px; font-size: 0.86rem;">
+          <option value="">Active profile</option>
+          {% for p in profiles %}
+            <option value="{{ p.id }}" {% if active_profile_id == p.id %}selected{% endif %}>{{ p.name }} ({{ p.relationship }})</option>
+          {% endfor %}
+        </select>
+      </form>
+      <a href="{{ url_for('prescriptions.upload') }}" class="btn btn-primary btn-sm">Scan new document</a>
+    </div>
   </div>
 
-  <!-- Adherence Scorecard Card -->
-  <div class="card" style="margin-bottom: 2rem; border-left: 3px solid var(--text-main);">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+  <!-- Safety Gate: Unverified / Incomplete Medications Withheld -->
+  {% if unverified_medicines %}
+    <div class="alert alert-warning" style="margin-bottom: 1.75rem; align-items: flex-start; flex-direction: column; gap: 0.65rem;">
       <div>
-        <span class="section-kicker">CLINICAL COMPLIANCE</span>
-        <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin: 0.2rem 0 0.25rem;">7-Day Adherence Score</h3>
-        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">
-          Calculated strictly from your confirmed medication intake records.
-        </p>
+        <strong>Verification Gate Active:</strong> {{ unverified_medicines|length }} extracted medicine(s) are withheld from automatic reminder alarms because transcription review is still pending or essential dosing fields (strength, frequency, or duration) are unspecified.
       </div>
-
-      <div style="text-align: right;">
-        <span style="font-size: 2.2rem; font-weight: 800; color: {% if adherence.adherence_percentage >= 80 %}var(--success){% elif adherence.adherence_percentage >= 50 %}var(--warning){% else %}var(--danger){% endif %};">
-          {{ adherence.adherence_percentage }}%
-        </span>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+        {% for um in unverified_medicines %}
+          <a href="{{ url_for('prescriptions.result', prescription_id=um.prescription_id) }}" class="btn btn-secondary btn-sm" style="background: #FFFFFF;">
+            Verify {{ um.display_name }}{% if um.display_strength %} ({{ um.display_strength }}){% endif %} &rarr;
+          </a>
+        {% endfor %}
       </div>
     </div>
+  {% endif %}
 
-    <div class="progress-track" style="margin-top: 1.25rem; height: 6px;">
-      <div class="progress-fill" style="width: {{ adherence.adherence_percentage }}%; background: {% if adherence.adherence_percentage >= 80 %}var(--success){% elif adherence.adherence_percentage >= 50 %}var(--warning){% else %}var(--danger){% endif %};"></div>
-    </div>
-
-    <div style="display: flex; gap: 2rem; font-size: 0.82rem; color: var(--text-muted); margin-top: 0.85rem; flex-wrap: wrap; font-family: var(--font-mono);">
-      <span>✓ Taken: <strong style="color: var(--success);">{{ adherence.taken }}</strong></span>
-      <span>✕ Skipped: <strong style="color: var(--danger);">{{ adherence.skipped }}</strong></span>
-      <span>⏰ Missed: <strong style="color: var(--warning);">{{ adherence.missed }}</strong></span>
-    </div>
-  </div>
-
-  <!-- LIVE CIRCADIAN COUNTDOWN CLOCK -->
-  <div class="card" id="nextDoseWidget" style="margin-bottom: 2rem; padding: 1.5rem 1.75rem;">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
-      
-      <div style="display: flex; align-items: center; gap: 1rem;">
-        <div style="width: 48px; height: 48px; border-radius: var(--radius-sm); background: var(--bg-surface-subtle); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;">
-          ⏱
-        </div>
-        <div>
-          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-            <span class="badge badge-ai">
-              LIVE CIRCADIAN TRACKER
-            </span>
-            <span id="nextSlotBadge" class="badge" style="background: var(--bg-card-subtle); color: var(--text-muted);">
-              Syncing upcoming window...
-            </span>
-          </div>
-          <h3 id="nextDoseHeadline" style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin: 0.3rem 0 0 0;">
-            Next Scheduled Dose
-          </h3>
-          <p id="nextDoseSubtext" style="font-size: 0.84rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">
-            Real-time circadian synchronization active.
-          </p>
-        </div>
+  <!-- 7-Day Recorded Adherence Metrics -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.9rem; margin-bottom: 2rem;">
+    <div class="card" style="padding: 1rem 1.15rem;">
+      <span class="section-kicker">7-Day Adherence</span>
+      <div style="font-size: 1.65rem; font-weight: 600; font-family: var(--font-mono);">
+        {% if adherence.total_expected > 0 %}{{ adherence.adherence_percentage }}%{% else %}&mdash;{% endif %}
       </div>
-
-      <!-- Real-time Countdown Timer Numbers & Sound Button -->
-      <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
-        <div style="text-align: right;">
-          <div style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); letter-spacing: 0.05em;">
-            Time Remaining
-          </div>
-          <div id="countdownTimer" style="font-family: var(--font-mono); font-size: 1.85rem; font-weight: 800; color: var(--text-main); letter-spacing: 0.04em;">
-            --:--:--
-          </div>
-        </div>
-
-        <button type="button" onclick="playMedicalChime()" class="btn btn-secondary btn-sm" title="Test audio reminder chime">
-          <span>🔔</span> Test Alert Chime ↗
-        </button>
-      </div>
-
+    </div>
+    <div class="card" style="padding: 1rem 1.15rem;">
+      <span class="section-kicker">Doses Taken</span>
+      <div style="font-size: 1.65rem; font-weight: 600; font-family: var(--font-mono); color: var(--success);">{{ adherence.taken }}</div>
+    </div>
+    <div class="card" style="padding: 1rem 1.15rem;">
+      <span class="section-kicker">Doses Skipped</span>
+      <div style="font-size: 1.65rem; font-weight: 600; font-family: var(--font-mono);">{{ adherence.skipped }}</div>
+    </div>
+    <div class="card" style="padding: 1rem 1.15rem;">
+      <span class="section-kicker">Scheduled Expected</span>
+      <div style="font-size: 1.65rem; font-weight: 600; font-family: var(--font-mono);">{{ adherence.total_expected }}</div>
     </div>
   </div>
 
-  <!-- Timetable Slots -->
-  {% set slots = [
-    ('morning', 'Morning Interval', '08:00 AM', grouped_schedules.morning),
-    ('afternoon', 'Afternoon Interval', '01:00 PM', grouped_schedules.afternoon),
-    ('evening', 'Evening Interval', '06:00 PM', grouped_schedules.evening),
-    ('night', 'Night Interval', '09:00 PM', grouped_schedules.night),
-    ('custom', 'Custom Timings', 'Various', grouped_schedules.custom)
+  <!-- Time Slot Sections -->
+  {% set slot_meta = [
+    ('morning', 'Morning Regimen', '06:00 – 11:59'),
+    ('afternoon', 'Afternoon Regimen', '12:00 – 16:59'),
+    ('evening', 'Evening Regimen', '17:00 – 20:29'),
+    ('night', 'Night Regimen', '20:30 – 23:59'),
+    ('custom', 'Custom Times', 'Custom reminder windows')
   ] %}
 
-  {% for slot_key, slot_title, default_time, items in slots %}
+  {% set has_any = namespace(val=false) %}
+  {% for slot_key, slot_title, slot_window in slot_meta %}
+    {% set items = grouped_schedules.get(slot_key, []) %}
     {% if items %}
-      <div style="margin-bottom: 2rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
-          <div style="display: flex; align-items: center; gap: 0.65rem;">
-            <h2 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin: 0;">
-              {{ slot_title }}
-            </h2>
-            <span class="badge badge-ai">
-              {{ default_time }}
-            </span>
+      {% set has_any.val = true %}
+      <section class="card" style="margin-bottom: 1.35rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+          <div>
+            <h2 style="font-size: 1.12rem; font-weight: 600; margin: 0;">{{ slot_title }}</h2>
+            <span style="font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono);">{{ slot_window }}</span>
           </div>
-          <span style="font-size: 0.82rem; color: var(--text-muted);">
-            {{ items|length }} Medicine{{ 's' if items|length > 1 else '' }}
-          </span>
+          <span class="badge badge-ai">{{ items|length }} dose(s)</span>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
           {% for s in items %}
-            <div class="dose-item {{ s.today_status }}" id="sched-card-{{ s.id }}">
-              
-              <div class="dose-meta">
-                <div style="display: flex; align-items: center; gap: 0.65rem;">
-                  <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0;">
-                    {{ s.medicine_name }}
-                  </h4>
-                  <span class="badge badge-ai">
-                    {{ s.dose_amount }}
-                  </span>
-                </div>
-
-                <div class="dose-subtext">
-                  <span>⏰ Scheduled at <strong>{{ s.reminder_time }}</strong></span>
-                  {% if s.food_instruction %}
-                    <span>🍽 {{ s.food_instruction }}</span>
-                  {% endif %}
-                </div>
-              </div>
-
-              <div style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
-                <!-- Edit Time Form -->
-                <form method="POST" action="{{ url_for('schedule.edit_time', schedule_id=s.id) }}" style="display: inline-flex; align-items: center; gap: 0.35rem;">
-                  <input type="time" name="reminder_time" value="{{ s.reminder_time }}" class="form-control" style="width: 110px; padding: 0.3rem 0.5rem; font-size: 0.85rem;">
-                  <button type="submit" class="btn btn-secondary btn-sm" style="padding: 0.35rem 0.65rem; font-size: 0.8rem;" title="Update reminder time">
-                    Set
-                  </button>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 0.85rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-xs); background: {% if s.today_status == 'taken' %}var(--bg-card-subtle){% else %}var(--bg-card){% endif %};">
+              <div style="display: flex; align-items: center; gap: 1rem; flex: 1; min-width: 240px;">
+                <form method="POST" action="{{ url_for('schedule.edit_time', schedule_id=s.id) }}" style="margin: 0; display: flex; align-items: center; gap: 0.35rem;">
+                  <input type="time" name="reminder_time" value="{{ s.reminder_time }}" class="form-control" style="width: 112px; padding: 0.28rem 0.45rem; font-family: var(--font-mono); font-size: 0.84rem;" aria-label="Reminder time for {{ s.medicine_name }}">
+                  <button type="submit" class="btn btn-secondary btn-sm" title="Save reminder time">Save</button>
                 </form>
 
-                <!-- Adherence Action Buttons -->
-                <div class="dose-actions">
-                  {% if s.today_status == 'taken' %}
-                    <span class="badge badge-verified" style="padding: 0.45rem 0.85rem;">
-                      ✓ Taken
-                    </span>
-                  {% elif s.today_status == 'skipped' %}
-                    <span class="badge badge-unclear" style="padding: 0.45rem 0.85rem;">
-                      Skipped
-                    </span>
-                  {% else %}
-                    <button type="button" class="btn btn-primary btn-sm" onclick="recordScheduleAction({{ s.id }}, 'taken')">
-                      ✓ Taken
-                    </button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="recordScheduleAction({{ s.id }}, 'skipped')">
-                      Skip
-                    </button>
-                  {% endif %}
+                <div>
+                  <div style="font-weight: 600; font-size: 0.96rem; color: var(--text-main);">
+                    {{ s.medicine_name or 'Verified Medicine' }}
+                    {% if s.medicine_strength %}<span style="font-weight: 400; color: var(--text-secondary);">({{ s.medicine_strength }})</span>{% endif %}
+                  </div>
+                  <div style="font-size: 0.82rem; color: var(--text-secondary);">
+                    {{ s.dose_amount }}
+                    {% if s.food_instruction %} &bull; {{ s.food_instruction }}{% endif %}
+                  </div>
                 </div>
               </div>
 
+              <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                {% if s.today_status == 'taken' %}
+                  <span class="badge badge-verified">Taken today</span>
+                {% elif s.today_status == 'skipped' %}
+                  <span class="badge badge-review">Skipped today</span>
+                {% elif s.today_status == 'snoozed' %}
+                  <span class="badge badge-ai">Snoozed</span>
+                {% else %}
+                  <span class="badge badge-ai">Pending</span>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('schedule.log_dose') }}" style="margin: 0; display: inline-flex; gap: 0.35rem;">
+                  <input type="hidden" name="schedule_id" value="{{ s.id }}">
+                  <button type="submit" name="action" value="taken" class="btn btn-primary btn-sm">Mark taken</button>
+                  <button type="submit" name="action" value="skipped" class="btn btn-secondary btn-sm">Skip</button>
+                  <button type="submit" name="action" value="snoozed" class="btn btn-secondary btn-sm">Snooze</button>
+                </form>
+
+                <form method="POST" action="{{ url_for('schedule.toggle_active', schedule_id=s.id) }}" style="margin: 0;">
+                  <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--text-muted);">Pause</button>
+                </form>
+              </div>
             </div>
           {% endfor %}
         </div>
-      </div>
+      </section>
     {% endif %}
   {% endfor %}
 
-  {% if not (grouped_schedules.morning or grouped_schedules.afternoon or grouped_schedules.evening or grouped_schedules.night or grouped_schedules.custom) %}
-    <div class="card" style="text-align: center; padding: 4rem 1.5rem;">
-      <div style="font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.5;">⏱</div>
-      <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">
-        No Active Medication Timeline
-      </h3>
-      <p style="color: var(--text-secondary); font-size: 0.95rem; max-width: 500px; margin: 0 auto 1.5rem; line-height: 1.55;">
-        Upload a prescription to automatically detect your prescribed doses, timing frequencies (1-0-1, OD, BD), and meal instructions.
+  {% if not has_any.val %}
+    <div class="card" style="text-align: center; padding: 3.25rem 1.5rem;">
+      <h2 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 0.4rem;">No active verified schedules</h2>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 500px; margin: 0 auto 1.25rem;">
+        Schedules appear here only after a document transcription has been verified by a human reviewer with confirmed strength, frequency, and course duration.
       </p>
-      <a href="{{ url_for('prescriptions.upload') }}" class="btn-ticket btn-ticket-primary">
-        <span>SCAN PRESCRIPTION NOW</span>
-        <span>↗</span>
-      </a>
+      <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{{ url_for('prescriptions.history') }}" class="btn btn-primary btn-sm">Review pending prescriptions</a>
+        <a href="{{ url_for('medicines.index') }}" class="btn btn-secondary btn-sm">View medicines list</a>
+      </div>
     </div>
   {% endif %}
 
 </div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script src="{{ url_for('static', filename='js/schedule.js') }}"></script>
 {% endblock %}

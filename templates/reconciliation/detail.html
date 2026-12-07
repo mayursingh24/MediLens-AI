@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}{{ rec_session.title }} — MediLens AI{% endblock %}
+
+{% block content %}
+<div style="max-width: 1180px; margin: 0 auto; padding-bottom: 5rem;">
+
+  <!-- Header -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+        <a href="{{ url_for('reconciliation.index') }}">Reconciliation</a> / <span>Session #{{ rec_session.id }}</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+        <h1 style="font-size: 1.8rem; font-weight: 600; margin: 0;">{{ rec_session.title }}</h1>
+        {% if rec_session.is_synthetic_demo %}
+          <span class="badge badge-ai">Synthetic illustrative data</span>
+        {% endif %}
+      </div>
+      <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">
+        Baseline: {{ summary_meta.old_document.filename if summary_meta.old_document else 'Prior list' }} &rarr;
+        New: {{ summary_meta.new_document.filename if summary_meta.new_document else 'Discharge summary' }}
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{{ url_for('reconciliation.unified_care_report', session_id=rec_session.id) }}" class="btn btn-primary btn-sm">Unified Care Report</a>
+      <a href="{{ url_for('reconciliation.index') }}" class="btn btn-secondary btn-sm">All sessions</a>
+    </div>
+  </div>
+
+  <!-- Summary Counters -->
+  {% set cnt = summary_meta.counts or {} %}
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.85rem; margin-bottom: 1.75rem;">
+    <div class="card" style="padding: 1rem; border-left: 3px solid var(--warning);">
+      <span class="section-kicker">Omitted — Review</span>
+      <div style="font-size: 1.65rem; font-weight: 600;">{{ cnt.not_mentioned_review_required or grouped.not_mentioned_review_required|length }}</div>
+    </div>
+    <div class="card" style="padding: 1rem; border-left: 3px solid var(--danger);">
+      <span class="section-kicker">Conflicts</span>
+      <div style="font-size: 1.65rem; font-weight: 600;">{{ cnt.conflicting_instructions or grouped.conflicting_instructions|length }}</div>
+    </div>
+    <div class="card" style="padding: 1rem; border-left: 3px solid var(--info);">
+      <span class="section-kicker">Dose changed</span>
+      <div style="font-size: 1.65rem; font-weight: 600;">{{ cnt.dose_changed or grouped.dose_changed|length }}</div>
+    </div>
+    <div class="card" style="padding: 1rem; border-left: 3px solid var(--accent-clinical);">
+      <span class="section-kicker">Newly prescribed</span>
+      <div style="font-size: 1.65rem; font-weight: 600;">{{ cnt.newly_prescribed or grouped.newly_prescribed|length }}</div>
+    </div>
+    <div class="card" style="padding: 1rem;">
+      <span class="section-kicker">Explicitly stopped</span>
+      <div style="font-size: 1.65rem; font-weight: 600;">{{ cnt.explicitly_discontinued or grouped.explicitly_discontinued|length }}</div>
+    </div>
+    <div class="card" style="padding: 1rem; border-left: 3px solid var(--success);">
+      <span class="section-kicker">Unchanged</span>
+      <div style="font-size: 1.65rem; font-weight: 600;">{{ cnt.unchanged or grouped.unchanged|length }}</div>
+    </div>
+  </div>
+
+  <!-- Combined Post-Discharge MedGuard Safety Screening -->
+  {% if alerts %}
+    <div class="card" style="margin-bottom: 2rem; border-left: 3px solid var(--danger);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <span class="section-kicker">Step 04 &bull; Combined regimen screening</span>
+          <h2 style="font-size: 1.15rem; font-weight: 600; margin: 0;">MedGuard Cross-Document Safety Alerts ({{ alerts|length }})</h2>
+        </div>
+        <span class="badge badge-unclear">Clinician / pharmacist review advised</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        {% for al in alerts %}
+          <div style="padding: 0.9rem 1.1rem; background: var(--danger-light); border: 1px solid var(--danger-border); border-radius: var(--radius-sm);">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+              <strong style="color: var(--text-main);">{{ al.title }}</strong>
+              <span class="badge badge-unclear">{{ al.severity }}</span>
+            </div>
+            <div style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5;">{{ al.description }}</div>
+            {% if al.source_citation %}
+              <div style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); margin-top: 0.35rem;">Source: {{ al.source_citation }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Reconciliation Items by Category -->
+  {% set section_order = [
+    ('not_mentioned_review_required', 'Not mentioned in newer document — Reconciliation required', 'warning', 'Absent from discharge without explicit STOP order. Never assumed discontinued.'),
+    ('conflicting_instructions', 'Conflicting instructions across documents', 'danger', 'Overlapping active ingredients with contradictory strength or dosing.'),
+    ('dose_changed', 'Dose, frequency, or regimen modified', 'info', 'Matched by standardized active molecule; confirm updated dose.'),
+    ('newly_prescribed', 'Newly prescribed medications', 'success', 'Added in newer document.'),
+    ('explicitly_discontinued', 'Explicitly discontinued medications', 'neutral', 'Document contains an explicit STOP / DISCONTINUE / HOLD directive.'),
+    ('unchanged', 'Unchanged medications', 'neutral', 'Consistent active ingredient and regimen across both documents.')
+  ] %}
+
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    {% for key, heading, tone, subtitle in section_order %}
+      {% set cat_items = grouped.get(key, []) %}
+      {% if cat_items %}
+        <div class="card">
+          <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.85rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <div>
+              <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0;">{{ heading }} ({{ cat_items|length }})</h3>
+              <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0.2rem 0 0;">{{ subtitle }}</p>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+            {% for it in cat_items %}
+              <div style="padding: 1rem; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.5rem;">
+                  <div>
+                    <strong style="font-size: 1rem;">{{ it.medicine_name }}</strong>
+                    <div style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);">Active molecule: {{ it.canonical_ingredient }}</div>
+                  </div>
+                  <span class="badge {% if it.resolution_status == 'confirmed_active' %}badge-verified{% elif it.resolution_status == 'escalated_to_clinician' %}badge-unclear{% else %}badge-review{% endif %}">
+                    {{ it.resolution_status|replace('_', ' ') }}
+                  </span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; font-size: 0.84rem; margin-bottom: 0.75rem;">
+                  <div style="padding: 0.55rem 0.75rem; background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-xs);">
+                    <div style="font-size: 0.72rem; color: var(--text-muted);">Prior document</div>
+                    <div>{{ it.old_summary or 'Not present' }}</div>
+                  </div>
+                  <div style="padding: 0.55rem 0.75rem; background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-xs);">
+                    <div style="font-size: 0.72rem; color: var(--text-muted);">Newer document</div>
+                    <div>{{ it.new_summary or 'Not mentioned' }}</div>
+                  </div>
+                </div>
+
+                {% if it.diff_details %}
+                  <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                    <strong>Detected changes:</strong>
+                    {% for d in it.diff_details %}
+                      <span>{{ d.field }}: {{ d.old }} &rarr; {{ d.new }}{% if not loop.last %} &bull; {% endif %}</span>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+
+                {% if key in ['not_mentioned_review_required', 'conflicting_instructions', 'dose_changed'] %}
+                  <form method="POST" action="{{ url_for('reconciliation.resolve_item', item_id=it.id) }}" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
+                    <input type="text" name="notes" class="form-control" style="flex: 1; min-width: 180px; font-size: 0.82rem; padding: 0.35rem 0.65rem;" value="{{ it.resolution_notes or '' }}" placeholder="Doctor/pharmacist clarification note">
+                    <button type="submit" name="resolution" value="confirmed_active" class="btn btn-secondary btn-sm">Confirm active</button>
+                    <button type="submit" name="resolution" value="confirmed_discontinued" class="btn btn-secondary btn-sm">Confirm doctor stopped</button>
+                    <button type="submit" name="resolution" value="escalated_to_clinician" class="btn btn-primary btn-sm">Escalate to doctor</button>
+                  </form>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

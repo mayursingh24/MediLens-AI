@@ -1,62 +1,43 @@
 {% extends "base.html" %}
 
-{% block title %}Create Account — MEDILENS{% endblock %}
+{% block title %}Create Account — MediLens AI{% endblock %}
 
 {% block content %}
-<div style="max-width: 480px; margin: 3rem auto 5rem; padding: 0 1rem;">
-  <div class="card" style="padding: 2.75rem 2.25rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
-    
-    <div style="margin-bottom: 2rem;">
-      <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.65rem;">
-        // PLATFORM REGISTRATION
-      </div>
-      <h1 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text-main); margin: 0 0 0.5rem; line-height: 1.1;">
-        Create Account.
-      </h1>
-      <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin: 0;">
-        Create a clinical account to decode handwritten prescriptions, check generic drug pricing, and manage care schedules.
-      </p>
-    </div>
+<div style="max-width: 460px; margin: 2rem auto 4rem;">
+  <div class="card" style="padding: 2rem;">
+    <span class="section-kicker">Medication Safety Account</span>
+    <h1 style="font-size: 1.75rem; font-weight: 600; margin: 0 0 0.35rem;">Create Account</h1>
+    <p style="font-size: 0.88rem; color: var(--text-secondary); margin: 0 0 1.5rem;">
+      Manage discharge medication reconciliation, caregiver permissions, and verified schedules for your family.
+    </p>
 
-    <form method="POST" action="{{ url_for('auth.register') }}" id="register-form">
-      <div class="form-group" style="margin-bottom: 1.25rem;">
-        <label class="form-label" for="full_name" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Full Name</label>
-        <input type="text" id="full_name" name="full_name" class="form-control" placeholder="Dr. Aarav Patel" value="{{ full_name or '' }}" required autofocus>
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <div class="form-group">
+        <label class="form-label" for="reg-name">Full name</label>
+        <input type="text" id="reg-name" name="full_name" value="{{ full_name or '' }}" class="form-control" placeholder="e.g. Aarav Sharma" required autofocus>
       </div>
 
-      <div class="form-group" style="margin-bottom: 1.25rem;">
-        <label class="form-label" for="email" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Email Address</label>
-        <input type="email" id="email" name="email" class="form-control" placeholder="aarav.patel@health.in" value="{{ email or '' }}" required>
+      <div class="form-group">
+        <label class="form-label" for="reg-email">Email address</label>
+        <input type="email" id="reg-email" name="email" value="{{ email or '' }}" class="form-control" placeholder="name@example.com" required>
       </div>
 
-      <div class="form-group" style="margin-bottom: 1.25rem;">
-        <label class="form-label" for="password" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Password</label>
-        <input type="password" id="password" name="password" class="form-control" placeholder="Min. 8 characters with 1 number" required>
-        <small style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 0.35rem;">Must contain at least 8 characters and at least one numerical digit.</small>
+      <div class="form-group">
+        <label class="form-label" for="reg-password">Password</label>
+        <input type="password" id="reg-password" name="password" class="form-control" placeholder="Minimum 8 characters with letters and digits" required>
       </div>
 
-      <div class="form-group" style="margin-bottom: 1.75rem;">
-        <label class="form-label" for="confirm_password" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Confirm Password</label>
-        <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Repeat your password" required>
+      <div class="form-group">
+        <label class="form-label" for="reg-confirm">Confirm password</label>
+        <input type="password" id="reg-confirm" name="confirm_password" class="form-control" placeholder="Re-enter password" required>
       </div>
 
-      <button type="submit" class="btn-ticket btn-ticket-primary" style="width: 100%; justify-content: center; padding: 0.85rem 1.5rem; font-size: 0.88rem;">
-        <span>REGISTER NEW ACCOUNT</span>
-        <span class="btn-ticket-arrow">↗</span>
-      </button>
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Create account</button>
     </form>
 
-    <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; color: var(--text-muted);">
-      <span>Already registered?</span>
-      <a href="{{ url_for('auth.login') }}" style="color: var(--text-main); font-weight: 700; text-decoration: underline;">
-        Sign In ↗
-      </a>
+    <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-color); font-size: 0.85rem; color: var(--text-secondary); text-align: center;">
+      Already registered? <a href="{{ url_for('auth.login') }}" style="font-weight: 500; text-decoration: underline;">Sign in</a>
     </div>
-
   </div>
 </div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 {% endblock %}

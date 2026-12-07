@@ -36,7 +36,7 @@ function playMedicalChime() {
     osc2.stop(now + 0.55);
 
     if (typeof showToast === "function") {
-      showToast("🔔 Medical reminder chime tested successfully", "info");
+      showToast("Medical reminder chime tested successfully", "info");
     }
   } catch (e) {
     console.warn("Web Audio API not supported or blocked:", e);

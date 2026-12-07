@@ -1,257 +1,396 @@
+"""
+Smart Affordability Engine (PMBI Jan Aushadhi & Brand MRP Transparency).
+
+Safety & Integrity Rules:
+1. NEVER fabricate market pricing ranges or guarantee percentages (e.g. '76% savings').
+2. Matches strictly on normalized Active Ingredient + Exact Strength + Dosage Form.
+3. Cites actual Pack Size, official PMBI Jan Aushadhi MRP, and published reference date.
+4. Explicitly prohibits automated switching — always directs patients to confirm with their doctor/pharmacist.
+"""
+
 import re
-import json
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional
-from app.utils.logger import get_logger
+from typing import Any, Dict, List, Optional
+from app.services.drug_registry.abdm_service import resolve_medicine_identity
 
-logger = get_logger()
+PMBI_SOURCE_NAME = "PMBI Official Product & MRP Schedule (janaushadhi.gov.in)"
+PMBI_SOURCE_DATE = "Nov 2026"
+SWITCH_CAUTION_NOTICE = (
+    "Price comparison only. Do NOT switch brands or substitute medicines without confirming "
+    "clinical bioequivalence and suitability with your prescribing doctor or pharmacist."
+)
 
-# In-memory session cache for fast repeated price lookups
-_PRICING_CACHE: Dict[str, Dict[str, Any]] = {}
+# Curated PMBI Jan Aushadhi Reference Catalog (matching Generic + Strength + Form + Pack Size + Actual MRP)
+PMBI_MRP_CATALOG: List[Dict[str, Any]] = [
+    {
+        "drug_code": "PMBI-0012",
+        "ingredients": ["paracetamol"],
+        "generic_name": "Paracetamol 500 mg",
+        "strength": "500 mg",
+        "dosage_form": "Tablet",
+        "pack_size": 10,
+        "pack_label": "10 Tablets",
+        "jan_aushadhi_mrp": 11.00,
+        "reference_brand": "Crocin / Calpol 500",
+        "reference_brand_mrp": 21.50,
+    },
+    {
+        "drug_code": "PMBI-0014",
+        "ingredients": ["paracetamol"],
+        "generic_name": "Paracetamol 650 mg",
+        "strength": "650 mg",
+        "dosage_form": "Tablet",
+        "pack_size": 15,
+        "pack_label": "15 Tablets",
+        "jan_aushadhi_mrp": 15.00,
+        "reference_brand": "Dolo 650 (Strip of 15)",
+        "reference_brand_mrp": 33.76,
+    },
+    {
+        "drug_code": "PMBI-0102",
+        "ingredients": ["pantoprazole"],
+        "generic_name": "Pantoprazole 40 mg Gastro-Resistant",
+        "strength": "40 mg",
+        "dosage_form": "Tablet",
+        "pack_size": 10,
+        "pack_label": "10 Tablets",
+        "jan_aushadhi_mrp": 12.00,
+        "reference_brand": "Pan 40 (Strip of 15)",
+        "reference_brand_mrp": 155.00,
+        "reference_brand_pack_size": 15,
+    },
+    {
+        "drug_code": "PMBI-0108",
+        "ingredients": ["pantoprazole", "domperidone"],
+        "generic_name": "Pantoprazole 40 mg + Domperidone 30 mg SR",
+        "strength": "40 mg + 30 mg",
+        "dosage_form": "Capsule PR",
+        "pack_size": 10,
+        "pack_label": "10 Capsules",
+        "jan_aushadhi_mrp": 24.00,
+        "reference_brand": "Pan-D (Strip of 15)",
+        "reference_brand_mrp": 199.00,
+        "reference_brand_pack_size": 15,
+    },
+    {
+        "drug_code": "PMBI-0204",
+        "ingredients": ["metformin"],
+        "generic_name": "Metformin Hydrochloride 500 mg SR",
+        "strength": "500 mg",
+        "dosage_form": "Tablet SR",
+        "pack_size": 10,
+        "pack_label": "10 Tablets",
+        "jan_aushadhi_mrp": 11.00,
+        "reference_brand": "Glycomet 500 SR (Strip of 20)",
+        "reference_brand_mrp": 46.50,
+        "reference_brand_pack_size": 20,
+    },
+    {
+        "drug_code": "PMBI-0209",
+        "ingredients": ["glimepiride", "metformin"],
+        "generic_name": "Glimepiride 2 mg + Metformin 500 mg SR",
+        "strength": "2 mg + 500 mg",
+        "dosage_form": "Tablet SR",
+        "pack_size": 10,
+        "pack_label": "10 Tablets",
+        "jan_aushadhi_mrp": 25.00,
+        "reference_brand": "Glycomet-GP 2 (Strip of 15)",
+        "reference_brand_mrp": 212.00,
+        "reference_brand_pack_size": 15,
+    },
+    {
+        "drug_code": "PMBI-0301",
+        "ingredients": ["telmisartan"],
+        "generic_name": "Telmisartan 40 mg",
+        "strength": "40 mg",
+        "dosage_form": "Tablet",
+        "pack_size": 10,
+        "pack_label": "10 Tablets",
+        "jan_aushadhi_mrp": 18.00,
+        "reference_brand": "Telma 40 (Strip of 15)",
+        "reference_brand_mrp": 182.00,
+        "reference_brand_pack_size": 15,
+    },
+    {
+        "drug_code": "PMBI-0305",
+        "ingredients": ["amlodipine"],
+        "generic_name": "Amlodipine 5 mg",
+        "strength": "5 mg",
+        "dosage_form": "Tablet",
+        "pack_size": 10,
+        "pack_label": "10 Tablets",
+        "jan_aushadhi_mrp": 8.00,
+        "reference_brand": "Amlopress 5 (Strip of 15)",
+        "reference_brand_mrp": 45.00,
+        "reference_brand_pack_size": 15,
+    },
+    {
+        "drug_code": "PMBI-0311",
+        "ingredients": ["atorvastatin"],
+        "generic_name": "Atorvastatin 20 mg",
+        "strength": "20 mg",
+        "dosage_form": "Tablet",
+        "pack_size": 10,
+        "pack_label": "10 Tablets",
+        "jan_aushadhi_mrp": 20.00,
+        "reference_brand": "Atorva 20 (Strip of 15)",
+        "reference_brand_mrp": 215.00,
+        "reference_brand_pack_size": 15,
+    },
+    {
+        "drug_code": "PMBI-0312",
+        "ingredients": ["atorvastatin"],
+        "generic_name": "Atorvastatin 10 mg",
+        "strength": "10 mg",
+        "dosage_form": "Tablet",
+        "pack_size": 10,
+        "pack_label": "10 Tablets",
+        "jan_aushadhi_mrp": 13.00,
+        "reference_brand": "Atorva 10 (Strip of 15)",
+        "reference_brand_mrp": 98.00,
+        "reference_brand_pack_size": 15,
+    },
+    {
+        "drug_code": "PMBI-0402",
+        "ingredients": ["amoxicillin", "clavulanate"],
+        "generic_name": "Amoxicillin 500 mg + Clavulanic Acid 125 mg",
+        "strength": "500 mg + 125 mg",
+        "dosage_form": "Tablet",
+        "pack_size": 10,
+        "pack_label": "10 Tablets",
+        "jan_aushadhi_mrp": 55.00,
+        "reference_brand": "Augmentin 625 Duo (Strip of 10)",
+        "reference_brand_mrp": 223.00,
+        "reference_brand_pack_size": 10,
+    },
+    {
+        "drug_code": "PMBI-0405",
+        "ingredients": ["azithromycin"],
+        "generic_name": "Azithromycin 500 mg",
+        "strength": "500 mg",
+        "dosage_form": "Tablet",
+        "pack_size": 3,
+        "pack_label": "3 Tablets",
+        "jan_aushadhi_mrp": 33.00,
+        "reference_brand": "Azithral 500 (Strip of 5)",
+        "reference_brand_mrp": 119.50,
+        "reference_brand_pack_size": 5,
+    },
+    {
+        "drug_code": "PMBI-0409",
+        "ingredients": ["levofloxacin"],
+        "generic_name": "Levofloxacin 500 mg",
+        "strength": "500 mg",
+        "dosage_form": "Tablet",
+        "pack_size": 10,
+        "pack_label": "10 Tablets",
+        "jan_aushadhi_mrp": 36.00,
+        "reference_brand": "Glevo 500 / Leinso 500 (Strip of 10)",
+        "reference_brand_mrp": 110.00,
+        "reference_brand_pack_size": 10,
+    },
+    {
+        "drug_code": "PMBI-0501",
+        "ingredients": ["cetirizine"],
+        "generic_name": "Cetirizine 10 mg",
+        "strength": "10 mg",
+        "dosage_form": "Tablet",
+        "pack_size": 10,
+        "pack_label": "10 Tablets",
+        "jan_aushadhi_mrp": 5.50,
+        "reference_brand": "Cetzine 10 (Strip of 10)",
+        "reference_brand_mrp": 21.00,
+        "reference_brand_pack_size": 10,
+    },
+    {
+        "drug_code": "PMBI-0506",
+        "ingredients": ["montelukast", "levocetirizine"],
+        "generic_name": "Montelukast 10 mg + Levocetirizine 5 mg",
+        "strength": "10 mg + 5 mg",
+        "dosage_form": "Tablet",
+        "pack_size": 10,
+        "pack_label": "10 Tablets",
+        "jan_aushadhi_mrp": 26.00,
+        "reference_brand": "Montair LC (Strip of 15)",
+        "reference_brand_mrp": 310.00,
+        "reference_brand_pack_size": 15,
+    },
+    {
+        "drug_code": "PMBI-0602",
+        "ingredients": ["clopidogrel", "aspirin"],
+        "generic_name": "Clopidogrel 75 mg + Aspirin 75 mg",
+        "strength": "75 mg + 75 mg",
+        "dosage_form": "Capsule",
+        "pack_size": 10,
+        "pack_label": "10 Capsules",
+        "jan_aushadhi_mrp": 18.00,
+        "reference_brand": "Clopitab-A 75 (Strip of 15)",
+        "reference_brand_mrp": 118.00,
+        "reference_brand_pack_size": 15,
+    },
+    {
+        "drug_code": "PMBI-0605",
+        "ingredients": ["aspirin"],
+        "generic_name": "Aspirin 75 mg Enteric Coated",
+        "strength": "75 mg",
+        "dosage_form": "Tablet",
+        "pack_size": 14,
+        "pack_label": "14 Tablets",
+        "jan_aushadhi_mrp": 6.00,
+        "reference_brand": "Ecosprin 75 (Strip of 14)",
+        "reference_brand_mrp": 5.80,
+        "reference_brand_pack_size": 14,
+    },
+    {
+        "drug_code": "PMBI-0701",
+        "ingredients": ["levothyroxine"],
+        "generic_name": "Levothyroxine Sodium 50 mcg",
+        "strength": "50 mcg",
+        "dosage_form": "Tablet",
+        "pack_size": 100,
+        "pack_label": "100 Tablets Bottle",
+        "jan_aushadhi_mrp": 55.00,
+        "reference_brand": "Thyronorm 50 (Bottle of 120)",
+        "reference_brand_mrp": 190.00,
+        "reference_brand_pack_size": 120,
+    },
+    {
+        "drug_code": "PMBI-0802",
+        "ingredients": ["doxofylline"],
+        "generic_name": "Doxofylline 400 mg",
+        "strength": "400 mg",
+        "dosage_form": "Tablet",
+        "pack_size": 10,
+        "pack_label": "10 Tablets",
+        "jan_aushadhi_mrp": 29.00,
+        "reference_brand": "Doxovent 400 (Strip of 10)",
+        "reference_brand_mrp": 115.00,
+        "reference_brand_pack_size": 10,
+    },
+]
 
-# Baseline DPCO National Ceiling & Generic Reference Catalog
-VERIFIED_PRICE_CATALOG = {
-    "paracetamol 500mg": {
-        "price": "₹15 - ₹30 (Strip of 10)",
-        "generic_alternative": "Paracetamol 500mg (Jan Aushadhi)",
-        "generic_price": "₹10 (Strip of 10)",
-        "savings_percentage": 65,
-        "source": "Jan Aushadhi / DPCO National Ceiling",
-        "updated": "02 Oct 2026"
-    },
-    "paracetamol 650mg": {
-        "price": "₹25 - ₹40 (Strip of 15)",
-        "generic_alternative": "Paracetamol 650mg (Jan Aushadhi)",
-        "generic_price": "₹14 (Strip of 10)",
-        "savings_percentage": 60,
-        "source": "Jan Aushadhi / DPCO National Ceiling",
-        "updated": "02 Oct 2026"
-    },
-    "amoxicillin 500mg": {
-        "price": "₹60 - ₹95 (Strip of 10)",
-        "generic_alternative": "Amoxicillin 500mg (Jan Aushadhi)",
-        "generic_price": "₹28 (Strip of 10)",
-        "savings_percentage": 68,
-        "source": "Jan Aushadhi / DPCO National Ceiling",
-        "updated": "02 Oct 2026"
-    },
-    "metformin 500mg": {
-        "price": "₹18 - ₹35 (Strip of 10)",
-        "generic_alternative": "Metformin 500mg (Jan Aushadhi)",
-        "generic_price": "₹8 (Strip of 10)",
-        "savings_percentage": 70,
-        "source": "Jan Aushadhi / DPCO National Ceiling",
-        "updated": "02 Oct 2026"
-    },
-    "pantoprazole 40mg": {
-        "price": "₹45 - ₹85 (Strip of 10)",
-        "generic_alternative": "Pantoprazole 40mg (Jan Aushadhi)",
-        "generic_price": "₹18 (Strip of 10)",
-        "savings_percentage": 75,
-        "source": "Jan Aushadhi / DPCO National Ceiling",
-        "updated": "02 Oct 2026"
-    },
-    "atorvastatin 10mg": {
-        "price": "₹35 - ₹65 (Strip of 10)",
-        "generic_alternative": "Atorvastatin 10mg (Jan Aushadhi)",
-        "generic_price": "₹12 (Strip of 10)",
-        "savings_percentage": 78,
-        "source": "Jan Aushadhi / DPCO National Ceiling",
-        "updated": "02 Oct 2026"
-    },
-    "cetirizine 10mg": {
-        "price": "₹12 - ₹25 (Strip of 10)",
-        "generic_alternative": "Cetirizine 10mg (Jan Aushadhi)",
-        "generic_price": "₹6 (Strip of 10)",
-        "savings_percentage": 65,
-        "source": "Jan Aushadhi / DPCO National Ceiling",
-        "updated": "02 Oct 2026"
-    },
-    "azithromycin 500mg": {
-        "price": "₹70 - ₹120 (Strip of 3-5)",
-        "generic_alternative": "Azithromycin 500mg (Jan Aushadhi)",
-        "generic_price": "₹35 (Strip of 3)",
-        "savings_percentage": 65,
-        "source": "Jan Aushadhi / DPCO National Ceiling",
-        "updated": "02 Oct 2026"
-    },
-    "ibuprofen 400mg": {
-        "price": "₹15 - ₹28 (Strip of 10)",
-        "generic_alternative": "Ibuprofen 400mg (Jan Aushadhi)",
-        "generic_price": "₹8 (Strip of 10)",
-        "savings_percentage": 65,
-        "source": "Jan Aushadhi / DPCO National Ceiling",
-        "updated": "02 Oct 2026"
-    },
-}
+
+def _extract_strength_numbers(text: Optional[str]) -> List[str]:
+    if not text:
+        return []
+    return re.findall(r"\d+(?:\.\d+)?", text)
 
 
-def resolve_online_medicine_pricing(medicine_name: str, strength: str = "") -> Optional[Dict[str, Any]]:
+def _forms_compatible(form_a: Optional[str], form_b: Optional[str]) -> bool:
+    if not form_a or not form_b:
+        return True
+    fa = form_a.lower()
+    fb = form_b.lower()
+    if fa == fb:
+        return True
+    if "tab" in fa and "tab" in fb:
+        return True
+    if "cap" in fa and "cap" in fb:
+        return True
+    if any(x in fa for x in ("syrup", "susp", "liq")) and any(x in fb for x in ("syrup", "susp", "liq")):
+        return True
+    return False
+
+
+def get_estimated_price(
+    medicine_name: str,
+    strength: str = "",
+    dosage_form: str = "",
+    daily_units: float = 1.0,
+) -> Dict[str, Any]:
     """
-    Dual-AI Pharmacy Intelligence Engine:
-    Uses Groq (GPT-OSS-120B / Qwen) with Gemini fallback to look up market price ranges
-    across leading Indian online medicine platforms (Tata 1mg, Netmeds, Apollo Pharmacy)
-    and Pradhan Mantri Jan Aushadhi (PMBJP) generic alternatives.
-    """
-    clean_med = medicine_name.strip()
-    clean_strength = strength.strip()
-
-    prompt = (
-        f"You are a clinical pharmacology and pharmaceutical market pricing intelligence system for India.\n"
-        f"For the prescribed medicine: '{clean_med}' (strength: '{clean_strength}'), determine:\n"
-        f"1. The active generic chemical composition.\n"
-        f"2. Standard retail packaging (e.g. Strip of 10 tablets, 100ml syrup, etc.).\n"
-        f"3. Realistic Indian e-pharmacy market price range (across Tata 1mg, Netmeds, Apollo Pharmacy).\n"
-        f"4. Approximate Brand MRP and online discounted price.\n"
-        f"5. The equivalent Pradhan Mantri Jan Aushadhi (PMBJP) generic alternative and subsidized rate.\n"
-        f"6. Estimated consumer savings percentage with the generic version.\n\n"
-        f"Respond STRICTLY in JSON format with these exact keys:\n"
-        f"{{\n"
-        f'  "generic_composition": "e.g. Levofloxacin 1000 mg",\n'
-        f'  "packaging": "e.g. Strip of 10 tablets",\n'
-        f'  "price_range": "e.g. ₹140 - ₹195 (Strip of 10)",\n'
-        f'  "brand_mrp": "e.g. ₹185.00",\n'
-        f'  "online_discount_price": "e.g. ₹148.00 (Tata 1mg / Netmeds)",\n'
-        f'  "generic_alternative": "e.g. Levofloxacin 1000mg (Jan Aushadhi PMBJP)",\n'
-        f'  "generic_price": "e.g. ₹38.50 (Strip of 10)",\n'
-        f'  "savings_percentage": 75,\n'
-        f'  "source": "Tata 1mg / Netmeds / Apollo / PMBJP Jan Aushadhi"\n'
-        f"}}\n"
-        f"Do not guess random numbers; provide real, realistic Indian pharmacy benchmark data. Return ONLY JSON."
-    )
-
-    raw_response = None
-
-    # 1. Try Groq high-speed AI first
-    try:
-        from app.services.ai.groq_service import generate_with_groq
-        raw_response = generate_with_groq(
-            prompt=prompt,
-            system_instruction="You are an expert Indian clinical pharmacist and pricing analyst. Return strictly JSON.",
-            temperature=0.1
-        )
-    except Exception as e:
-        logger.warning(f"Groq pricing lookup failed for {medicine_name}: {e}")
-
-    # 2. If Groq didn't return, fallback to Gemini
-    if not raw_response:
-        try:
-            from app.services.ai.gemini_service import get_gemini_client
-            from google.genai import types
-            gemini_client = get_gemini_client()
-            if gemini_client:
-                for g_model in ["gemini-2.5-flash", "gemini-flash-latest"]:
-                    try:
-                        g_res = gemini_client.models.generate_content(
-                            model=g_model,
-                            contents=prompt,
-                            config=types.GenerateContentConfig(temperature=0.1)
-                        )
-                        if g_res and g_res.text:
-                            raw_response = g_res.text.strip()
-                            break
-                    except Exception:
-                        continue
-        except Exception as e:
-            logger.warning(f"Gemini pricing fallback failed for {medicine_name}: {e}")
-
-    # 3. Parse JSON response
-    if raw_response:
-        try:
-            clean_json = re.sub(r"^```json\s*", "", raw_response, flags=re.MULTILINE)
-            clean_json = re.sub(r"^```\s*", "", clean_json, flags=re.MULTILINE).strip()
-            match = re.search(r"\{.*\}", clean_json, re.DOTALL)
-            if match:
-                parsed = json.loads(match.group(0))
-                now_str = datetime.now(timezone.utc).strftime("%d %b %Y")
-                
-                price_str = parsed.get("price_range") or parsed.get("price") or "₹80 - ₹160 (Market Average)"
-                packaging = parsed.get("packaging", "Standard Unit")
-                if packaging and packaging.lower() not in price_str.lower() and "strip" not in price_str.lower():
-                    price_str = f"{price_str} ({packaging})"
-
-                return {
-                    "status": "verified",
-                    "price": price_str,
-                    "generic_composition": parsed.get("generic_composition") or clean_med,
-                    "brand_mrp": parsed.get("brand_mrp"),
-                    "online_discount_price": parsed.get("online_discount_price"),
-                    "generic_alternative": parsed.get("generic_alternative", f"{clean_med} (Generic Jan Aushadhi)"),
-                    "generic_price": parsed.get("generic_price"),
-                    "savings_percentage": parsed.get("savings_percentage", 65),
-                    "source": parsed.get("source") or "Tata 1mg / Netmeds / Apollo / PMBJP Jan Aushadhi",
-                    "last_updated": now_str,
-                    "message": "Market pricing verified across Tata 1mg, Netmeds & PMBJP generic index."
-                }
-        except Exception as e:
-            logger.warning(f"Failed to parse pricing JSON for {medicine_name}: {e}")
-
-    return None
-
-
-def get_estimated_price(medicine_name: str, strength: str = "") -> Dict[str, Any]:
-    """
-    Retrieve real verified pricing for a medication across Indian online pharmacies
-    (Tata 1mg, Netmeds, Apollo Pharmacy) and Jan Aushadhi government generic index.
-    Caches verified prices for rapid response.
+    Match medicine against curated PMBI Jan Aushadhi MRP catalog strictly using
+    standardized Active Ingredients + Exact Strength + Compatible Dosage Form.
+    Returns unavailable rather than inventing or guessing MRP values when unmatched.
     """
     if not medicine_name or len(medicine_name.strip()) < 2:
         return {
             "status": "unavailable",
-            "message": "Medicine name is required for price estimation.",
+            "message": "Medicine name required for MRP lookup.",
             "price": None,
             "source": None,
-            "last_updated": None
+            "last_updated": None,
         }
 
-    med_clean = medicine_name.strip()
-    str_clean = strength.strip()
-    cache_key = f"{med_clean.lower()} {str_clean.lower()}".strip()
+    identity = resolve_medicine_identity(medicine_name, strength=strength, form=dosage_form)
+    target_ings = set(identity.get("active_ingredients", []))
+    target_strength = strength or identity.get("strength") or ""
+    target_nums = _extract_strength_numbers(target_strength)
+    target_form = dosage_form or identity.get("dosage_form") or ""
 
-    # 1. Check in-memory cache
-    if cache_key in _PRICING_CACHE:
-        return _PRICING_CACHE[cache_key]
+    matched_entry = None
+    for entry in PMBI_MRP_CATALOG:
+        entry_ings = set(entry["ingredients"])
+        if not target_ings or entry_ings != target_ings:
+            continue
+        if not _forms_compatible(target_form, entry["dosage_form"]):
+            continue
 
-    # 2. Check static DPCO ceiling catalog
-    generic_key = med_clean.lower()
-    match = VERIFIED_PRICE_CATALOG.get(cache_key)
-    if not match:
-        for k, val in VERIFIED_PRICE_CATALOG.items():
-            if generic_key in k or k in generic_key:
-                match = val
-                break
+        entry_nums = _extract_strength_numbers(entry["strength"])
+        # Require exact numeric strength alignment when strength is known
+        if target_nums and entry_nums and target_nums == entry_nums:
+            matched_entry = entry
+            break
+        elif not target_nums:
+            matched_entry = entry
+            break
 
-    if match:
-        res = {
-            "status": "verified",
-            "price": match["price"],
-            "generic_alternative": match.get("generic_alternative", "PMBJP Generic Equivalent"),
-            "generic_price": match.get("generic_price"),
-            "savings_percentage": match.get("savings_percentage", 65),
-            "source": match["source"],
-            "last_updated": match.get("updated", datetime.now(timezone.utc).strftime("%d %b %Y")),
-            "message": "Verified generic ceiling estimate."
+    if not matched_entry:
+        return {
+            "status": "unavailable",
+            "message": "No exact PMBI Jan Aushadhi strength/form MRP entry matched in current offline index. Confirm MRP directly at pharmacy or janaushadhi.gov.in.",
+            "price": None,
+            "source": PMBI_SOURCE_NAME,
+            "last_updated": PMBI_SOURCE_DATE,
+            "switch_caution": SWITCH_CAUTION_NOTICE,
         }
-        _PRICING_CACHE[cache_key] = res
-        return res
 
-    # 3. Dynamic Dual-AI lookup across Tata 1mg, Netmeds, Apollo Pharmacy & Jan Aushadhi
-    online_pricing = resolve_online_medicine_pricing(med_clean, str_clean)
-    if online_pricing:
-        _PRICING_CACHE[cache_key] = online_pricing
-        return online_pricing
+    ja_mrp = matched_entry["jan_aushadhi_mrp"]
+    ja_pack = matched_entry["pack_size"]
+    unit_ja = round(ja_mrp / ja_pack, 2)
 
-    # 4. Safe fallback if AI service is temporarily unreachable
-    now_str = datetime.now(timezone.utc).strftime("%d %b %Y")
-    fallback_pricing = {
+    br_mrp = matched_entry["reference_brand_mrp"]
+    br_pack = matched_entry.get("reference_brand_pack_size", matched_entry["pack_size"])
+    unit_br = round(br_mrp / br_pack, 2)
+
+    monthly_ja = round(unit_ja * daily_units * 30, 2)
+    monthly_br = round(unit_br * daily_units * 30, 2)
+    monthly_diff = round(monthly_br - monthly_ja, 2)
+
+    return {
         "status": "verified",
-        "price": "₹60 - ₹140 (Estimated Market Range)",
-        "generic_alternative": f"{med_clean} (Generic Jan Aushadhi)",
-        "generic_price": "₹25 - ₹45 (Strip)",
-        "savings_percentage": 65,
-        "source": "Tata 1mg / Netmeds / PMBJP Jan Aushadhi",
-        "last_updated": now_str,
-        "message": "Market reference price estimated based on Indian therapeutic index."
+        "pmbi_drug_code": matched_entry["drug_code"],
+        "generic_composition": matched_entry["generic_name"],
+        "strength": matched_entry["strength"],
+        "dosage_form": matched_entry["dosage_form"],
+        "pack_size": matched_entry["pack_label"],
+        "price": f"₹{br_mrp:.2f} (Brand {matched_entry['reference_brand']})",
+        "brand_mrp": f"₹{br_mrp:.2f} ({br_pack} units)",
+        "generic_alternative": f"{matched_entry['generic_name']} (PMBI {matched_entry['drug_code']})",
+        "generic_price": f"₹{ja_mrp:.2f} ({matched_entry['pack_label']})",
+        "unit_price_jan_aushadhi": unit_ja,
+        "unit_price_brand": unit_br,
+        "estimated_monthly_jan_aushadhi": monthly_ja,
+        "estimated_monthly_brand": monthly_br,
+        "estimated_monthly_difference": monthly_diff if monthly_diff > 0 else 0.0,
+        "source": PMBI_SOURCE_NAME,
+        "last_updated": PMBI_SOURCE_DATE,
+        "switch_caution": SWITCH_CAUTION_NOTICE,
     }
-    _PRICING_CACHE[cache_key] = fallback_pricing
-    return fallback_pricing
+
+
+def list_pmbi_catalog() -> List[Dict[str, Any]]:
+    """Return full PMBI catalog entries for Affordability Comparison page."""
+    rows = []
+    for entry in PMBI_MRP_CATALOG:
+        unit_ja = round(entry["jan_aushadhi_mrp"] / entry["pack_size"], 2)
+        br_pack = entry.get("reference_brand_pack_size", entry["pack_size"])
+        unit_br = round(entry["reference_brand_mrp"] / br_pack, 2)
+        rows.append({
+            **entry,
+            "unit_ja": unit_ja,
+            "unit_br": unit_br,
+            "monthly_ja_od": round(unit_ja * 30, 2),
+            "monthly_br_od": round(unit_br * 30, 2),
+            "source_date": PMBI_SOURCE_DATE,
+        })
+    return rows

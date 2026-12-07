@@ -161,6 +161,12 @@ def sync_database_schema():
                 cur.execute("ALTER TABLE prescriptions ADD COLUMN comparison_data_json MEDIUMTEXT NULL")
             if "clinical_safety_json" not in p_cols:
                 cur.execute("ALTER TABLE prescriptions ADD COLUMN clinical_safety_json MEDIUMTEXT NULL")
+            if "document_type" not in p_cols:
+                cur.execute("ALTER TABLE prescriptions ADD COLUMN document_type VARCHAR(50) DEFAULT 'outpatient_prescription' NOT NULL")
+            if "facility_name" not in p_cols:
+                cur.execute("ALTER TABLE prescriptions ADD COLUMN facility_name VARCHAR(200) NULL")
+            if "verification_gate_status" not in p_cols:
+                cur.execute("ALTER TABLE prescriptions ADD COLUMN verification_gate_status VARCHAR(50) DEFAULT 'pending_verification' NOT NULL")
             if "updated_at" not in p_cols:
                 cur.execute("ALTER TABLE prescriptions ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL")
 
@@ -176,15 +182,23 @@ def sync_database_schema():
             if "strength" not in m_cols:
                 cur.execute("ALTER TABLE medicines ADD COLUMN strength VARCHAR(100) NULL")
             if "form" not in m_cols:
-                cur.execute("ALTER TABLE medicines ADD COLUMN form VARCHAR(100) DEFAULT 'Tablet' NULL")
+                cur.execute("ALTER TABLE medicines ADD COLUMN form VARCHAR(100) NULL")
             if "morning" not in m_cols:
-                cur.execute("ALTER TABLE medicines ADD COLUMN morning FLOAT DEFAULT 0.0 NOT NULL")
+                cur.execute("ALTER TABLE medicines ADD COLUMN morning FLOAT NULL")
+            else:
+                cur.execute("ALTER TABLE medicines MODIFY COLUMN morning FLOAT NULL")
             if "afternoon" not in m_cols:
-                cur.execute("ALTER TABLE medicines ADD COLUMN afternoon FLOAT DEFAULT 0.0 NOT NULL")
+                cur.execute("ALTER TABLE medicines ADD COLUMN afternoon FLOAT NULL")
+            else:
+                cur.execute("ALTER TABLE medicines MODIFY COLUMN afternoon FLOAT NULL")
             if "evening" not in m_cols:
-                cur.execute("ALTER TABLE medicines ADD COLUMN evening FLOAT DEFAULT 0.0 NOT NULL")
+                cur.execute("ALTER TABLE medicines ADD COLUMN evening FLOAT NULL")
+            else:
+                cur.execute("ALTER TABLE medicines MODIFY COLUMN evening FLOAT NULL")
             if "night" not in m_cols:
-                cur.execute("ALTER TABLE medicines ADD COLUMN night FLOAT DEFAULT 0.0 NOT NULL")
+                cur.execute("ALTER TABLE medicines ADD COLUMN night FLOAT NULL")
+            else:
+                cur.execute("ALTER TABLE medicines MODIFY COLUMN night FLOAT NULL")
             if "duration_days" not in m_cols:
                 cur.execute("ALTER TABLE medicines ADD COLUMN duration_days INT NULL")
             if "food_instruction" not in m_cols:
@@ -251,6 +265,24 @@ def sync_database_schema():
                 cur.execute("ALTER TABLE medicines ADD COLUMN why_taking_this TEXT NULL")
             if "estimated_price_json" not in m_cols:
                 cur.execute("ALTER TABLE medicines ADD COLUMN estimated_price_json TEXT NULL")
+            if "dietary_guidelines_json" not in m_cols:
+                cur.execute("ALTER TABLE medicines ADD COLUMN dietary_guidelines_json MEDIUMTEXT NULL")
+            if "abdm_drug_code" not in m_cols:
+                cur.execute("ALTER TABLE medicines ADD COLUMN abdm_drug_code VARCHAR(64) NULL")
+            if "normalized_ingredients_json" not in m_cols:
+                cur.execute("ALTER TABLE medicines ADD COLUMN normalized_ingredients_json TEXT NULL")
+            if "ocr_agreement_status" not in m_cols:
+                cur.execute("ALTER TABLE medicines ADD COLUMN ocr_agreement_status VARCHAR(50) DEFAULT 'pending' NOT NULL")
+            if "human_verification_status" not in m_cols:
+                cur.execute("ALTER TABLE medicines ADD COLUMN human_verification_status VARCHAR(50) DEFAULT 'pending_review' NOT NULL")
+            if "verifier_role" not in m_cols:
+                cur.execute("ALTER TABLE medicines ADD COLUMN verifier_role VARCHAR(50) NULL")
+            if "is_explicitly_discontinued" not in m_cols:
+                cur.execute("ALTER TABLE medicines ADD COLUMN is_explicitly_discontinued TINYINT(1) DEFAULT 0 NOT NULL")
+            if "schedule_blocked_reason" not in m_cols:
+                cur.execute("ALTER TABLE medicines ADD COLUMN schedule_blocked_reason TEXT NULL")
+            if "raw_source_line" not in m_cols:
+                cur.execute("ALTER TABLE medicines ADD COLUMN raw_source_line TEXT NULL")
             if "updated_at" not in m_cols:
                 cur.execute("ALTER TABLE medicines ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL")
 

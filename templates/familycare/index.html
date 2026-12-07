@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}FamilyCare &amp; Caregiver Continuity — MediLens AI{% endblock %}
+
+{% block content %}
+<div style="max-width: 1180px; margin: 0 auto; padding-bottom: 5rem;">
+
+  <!-- Header -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+    <div>
+      <span class="section-kicker">Multi-Profile Continuity &amp; Delegated Care</span>
+      <h1 style="font-size: 2rem; font-weight: 600; margin: 0;">FamilyCare Coordination</h1>
+      <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0.35rem 0 0;">
+        Monitor family adherence logs, documented allergies, pending verification queues, and grant revocable role-scoped access to trusted caregivers.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{{ url_for('profiles.index') }}" class="btn btn-secondary btn-sm">Manage profiles &amp; allergies</a>
+      <a href="{{ url_for('familycare.timeline') }}" class="btn btn-primary btn-sm">Health timeline</a>
+    </div>
+  </div>
+
+  <!-- Family Member Summaries -->
+  <section style="margin-bottom: 2.25rem;">
+    <h2 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem;">Family Member Medication Status</h2>
+
+    {% if profile_summaries %}
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem;">
+        {% for item in profile_summaries %}
+          {% set p = item.profile %}
+          {% set adh = item.adherence %}
+          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.65rem;">
+                <div>
+                  <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0;">{{ p.name }}</h3>
+                  <div style="font-size: 0.82rem; color: var(--text-secondary);">
+                    {{ p.relationship or 'Patient' }} &bull; {{ p.age_category|replace('_', ' ')|title if p.age_category else 'Adult' }}{% if p.age %} ({{ p.age }} yrs){% endif %}
+                  </div>
+                </div>
+                {% if p.is_default %}
+                  <span class="badge badge-ai">Primary</span>
+                {% endif %}
+              </div>
+
+              <!-- Key Metrics Row -->
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; padding: 0.75rem; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-xs); margin-bottom: 0.85rem;">
+                <div>
+                  <div style="font-size: 0.72rem; color: var(--text-muted);">7-day adherence</div>
+                  <div style="font-family: var(--font-mono); font-size: 1rem; font-weight: 600;">
+                    {% if adh.total_expected > 0 %}{{ adh.adherence_percentage }}%{% else %}&mdash;{% endif %}
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size: 0.72rem; color: var(--text-muted);">Verified meds</div>
+                  <div style="font-family: var(--font-mono); font-size: 1rem; font-weight: 600; color: var(--success);">{{ item.verified_meds }}</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.72rem; color: var(--text-muted);">Pending review</div>
+                  <div style="font-family: var(--font-mono); font-size: 1rem; font-weight: 600; color: {% if item.pending_meds > 0 %}var(--warning){% else %}var(--text-main){% endif %};">{{ item.pending_meds }}</div>
+                </div>
+              </div>
+
+              <!-- Structured Allergies -->
+              <div style="margin-bottom: 0.5rem;">
+                <div style="font-size: 0.78rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 0.35rem;">Documented allergies</div>
+                {% if item.allergies %}
+                  <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+                    {% for al in item.allergies %}
+                      <span class="badge badge-unclear">{{ al.allergen_name }} ({{ al.severity }})</span>
+                    {% endfor %}
+                  </div>
+                {% elif p.allergies %}
+                  <div style="font-size: 0.82rem; color: var(--text-main);">{{ p.allergies|join(', ') }}</div>
+                {% else %}
+                  <div style="font-size: 0.82rem; color: var(--text-muted);">None recorded</div>
+                {% endif %}
+              </div>
+
+              {% if item.alerts_count > 0 %}
+                <div class="alert alert-warning" style="padding: 0.5rem 0.75rem; font-size: 0.8rem; margin-top: 0.6rem;">
+                  <span>{{ item.alerts_count }} open safety alert(s) awaiting review.</span>
+                </div>
+              {% endif %}
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 0.75rem; gap: 0.5rem; flex-wrap: wrap;">
+              <form method="POST" action="{{ url_for('profiles.select_profile', profile_id=p.id) }}" style="margin: 0;">
+                <button type="submit" class="btn btn-secondary btn-sm">Switch workspace</button>
+              </form>
+              <a href="{{ url_for('familycare.timeline', profile_id=p.id) }}" style="font-size: 0.82rem; font-weight: 500;">View timeline &rarr;</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card">
+        <p style="color: var(--text-secondary); margin: 0;">No family profiles exist yet. Create a patient profile in <a href="{{ url_for('profiles.index') }}" style="text-decoration: underline;">Patient Profiles</a>.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Permissioned Caregiver Access & Revocable Share Links -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; align-items: start;">
+
+    <!-- Grant Access Form -->
+    <div class="card">
+      <span class="section-kicker">Scoped Consent &amp; Access</span>
+      <h2 style="font-size: 1.2rem; font-weight: 600; margin: 0 0 0.4rem;">Invite a Caregiver</h2>
+      <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.25rem;">
+        Generate a scoped permission grant and a revocable, read-only emergency care report URL.
+      </p>
+
+      <form method="POST" action="{{ url_for('familycare.grant_caregiver_access') }}">
+        <div class="form-group">
+          <label class="form-label" for="cg-profile-id">Patient profile</label>
+          <select id="cg-profile-id" name="profile_id" class="form-control" required>
+            {% for p in profiles %}
+              <option value="{{ p.id }}">{{ p.name }} ({{ p.relationship or 'Patient' }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cg-name">Caregiver full name</label>
+          <input type="text" id="cg-name" name="caregiver_name" class="form-control" placeholder="e.g. Ananya Sharma" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cg-email">Caregiver email</label>
+          <input type="email" id="cg-email" name="caregiver_email" class="form-control" placeholder="e.g. ananya@example.com" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+          <div class="form-group">
+            <label class="form-label" for="cg-rel">Relationship</label>
+            <input type="text" id="cg-rel" name="relationship" class="form-control" value="Family Caregiver" placeholder="Daughter / Son / Nurse">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cg-role">Permission scope</label>
+            <select id="cg-role" name="role" class="form-control">
+              <option value="viewer">Viewer (read-only summary)</option>
+              <option value="dose_logger">Dose Logger (view + log doses)</option>
+              <option value="care_coordinator">Care Coordinator (verify + export)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.4rem;">Generate caregiver access link</button>
+      </form>
+    </div>
+
+    <!-- Active & Revoked Grants Table -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+        <div>
+          <span class="section-kicker">Audit &amp; Consent Control</span>
+          <h2 style="font-size: 1.2rem; font-weight: 600; margin: 0;">Caregiver Access Ledger</h2>
+        </div>
+        <span style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);">{{ caregiver_grants|length }} grant(s)</span>
+      </div>
+
+      {% if caregiver_grants %}
+        <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+          {% for g in caregiver_grants %}
+            <div style="padding: 0.9rem; border: 1px solid var(--border-color); border-radius: var(--radius-xs); background: {% if g.consent_status == 'active' %}var(--bg-card){% else %}var(--bg-card-subtle){% endif %};">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
+                <div>
+                  <strong>{{ g.caregiver_name }}</strong>
+                  <span style="font-size: 0.8rem; color: var(--text-secondary);">&bull; {{ g.relationship }}</span>
+                  <div style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);">{{ g.caregiver_email }}</div>
+                </div>
+                <div style="display: flex; gap: 0.4rem; align-items: center;">
+                  <span class="badge badge-ai">{{ g.role|replace('_', ' ') }}</span>
+                  <span class="badge {% if g.consent_status == 'active' %}badge-verified{% else %}badge-unclear{% endif %}">
+                    {{ g.consent_status }}
+                  </span>
+                </div>
+              </div>
+
+              {% if g.consent_status == 'active' and g.share_token %}
+                {% set share_url = url_for('familycare.shared_care_report', share_token=g.share_token, _external=True) %}
+                <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--border-color);">
+                  <a href="{{ share_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open shared report</a>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('{{ share_url }}').then(() => showToast('Care report link copied', 'success'))">Copy link</button>
+                  <form method="POST" action="{{ url_for('familycare.revoke_caregiver_access', grant_id=g.id) }}" style="margin: 0; margin-left: auto;">
+                    <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--danger); border-color: var(--danger-border);">Revoke</button>
+                  </form>
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div style="padding: 1.5rem 0; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+          No caregiver links have been issued yet.
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

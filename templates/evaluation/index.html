@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Synthetic Validation Benchmark — MediLens AI{% endblock %}
+
+{% block content %}
+<div style="max-width: 1120px; margin: 0 auto; padding-bottom: 5rem;">
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem;">
+    <div>
+      <span class="section-kicker">Reproducible Internal QA Suite</span>
+      <h1 style="font-size: 2rem; font-weight: 600; margin: 0;">Safety &amp; Reconciliation Benchmark</h1>
+      <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0.35rem 0 0;">
+        Automated deterministic evaluation executed across {{ report.total_synthetic_cases }} controlled synthetic test cases covering verification gating, omission handling, brand matching, DDI/allergy screening, and non-fabrication checks.
+      </p>
+    </div>
+    <a href="{{ url_for('reconciliation.index') }}" class="btn btn-secondary btn-sm">Open reconciliation workspace</a>
+  </div>
+
+  <!-- Explicit Scope Disclaimer -->
+  <div class="alert alert-info" style="margin-bottom: 1.75rem;">
+    <span><strong>Benchmark boundary:</strong> {{ report.disclaimer }}</span>
+  </div>
+
+  <!-- Summary KPI Row -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+    <div class="card" style="padding: 1.1rem;">
+      <span class="section-kicker">Synthetic Cases Evaluated</span>
+      <div style="font-size: 1.75rem; font-weight: 600; font-family: var(--font-mono);">{{ report.total_synthetic_cases }}</div>
+    </div>
+    <div class="card" style="padding: 1.1rem;">
+      <span class="section-kicker">Overall Suite Pass Rate</span>
+      <div style="font-size: 1.75rem; font-weight: 600; font-family: var(--font-mono); color: var(--success);">{{ report.overall_pass_rate }}%</div>
+    </div>
+    <div class="card" style="padding: 1.1rem;">
+      <span class="section-kicker">Deterministic Runtime</span>
+      <div style="font-size: 1.75rem; font-weight: 600; font-family: var(--font-mono);">{{ report.execution_time_ms }} ms</div>
+    </div>
+  </div>
+
+  <!-- Category Breakdown Table -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+      <h2 style="font-size: 1.15rem; font-weight: 600; margin: 0;">Suite Breakdown by Safety Metric</h2>
+      <span style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);">{{ report.metrics|length }} category checks</span>
+    </div>
+
+    <div class="table-responsive-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Safety &amp; reconciliation check</th>
+            <th>Passed</th>
+            <th>Pass rate</th>
+            <th>Observed behavior</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in report.metrics %}
+            <tr>
+              <td><strong>{{ m.metric }}</strong></td>
+              <td style="font-family: var(--font-mono);">{{ m.passed }} / {{ m.total }}</td>
+              <td>
+                <span class="badge {% if '100.0%' in (m.rate|string) or ('0.0%' in (m.rate|string) and 'False' in m.metric) %}badge-verified{% else %}badge-review{% endif %}">
+                  {{ m.rate }}
+                </span>
+              </td>
+              <td style="font-size: 0.85rem; color: var(--text-secondary);">{{ m.detail }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

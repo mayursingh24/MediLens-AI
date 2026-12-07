@@ -1,216 +1,253 @@
 {% extends "base.html" %}
 
-{% block title %}Patient & Family Profiles — MEDILENS{% endblock %}
+{% block title %}Patient Profiles &amp; Structured Allergies — MediLens AI{% endblock %}
 
 {% block content %}
-<div style="max-width: 1040px; margin: 1.5rem auto 5rem; padding: 0 1rem;">
+<div style="max-width: 1180px; margin: 0 auto; padding-bottom: 5rem;">
 
-  <!-- Header Section -->
-  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+  <!-- Header -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
     <div>
-      <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">
-        // CLINICAL DEMOGRAPHICS
-      </div>
-      <h1 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.1;">
-        Family & Patient Profiles.
-      </h1>
-      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
-        Context-aware profiles enable pediatric dosage safety checks, geriatric renal clearance rules, and cross-allergy detection.
+      <span class="section-kicker">Household Clinical Context</span>
+      <h1 style="font-size: 2rem; font-weight: 600; margin: 0;">Family &amp; Patient Profiles</h1>
+      <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0.35rem 0 0;">
+        Keep age bracket, weight, pregnancy status, and structured allergen records accurate for each family member so MedGuard checks apply the right clinical context.
       </p>
     </div>
+    <a href="{{ url_for('familycare.dashboard') }}" class="btn btn-secondary btn-sm">Back to FamilyCare</a>
   </div>
 
-  <div class="dashboard-grid">
-
-    <!-- Existing Profiles List -->
-    <div class="col-7">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-        <h2 style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin: 0;">
-          Active Family Profiles
-        </h2>
-        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">
-          TOTAL: {{ profiles|length }}
-        </span>
-      </div>
-
-      <div style="display: flex; flex-direction: column; gap: 1.25rem;">
-        {% for p in profiles %}
-          <div class="card" style="margin-bottom: 0; padding: 1.5rem; background: var(--bg-card); border-radius: var(--radius-md); {% if active_profile_id == p.id %}border: 2px solid var(--text-main); box-shadow: var(--shadow-md);{% else %}border: 1px solid var(--border-color);{% endif %}">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
-              
-              <div>
-                <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
-                  <h3 style="font-family: var(--font-heading); font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin: 0;">{{ p.name }}</h3>
-                  <span class="badge" style="background: var(--bg-card-subtle); color: var(--text-muted); border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.72rem;">
-                    {{ p.relationship }}
-                  </span>
-                  {% if p.is_default %}
-                    <span class="badge" style="background: #111111; color: #FFFFFF; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.04em;">PRIMARY</span>
-                  {% endif %}
-                </div>
-
-                <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.65rem;">
-                  <strong style="color: var(--text-main);">{{ p.age_category|title }}</strong>
-                  {% if p.age %} &bull; {{ p.age }} yrs{% endif %}
-                  {% if p.gender %} &bull; {{ p.gender }}{% endif %}
-                  {% if p.weight_kg %} &bull; <span style="color: #059669; font-weight: 700;">{{ p.weight_kg }} kg</span>{% endif %}
-                </div>
-
-                <!-- Clinical Tags (Allergies & Conditions) -->
-                {% if p.allergies and p.allergies|length > 0 %}
-                  <div style="display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem; flex-wrap: wrap;">
-                    <span style="font-family: var(--font-mono); font-size: 0.72rem; color: #DC2626; font-weight: 700; text-transform: uppercase;">Allergies:</span>
-                    {% for a in p.allergies %}
-                      <span class="badge" style="background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; font-size: 0.72rem; font-family: var(--font-mono);">
-                        {{ a }}
-                      </span>
-                    {% endfor %}
-                  </div>
-                {% endif %}
-
-                {% if p.existing_conditions and p.existing_conditions|length > 0 %}
-                  <div style="display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem; flex-wrap: wrap;">
-                    <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Conditions:</span>
-                    {% for c in p.existing_conditions %}
-                      <span class="badge" style="background: var(--bg-card-subtle); color: var(--text-main); border: 1px solid var(--border-color); font-size: 0.72rem; font-family: var(--font-mono);">
-                        {{ c }}
-                      </span>
-                    {% endfor %}
-                  </div>
-                {% endif %}
-
-                {% if p.pregnancy_status %}
-                  <div style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-main); margin-bottom: 0.4rem;">
-                    Status: <strong>{{ p.pregnancy_status }}</strong>
-                  </div>
-                {% endif %}
-
-                <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">
-                  Prescriptions on record: <strong>{{ p.prescriptions.count() }}</strong>
-                </div>
-              </div>
-
-              <!-- Switch & Actions -->
-              <div style="display: flex; gap: 0.5rem; align-items: center;">
-                {% if active_profile_id != p.id %}
-                  <form method="POST" action="{{ url_for('profiles.select_profile', profile_id=p.id) }}">
-                    <button type="submit" class="btn btn-secondary btn-sm" style="font-family: var(--font-mono); font-size: 0.78rem;">
-                      Select Profile ↗
-                    </button>
-                  </form>
-                {% else %}
-                  <span class="badge" style="background: #111111; color: #FFFFFF; padding: 0.4rem 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.04em;">
-                    ✓ ACTIVE PATIENT
-                  </span>
-                {% endif %}
-
-                {% if not p.is_default %}
-                  <form method="POST" action="{{ url_for('profiles.delete_profile', profile_id=p.id) }}" onsubmit="return confirm('Delete this family member profile and associated records?');">
-                    <button type="submit" class="btn btn-secondary btn-sm" style="color: #DC2626; padding: 0.35rem 0.65rem;" title="Delete Profile">
-                      ✕
-                    </button>
-                  </form>
-                {% endif %}
-              </div>
-
+  <!-- Profiles Grid -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.25rem; margin-bottom: 2.25rem;">
+    {% for p in profiles %}
+      <div class="card" style="border-left: 3px solid {% if active_profile_id == p.id %}var(--accent-clinical){% else %}var(--border-color){% endif %};">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <div>
+            <h2 style="font-size: 1.15rem; font-weight: 600; margin: 0;">{{ p.name }}</h2>
+            <div style="font-size: 0.84rem; color: var(--text-secondary);">
+              {{ p.relationship }} &bull; {{ p.age_category|replace('_', ' ')|title }}
+              {% if p.age %}({{ p.age }} yrs){% endif %}
             </div>
           </div>
-        {% endfor %}
-      </div>
-    </div>
-
-    <!-- Create New Profile Form -->
-    <div class="col-5">
-      <div class="card" style="padding: 2rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
-        <div style="font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">
-          // NEW PROFILE
+          <div style="display: flex; gap: 0.35rem;">
+            {% if active_profile_id == p.id %}
+              <span class="badge badge-verified">Active</span>
+            {% endif %}
+            {% if p.is_default %}
+              <span class="badge badge-ai">Default</span>
+            {% endif %}
+          </div>
         </div>
-        <h2 style="font-family: var(--font-heading); font-size: 1.4rem; font-weight: 800; margin-bottom: 0.35rem; color: var(--text-main);">
-          Add Family Member.
-        </h2>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.45;">
-          Specify biological metrics to activate pediatric dose checking and allergy safeguards.
-        </p>
 
-        <form method="POST" action="{{ url_for('profiles.create_profile') }}">
-          <div class="form-group" style="margin-bottom: 1.15rem;">
-            <label class="form-label" for="profile_name" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Full Name *</label>
-            <input type="text" id="profile_name" name="name" class="form-control" placeholder="Ramesh Kumar" required>
+        <div style="font-size: 0.84rem; color: var(--text-main); display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem;">
+          <div><strong>Allergies:</strong> {{ p.allergies|join(', ') if p.allergies else 'None documented' }}</div>
+          <div><strong>Conditions:</strong> {{ p.existing_conditions|join(', ') if p.existing_conditions else 'None documented' }}</div>
+          <div>
+            <strong>Vitals context:</strong>
+            {{ p.gender or 'Sex unspecified' }}
+            {% if p.weight_kg %} &bull; {{ p.weight_kg }} kg{% endif %}
+            {% if p.pregnancy_status and p.pregnancy_status != 'none' %} &bull; {{ p.pregnancy_status }}{% endif %}
           </div>
+        </div>
 
-          <div class="form-group" style="margin-bottom: 1.15rem;">
-            <label class="form-label" for="relationship" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Relationship *</label>
-            <select id="relationship" name="relationship" class="form-control" required style="font-family: var(--font-mono); font-size: 0.85rem;">
-              <option value="Me">Self (Me)</option>
-              <option value="Father">Father</option>
-              <option value="Mother">Mother</option>
-              <option value="Grandparent">Grandparent (Older Adult)</option>
-              <option value="Child">Child (Pediatric)</option>
-              <option value="Spouse">Spouse</option>
-              <option value="Custom">Custom / Other</option>
-            </select>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
+          {% if active_profile_id != p.id %}
+            <form method="POST" action="{{ url_for('profiles.select_profile', profile_id=p.id) }}" style="margin: 0;">
+              <button type="submit" class="btn btn-primary btn-sm">Switch to profile</button>
+            </form>
+          {% else %}
+            <span style="font-size: 0.78rem; color: var(--success); font-weight: 500;">Current workspace</span>
+          {% endif %}
+
+          <div style="display: flex; gap: 0.45rem;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditProfile({{ p.id }})">Edit</button>
+            {% if not p.is_default %}
+              <form method="POST" action="{{ url_for('profiles.delete_profile', profile_id=p.id) }}" style="margin: 0;" onsubmit="return confirm('Delete this profile and its schedules?');">
+                <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--danger);">Delete</button>
+              </form>
+            {% endif %}
           </div>
+        </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.15rem;">
+        <!-- Inline Edit Drawer -->
+        <form id="edit-profile-form-{{ p.id }}" method="POST" action="{{ url_for('profiles.edit_profile', profile_id=p.id) }}" style="display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--border-color);">
+          <div class="form-group">
+            <label class="form-label" for="edit-name-{{ p.id }}">Name</label>
+            <input type="text" id="edit-name-{{ p.id }}" name="name" value="{{ p.name }}" class="form-control" required>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem;">
             <div class="form-group">
-              <label class="form-label" for="age" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Age (Years)</label>
-              <input type="number" id="age" name="age" class="form-control" placeholder="e.g. 34">
+              <label class="form-label" for="edit-rel-{{ p.id }}">Relationship</label>
+              <input type="text" id="edit-rel-{{ p.id }}" name="relationship" value="{{ p.relationship }}" class="form-control">
             </div>
-
             <div class="form-group">
-              <label class="form-label" for="gender" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Gender</label>
-              <select id="gender" name="gender" class="form-control" style="font-family: var(--font-mono); font-size: 0.85rem;">
-                <option value="">Select...</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
+              <label class="form-label" for="edit-age-{{ p.id }}">Age (years)</label>
+              <input type="number" id="edit-age-{{ p.id }}" name="age" value="{{ p.age or '' }}" class="form-control" min="0" max="120">
             </div>
           </div>
-
-          <!-- Weight Input (Vital for pediatric calculations) -->
-          <div class="form-group" style="margin-bottom: 1.15rem;">
-            <label class="form-label" for="weight_kg" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Weight (kg) <span style="color: var(--text-muted);">(Pediatric Dosing)</span></label>
-            <input type="number" step="0.1" id="weight_kg" name="weight_kg" class="form-control" placeholder="e.g. 24.5">
+          <div class="form-group">
+            <label class="form-label" for="edit-allergies-{{ p.id }}">Allergies (comma-separated)</label>
+            <input type="text" id="edit-allergies-{{ p.id }}" name="allergies" value="{{ p.allergies|join(', ') if p.allergies else '' }}" class="form-control" placeholder="e.g. Penicillin, Sulfa, NSAIDs">
           </div>
-
-          <!-- Allergies (Comma separated) -->
-          <div class="form-group" style="margin-bottom: 1.15rem;">
-            <label class="form-label" for="allergies" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Known Drug Allergies</label>
-            <input type="text" id="allergies" name="allergies" class="form-control" placeholder="e.g. Penicillin, Sulfa, Aspirin">
-            <small style="color: var(--text-muted); font-size: 0.72rem; font-family: var(--font-mono);">Separate multiple items with commas</small>
+          <div class="form-group">
+            <label class="form-label" for="edit-cond-{{ p.id }}">Conditions (comma-separated)</label>
+            <input type="text" id="edit-cond-{{ p.id }}" name="conditions" value="{{ p.existing_conditions|join(', ') if p.existing_conditions else '' }}" class="form-control" placeholder="e.g. Hypertension, Type 2 Diabetes">
           </div>
-
-          <!-- Existing Medical Conditions -->
-          <div class="form-group" style="margin-bottom: 1.15rem;">
-            <label class="form-label" for="conditions" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Existing Medical Conditions</label>
-            <input type="text" id="conditions" name="conditions" class="form-control" placeholder="e.g. Type 2 Diabetes, Hypertension">
-          </div>
-
-          <div class="form-group" style="margin-bottom: 1.15rem;">
-            <label class="form-label" for="pregnancy_status" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Pregnancy / Nursing Status</label>
-            <select id="pregnancy_status" name="pregnancy_status" class="form-control" style="font-family: var(--font-mono); font-size: 0.85rem;">
-              <option value="">Not Applicable / None</option>
-              <option value="Pregnant - 1st Trimester">Pregnant (1st Trimester)</option>
-              <option value="Pregnant - 2nd/3rd Trimester">Pregnant (2nd / 3rd Trimester)</option>
-              <option value="Breastfeeding / Nursing">Breastfeeding / Nursing</option>
-            </select>
-          </div>
-
-          <div class="form-group" style="margin-bottom: 1.75rem;">
-            <label class="form-label" for="notes" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">General Care Notes</label>
-            <textarea id="notes" name="notes" class="form-control" rows="2" placeholder="e.g. Needs tablet crushed or taken with warm water"></textarea>
-          </div>
-
-          <button type="submit" class="btn-ticket btn-ticket-primary" style="width: 100%; justify-content: center; padding: 0.85rem 1.5rem; font-size: 0.85rem;">
-            <span>SAVE PATIENT PROFILE</span>
-            <span class="btn-ticket-arrow">↗</span>
-          </button>
+          <button type="submit" class="btn btn-primary btn-sm">Save changes</button>
         </form>
       </div>
+    {% endfor %}
+  </div>
+
+  <!-- Lower Grid: Structured Allergies & Create Profile -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; align-items: start;">
+
+    <!-- Structured Allergy Registry -->
+    <div class="card">
+      <span class="section-kicker">Cross-Reactivity Screening</span>
+      <h2 style="font-size: 1.18rem; font-weight: 600; margin: 0 0 0.35rem;">Structured Allergies &amp; Reactions</h2>
+      <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 1.15rem;">
+        Document allergen classes (e.g. Penicillin, Cephalosporin, Sulfonamide, Aspirin/NSAID) so MedGuard checks multi-ingredient combinations and cross-sensitivities.
+      </p>
+
+      {% if profiles %}
+        {% set initial_profile_id = active_profile_id or profiles[0].id %}
+        <form id="structured-allergy-form" method="POST" action="{{ url_for('profiles.add_structured_allergy', profile_id=initial_profile_id) }}" style="margin-bottom: 1.35rem; padding-bottom: 1.15rem; border-bottom: 1px solid var(--border-color);">
+          <div class="form-group">
+            <label class="form-label" for="allergy-profile-select">Target profile</label>
+            <select id="allergy-profile-select" class="form-control" onchange="updateAllergyAction(this.value)">
+              {% for p in profiles %}
+                <option value="{{ p.id }}" {% if initial_profile_id == p.id %}selected{% endif %}>{{ p.name }} ({{ p.relationship }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-group">
+              <label class="form-label" for="allergen_name">Allergen name</label>
+              <input type="text" id="allergen_name" name="allergen_name" class="form-control" placeholder="e.g. Penicillin" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="allergen_class">Drug class (optional)</label>
+              <input type="text" id="allergen_class" name="allergen_class" class="form-control" placeholder="e.g. Beta-lactam">
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-group">
+              <label class="form-label" for="severity">Severity</label>
+              <select id="severity" name="severity" class="form-control">
+                <option value="severe">Severe / Anaphylaxis</option>
+                <option value="moderate">Moderate rash / reaction</option>
+                <option value="documented" selected>Documented sensitivity</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reaction_description">Reaction observed</label>
+              <input type="text" id="reaction_description" name="reaction_description" class="form-control" placeholder="e.g. Hives, swelling">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Add allergy record</button>
+        </form>
+      {% endif %}
+
+      {% if allergy_records %}
+        <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+          {% for al in allergy_records %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-xs); gap: 0.5rem;">
+              <div>
+                <strong>{{ al.allergen_name }}</strong>
+                <span class="badge badge-unclear" style="margin-left: 0.35rem;">{{ al.severity }}</span>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">
+                  Class: {{ al.allergen_class or al.allergen_name }}
+                  {% if al.reaction_description %} &bull; Reaction: {{ al.reaction_description }}{% endif %}
+                </div>
+              </div>
+              <form method="POST" action="{{ url_for('profiles.delete_structured_allergy', allergy_id=al.id) }}" style="margin: 0;">
+                <button type="submit" class="btn btn-secondary btn-sm">Remove</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0;">No structured allergy records logged yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Add Family Member Profile -->
+    <div class="card">
+      <span class="section-kicker">New Household Member</span>
+      <h2 style="font-size: 1.18rem; font-weight: 600; margin: 0 0 1rem;">Create Family Profile</h2>
+
+      <form method="POST" action="{{ url_for('profiles.create_profile') }}">
+        <div class="form-group">
+          <label class="form-label" for="new-name">Full name</label>
+          <input type="text" id="new-name" name="name" class="form-control" placeholder="e.g. Rajesh Verma" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label" for="new-rel">Relationship</label>
+            <select id="new-rel" name="relationship" class="form-control">
+              <option value="Father">Father</option>
+              <option value="Mother">Mother</option>
+              <option value="Spouse">Spouse</option>
+              <option value="Grandparent">Grandparent</option>
+              <option value="Child">Child</option>
+              <option value="Custom">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="new-age">Age (years)</label>
+            <input type="number" id="new-age" name="age" class="form-control" min="0" max="120" placeholder="e.g. 68">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label" for="new-gender">Sex</label>
+            <select id="new-gender" name="gender" class="form-control">
+              <option value="">Unspecified</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="new-weight">Weight (kg)</label>
+            <input type="number" id="new-weight" name="weight_kg" step="0.1" class="form-control" placeholder="Optional">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="new-allergies">Known drug allergies (comma-separated)</label>
+          <input type="text" id="new-allergies" name="allergies" class="form-control" placeholder="e.g. Penicillin, Aspirin">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="new-conditions">Chronic conditions (comma-separated)</label>
+          <input type="text" id="new-conditions" name="conditions" class="form-control" placeholder="e.g. Diabetes, Hypertension">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Create profile</button>
+      </form>
     </div>
 
   </div>
-
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function toggleEditProfile(id) {
+    const form = document.getElementById("edit-profile-form-" + id);
+    if (form) {
+      form.style.display = form.style.display === "none" ? "block" : "none";
+    }
+  }
+  function updateAllergyAction(profileId) {
+    const form = document.getElementById("structured-allergy-form");
+    if (form && profileId) {
+      form.action = "/profiles/" + encodeURIComponent(profileId) + "/allergies/add";
+    }
+  }
+</script>
 {% endblock %}

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Affordability &amp; PMBI MRP Comparison — MediLens AI{% endblock %}
+
+{% block content %}
+<div style="max-width: 1180px; margin: 0 auto; padding-bottom: 5rem;">
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+    <div>
+      <span class="section-kicker">Composition, Strength &amp; Date Transparent Pricing</span>
+      <h1 style="font-size: 2rem; font-weight: 600; margin: 0;">Jan Aushadhi Affordability Comparison</h1>
+      <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0.35rem 0 0;">
+        Matched strictly by canonical active ingredients, exact strength, and compatible dosage form using {{ source_name }} (published {{ source_date }}).
+      </p>
+    </div>
+    <a href="{{ url_for('registry.index') }}" class="btn btn-secondary btn-sm">ABDM Drug Registry</a>
+  </div>
+
+  <!-- Switch Caution Banner (Strictly non-directive) -->
+  <div class="alert alert-warning" style="margin-bottom: 1.75rem;">
+    <span><strong>Pharmacist &amp; Prescriber Confirmation Required:</strong> {{ switch_caution }}</span>
+  </div>
+
+  <!-- Patient Active Medicines Cost Comparison -->
+  <div class="card" style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+      <div>
+        <h2 style="font-size: 1.15rem; font-weight: 600; margin: 0;">Your Recorded Medications</h2>
+        <span style="font-size: 0.82rem; color: var(--text-muted);">Monthly estimates are computed from documented daily dose slots &times; 30 days.</span>
+      </div>
+      {% if total_ja_monthly > 0 or total_brand_monthly > 0 %}
+        <div style="display: flex; gap: 1.25rem; font-family: var(--font-mono); font-size: 0.84rem;">
+          <div>Ref. Brand Est./mo: <strong>&#8377;{{ "%.2f"|format(total_brand_monthly) }}</strong></div>
+          <div>Jan Aushadhi Est./mo: <strong style="color: var(--success);">&#8377;{{ "%.2f"|format(total_ja_monthly) }}</strong></div>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if comparisons %}
+      <div class="table-responsive-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Recorded medicine</th>
+              <th>Matched composition &amp; strength</th>
+              <th>PMBI Jan Aushadhi MRP</th>
+              <th>Reference brand MRP</th>
+              <th>Est. 30-day cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in comparisons %}
+              {% set med = row.medicine %}
+              {% set pr = row.pricing %}
+              <tr>
+                <td>
+                  <strong>{{ med.display_name }}</strong>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);">
+                    {{ med.display_strength or 'Strength not specified' }} &bull; {{ "%.1f"|format(row.daily_units) }} unit(s)/day
+                  </div>
+                </td>
+                {% if pr.status == 'verified' %}
+                  <td>
+                    {{ pr.generic_composition }}
+                    <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">{{ pr.pmbi_drug_code }} &bull; {{ pr.dosage_form }}</div>
+                  </td>
+                  <td>
+                    <strong style="color: var(--success);">{{ pr.generic_price }}</strong>
+                    <div style="font-size: 0.76rem; color: var(--text-muted);">&#8377;{{ "%.2f"|format(pr.unit_price_jan_aushadhi) }} / unit</div>
+                  </td>
+                  <td>
+                    {{ pr.brand_mrp }}
+                    <div style="font-size: 0.76rem; color: var(--text-muted);">&#8377;{{ "%.2f"|format(pr.unit_price_brand) }} / unit</div>
+                  </td>
+                  <td>
+                    <div style="font-family: var(--font-mono); font-size: 0.85rem;">
+                      JA: <strong style="color: var(--success);">&#8377;{{ "%.2f"|format(pr.estimated_monthly_jan_aushadhi) }}</strong><br>
+                      Brand: &#8377;{{ "%.2f"|format(pr.estimated_monthly_brand) }}
+                    </div>
+                  </td>
+                {% else %}
+                  <td colspan="4" style="color: var(--text-muted); font-size: 0.85rem;">
+                    {{ pr.message }}
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.5rem 0;">
+        No active medicines are linked to this profile yet. Upload a prescription or run reconciliation to view exact MRP comparisons.
+      </p>
+    {% endif %}
+  </div>
+
+  <!-- Full PMBI Catalog Explorer -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+      <div>
+        <h2 style="font-size: 1.15rem; font-weight: 600; margin: 0;">PMBI Reference Index ({{ catalog|length }} entries)</h2>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Source: {{ source_name }} &bull; Published {{ source_date }}</span>
+      </div>
+      <input type="text" id="pmbi-filter-input" class="form-control" style="max-width: 280px; font-size: 0.85rem;" placeholder="Filter by generic, strength, or brand...">
+    </div>
+
+    <div class="table-responsive-wrapper">
+      <table class="data-table" id="pmbi-catalog-table">
+        <thead>
+          <tr>
+            <th>PMBI code</th>
+            <th>Generic composition &amp; strength</th>
+            <th>Pack size</th>
+            <th>Jan Aushadhi MRP</th>
+            <th>Reference brand benchmark</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in catalog %}
+            <tr data-search="{{ (item.drug_code ~ ' ' ~ item.generic_name ~ ' ' ~ item.reference_brand ~ ' ' ~ item.strength)|lower }}">
+              <td style="font-family: var(--font-mono); font-size: 0.8rem;">{{ item.drug_code }}</td>
+              <td>
+                <strong>{{ item.generic_name }}</strong>
+                <div style="font-size: 0.76rem; color: var(--text-muted);">{{ item.dosage_form }}</div>
+              </td>
+              <td>{{ item.pack_label }}</td>
+              <td style="font-family: var(--font-mono); font-weight: 600; color: var(--success);">&#8377;{{ "%.2f"|format(item.jan_aushadhi_mrp) }}</td>
+              <td style="font-size: 0.84rem;">
+                {{ item.reference_brand }}
+                <span style="font-family: var(--font-mono); color: var(--text-muted);">(&#8377;{{ "%.2f"|format(item.reference_brand_mrp) }})</span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const pmbiFilter = document.getElementById("pmbi-filter-input");
+  if (pmbiFilter) {
+    pmbiFilter.addEventListener("input", () => {
+      const q = pmbiFilter.value.trim().toLowerCase();
+      document.querySelectorAll("#pmbi-catalog-table tbody tr").forEach((tr) => {
+        const hay = tr.dataset.search || "";
+        tr.style.display = !q || hay.includes(q) ? "" : "none";
+      });
+    });
+  }
+</script>
+{% endblock %}

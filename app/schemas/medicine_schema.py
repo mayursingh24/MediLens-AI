@@ -2,11 +2,17 @@ def serialize_medicine(med):
     """Serialize a Medicine model instance with extraction vs verification tracking."""
     if not med:
         return {}
+    elig = getattr(med, "schedule_eligibility", {"eligible": False, "reasons": []})
     return {
         "id": med.id,
         "prescription_id": med.prescription_id,
         "profile_id": med.profile_id,
-        # Original AI extraction
+        # Standardized Pharmacological Identity (ABDM)
+        "abdm_drug_code": getattr(med, "abdm_drug_code", None),
+        "generic_name": med.generic_name,
+        "brand_name": med.brand_name,
+        "normalized_ingredients": getattr(med, "normalized_ingredients", []),
+        # Original Immutable AI Extraction
         "original_ai": {
             "name": med.name,
             "strength": med.strength,
@@ -21,15 +27,23 @@ def serialize_medicine(med):
             "food_instruction": med.food_instruction,
             "special_instruction": med.special_instruction,
             "quantity": med.quantity,
+            "is_explicitly_discontinued": getattr(med, "is_explicitly_discontinued", False),
         },
-        # Quality & Cross-validation
+        # Quality & Separated Machine Agreement vs Human Verification
         "confidence": med.confidence,
+        "confidence_breakdown": med.confidence_breakdown,
         "verification_status": med.verification_status,
+        "ocr_agreement_status": getattr(med, "ocr_agreement_status", "pending"),
+        "human_verification_status": getattr(med, "human_verification_status", "pending_review"),
+        "verifier_role": getattr(med, "verifier_role", None),
         "ocr_extracted_text": med.ocr_extracted_text,
         "gemini_extracted_text": med.gemini_extracted_text,
         "conflict_details": med.conflict_details,
         "source_page": med.source_page,
-        # Human verification
+        "missing_fields": getattr(med, "missing_fields", []),
+        "schedule_eligible": elig.get("eligible", False),
+        "schedule_blocked_reasons": elig.get("reasons", []),
+        # Human Verification
         "is_user_verified": med.is_user_verified,
         "verified_data": {
             "name": med.verified_name,
@@ -46,7 +60,7 @@ def serialize_medicine(med):
             "notes": med.verification_notes,
             "verified_at": med.verified_at.isoformat() if med.verified_at else None,
         },
-        # Display/effective values
+        # Effective display values (may be None when not specified — never invented)
         "display": {
             "name": med.display_name,
             "strength": med.display_strength,

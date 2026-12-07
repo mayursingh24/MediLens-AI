@@ -1,514 +1,389 @@
 {% extends "base.html" %}
 
-{% block title %}MediLens AI — Clinical Prescription Understanding Platform{% endblock %}
+{% block title %}MediLens AI — Medication Reconciliation & Safety Platform{% endblock %}
 
 {% block content %}
 <div class="landing-page-container">
 
-  <!-- ====================================================================
-       1. HERO SECTION: Architectural Protera Design Truth
-       Massive Headline • Centerpiece 3D Biotech Asset • Ticket CTA • Crosshairs
-       ==================================================================== -->
+  <!-- 1. HERO SECTION (Editorial Protera Frame + 3D Biological Macromolecule) -->
   <section class="editorial-hero">
-    <!-- Architectural Corner Crosshairs -->
     <span class="crosshair crosshair-tl">+</span>
     <span class="crosshair crosshair-tr">+</span>
     <span class="crosshair crosshair-bl">+</span>
     <span class="crosshair crosshair-br">+</span>
 
     <div class="hero-stage-grid">
-      
-      <!-- Left Column: Giant Editorial Headline -->
       <div class="hero-typography-block">
         <h1 class="hero-huge-headline">
-          Understand<br>Every<br>Prescription.
+          Reconcile<br>Every<br>Prescription
         </h1>
       </div>
 
-      <!-- Centerpiece 3D Biological Macromolecular Structure -->
       <div class="hero-biotech-visual-wrap" id="protein3dContainer">
-        <!-- Interactive 3D WebGL Canvas -->
         <canvas id="proteinCanvas" class="hero-protein-canvas" aria-label="Interactive 3D Protein Macromolecule"></canvas>
-
-        <!-- Fallback High-Res Structure Image (active until 3D initializes or on legacy browsers) -->
-        <img 
+        <img
           id="proteinFallbackImg"
-          src="{{ url_for('static', filename='images/hero-biotech-structure.jpg') }}" 
-          alt="Macromolecular pharmacological structure representing precision clinical understanding" 
+          src="{{ url_for('static', filename='images/hero-biotech-structure.jpg') }}"
+          alt="Macromolecular pharmacological structure"
           class="hero-biotech-visual"
           loading="eager"
         >
-
-        <!-- Subtle Swiss 3D Interaction Control Pill -->
         <div class="protein-3d-badge" id="protein3dBadge">
           <span class="protein-badge-dot"></span>
-          <span class="protein-badge-text">3D MACROMOLECULE &bull; DRAG TO ROTATE 360&deg;</span>
-          <button type="button" class="protein-reset-btn" id="resetProteinBtn" title="Reset Rotation Angle" aria-label="Reset Rotation">⟲</button>
+          <span class="protein-badge-text">Drag to inspect 360°</span>
+          <button type="button" class="protein-reset-btn" id="resetProteinBtn" title="Reset rotation angle" aria-label="Reset rotation">⟲</button>
         </div>
       </div>
-
     </div>
 
-    <!-- Bottom Alignment Bar (Directly from Reference) -->
     <div class="hero-bottom-manifesto-row">
       <div class="hero-caption-meta">
         <p>
-          Autonomous clinical vision engine for handwritten prescription transcription, pharmacological verification, and circadian care schedules.
+          AI-assisted medication reconciliation and safety platform helping patients and caregivers verify discharge summaries, catch omissions or interactions, and coordinate verified daily care.
         </p>
       </div>
 
-      <div class="hero-cta-action">
-        <a href="{{ url_for('prescriptions.upload') }}" class="btn-ticket btn-ticket-primary hero-ticket-btn">
-          <span>ANALYZE PRESCRIPTION</span>
-          <span class="ticket-arrow">↗</span>
+      <div class="hero-cta-action" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{{ url_for('auth.register') }}" class="btn-ticket btn-ticket-primary hero-ticket-btn">
+          <span>Start reconciliation</span>
+          <span class="ticket-arrow">&rarr;</span>
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="btn-ticket">
+          <span>Sign in</span>
         </a>
       </div>
     </div>
   </section>
 
-  <!-- Hairline Divider -->
   <div class="section-hairline"></div>
 
-  <!-- ====================================================================
-       2. CLINICAL INFERENCE BENCHMARK CONSOLE (With Sliding SegmentedControl)
-       ==================================================================== -->
-  <section id="how-it-works" class="editorial-section">
+  <!-- 2. DISCHARGE-TO-HOME CARE WORKFLOW CONSOLE (Synthetic Illustrative Preview) -->
+  <section id="discharge-workflow" class="editorial-section">
     <div class="section-header-row">
       <div>
-        <span class="section-kicker">INFRASTRUCTURE / VALIDATION</span>
-        <h2 class="section-title">Clinical Transcription & Verification Console</h2>
+        <span class="section-kicker">Discharge-to-home workflow</span>
+        <h2 class="section-title">How MediLens resolves medication changes after discharge</h2>
       </div>
-      <div class="section-badge-wrap">
-        <span class="badge" style="background: var(--bg-surface-subtle); color: var(--text-main); border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.75rem;">
-          Multimodal Gemini 2.5 + Groq Llama 70B
-        </span>
+      <div>
+        <span class="badge badge-ai">Synthetic illustrative scenario</span>
       </div>
     </div>
 
-    <!-- Interactive Console Box -->
     <div id="demoConsole" class="console-box">
-      <!-- Console Top Ribbon with Animated SegmentedControl -->
       <div class="console-ribbon">
         <div class="console-status-group">
           <span class="status-marker"></span>
-          <span class="console-runtime-tag">pipeline://runtime/v2.5-live</span>
+          <span class="console-runtime-tag">Reconciliation &amp; Safety Gate</span>
         </div>
 
-        <!-- Sliding SegmentedControl Tab Switcher -->
         <div class="segmented-control-wrap" id="consoleSegmentedWrap">
-          <button type="button" onclick="switchDemoTab('transcription')" id="tabBtn-transcription" class="segmented-btn active" data-id="transcription">
-            Vision OCR Specimen
+          <button type="button" onclick="switchDemoTab('reconcile')" id="tabBtn-reconcile" class="segmented-btn active" data-id="reconcile">
+            Discharge diff
           </button>
-          <button type="button" onclick="switchDemoTab('schedule')" id="tabBtn-schedule" class="segmented-btn" data-id="schedule">
-            Circadian Timetable
+          <button type="button" onclick="switchDemoTab('medguard')" id="tabBtn-medguard" class="segmented-btn" data-id="medguard">
+            MedGuard alerts
           </button>
-          <button type="button" onclick="switchDemoTab('pricing')" id="tabBtn-pricing" class="segmented-btn" data-id="pricing">
-            Jan Aushadhi Arbitrage
+          <button type="button" onclick="switchDemoTab('verify')" id="tabBtn-verify" class="segmented-btn" data-id="verify">
+            Verification gate
           </button>
-          <button type="button" onclick="switchDemoTab('audio')" id="tabBtn-audio" class="segmented-btn" data-id="audio">
-            Voice Synthesis
+          <button type="button" onclick="switchDemoTab('affordability')" id="tabBtn-affordability" class="segmented-btn" data-id="affordability">
+            PMBI reference
           </button>
         </div>
       </div>
 
-      <!-- Tab 1: Vision OCR & Entity Extraction -->
-      <div id="demoContent-transcription" class="demo-tab-panel">
+      <!-- Tab 1: Cross-Document Discharge Diff -->
+      <div id="demoContent-reconcile" class="demo-tab-panel">
         <div class="console-two-col">
-          
-          <!-- Specimen Document Mock -->
           <div class="specimen-document-card">
             <div class="specimen-header">
               <div>
-                <strong>Dr. R. K. Sharma, MD, Chest Physician</strong>
-                <span class="specimen-sub">Apollo Clinics &bull; Reg: 84920/MCI</span>
+                <strong>Prior Outpatient List vs. Discharge Summary</strong>
+                <span class="specimen-sub">Matched on canonical active substances via ABDM Drug Registry</span>
               </div>
-              <span class="badge" style="background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; font-family: var(--font-mono); font-size: 0.72rem;">99.4% Verified</span>
+              <span class="badge badge-review">2 items need review</span>
             </div>
 
-            <!-- Doctor Handwritten Specimen Lines -->
             <div class="specimen-lines">
-              <div class="specimen-patient-meta">Patient: Rajesh Verma &bull; 42y / Male</div>
-              <div class="specimen-rx-item">1. Tab LEINSO 500 — 1-0-1 &times; 5 days (After meals)</div>
-              <div class="specimen-rx-item">2. Tab DOXOVENT 400 — 0-0-1 &times; 5 days (Bedtime)</div>
-              <div class="specimen-rx-item">3. Tab PAN-40 — 1-0-0 &times; 5 days (Empty stomach)</div>
-              <div class="specimen-rx-item">4. Syp LUPITUSS — 10ml TDS &times; 5 days</div>
+              <div class="specimen-patient-meta">Scenario: Cardiology discharge follow-up (Synthetic case)</div>
+              <div class="specimen-rx-item">1. Clopidogrel 75 mg (Clopilet) — Newly prescribed (1-0-0)</div>
+              <div class="specimen-rx-item">2. Metformin 500 mg SR (Glycomet) — Frequency changed 1-0-0 &rarr; 1-1-1</div>
+              <div class="specimen-rx-item">3. Telmisartan 40 mg (Telma &rarr; Telmikind) — Unchanged molecule</div>
+              <div class="specimen-rx-item" style="color: var(--warning); font-weight: 600;">4. Aspirin 75 mg (Ecosprin) — Not mentioned on discharge (Verify before stopping)</div>
             </div>
 
             <div class="specimen-footer">
-              <span>Specimen: Outpatient Slip</span>
-              <span class="mono-meta">Token Latency: 280ms</span>
+              <span>WHO Post-Discharge Reference: ~20% active medicines omitted in records</span>
             </div>
           </div>
 
-          <!-- Structured Intelligence Output -->
           <div class="structured-output-col">
-            <span class="section-kicker">AUTONOMOUS CLINICAL RESOLUTION</span>
-            <h3 class="output-title">Domestic Indian Brands Resolved to Verified Active Generics</h3>
+            <span class="section-kicker">Cross-document reconciliation</span>
+            <h3 class="output-title">Omissions are never assumed discontinued</h3>
             <p class="output-desc">
-              Prescription handwriting is transcribed and validated against official monographs in OpenFDA, DailyMed, and the Indian Pharmacopoeia.
+              When a prior medicine is missing from a hospital discharge summary without an explicit STOP directive, MediLens flags it as "Not mentioned — review required" rather than silently dropping it.
             </p>
 
             <div class="resolution-items-list">
               <div class="resolution-item">
                 <div class="resolution-title-row">
-                  <strong>LEINSO 500</strong>
-                  <span class="badge" style="background: var(--bg-card-subtle); color: var(--text-main); border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.72rem;">Active: Levofloxacin (500mg)</span>
+                  <strong>Telma 40 &rarr; Telmikind 40</strong>
+                  <span class="badge badge-verified">Unchanged molecule</span>
                 </div>
-                <div class="resolution-detail">Broad-spectrum respiratory fluoroquinolone &bull; 1-0-1 post-prandial</div>
+                <div class="resolution-detail">Matched by standardized ingredient (Telmisartan 40 mg, Tablet) despite brand switch</div>
               </div>
 
               <div class="resolution-item">
                 <div class="resolution-title-row">
-                  <strong>PAN 40</strong>
-                  <span class="badge" style="background: var(--bg-card-subtle); color: var(--text-main); border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.72rem;">Active: Pantoprazole (40mg)</span>
+                  <strong>Ecosprin 75 (Aspirin)</strong>
+                  <span class="badge badge-review">Review required</span>
                 </div>
-                <div class="resolution-detail">Proton Pump Inhibitor (PPI) &bull; Strictly morning before food</div>
+                <div class="resolution-detail">Absent from discharge note without explicit STOP order — escalated to doctor check</div>
               </div>
 
               <div class="resolution-item">
                 <div class="resolution-title-row">
-                  <strong>DOXOVENT 400</strong>
-                  <span class="badge" style="background: var(--bg-card-subtle); color: var(--text-main); border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.72rem;">Active: Doxofylline (400mg)</span>
+                  <strong>Metformin 500 mg SR</strong>
+                  <span class="badge badge-ai">Dose changed</span>
                 </div>
-                <div class="resolution-detail">Bronchodilator &bull; Bedtime night dose for airway patency</div>
+                <div class="resolution-detail">Frequency stepped up from 1-0-0 to 1-1-1 across inpatient discharge update</div>
               </div>
             </div>
           </div>
-
         </div>
       </div>
 
-      <!-- Tab 2: 24h Timetable -->
-      <div id="demoContent-schedule" class="demo-tab-panel" style="display: none;">
+      <!-- Tab 2: MedGuard Curated Safety -->
+      <div id="demoContent-medguard" class="demo-tab-panel" style="display: none;">
         <div class="schedule-circadian-grid">
-          
           <div class="circadian-card">
             <div class="circadian-header">
-              <span class="circadian-time">07:30 AM &bull; Morning Fasting</span>
-              <span class="badge" style="background: #111111; color: #FFFFFF; font-family: var(--font-mono); font-size: 0.7rem;">1 DOSE</span>
+              <span class="circadian-time">Drug interaction (FDA Sec 7)</span>
+              <span class="badge badge-unclear">High priority</span>
             </div>
-            <div class="circadian-med-name">Pan 40mg (1 Tablet)</div>
-            <div class="circadian-instruction">Take with a glass of water 30 minutes before breakfast.</div>
+            <div class="circadian-med-name">Clopidogrel + Omeprazole</div>
+            <div class="circadian-instruction">Omeprazole inhibits CYP2C19 activation of clopidogrel. Escalated for cardiologist review if Omez 20 from prior list is still taken.</div>
           </div>
 
           <div class="circadian-card">
             <div class="circadian-header">
-              <span class="circadian-time">08:30 AM &bull; Post-Breakfast</span>
-              <span class="badge" style="background: #111111; color: #FFFFFF; font-family: var(--font-mono); font-size: 0.7rem;">1 DOSE</span>
+              <span class="circadian-time">Hidden FDC duplicate</span>
+              <span class="badge badge-unclear">Critical check</span>
             </div>
-            <div class="circadian-med-name">Leinso 500mg (1 Tablet)</div>
-            <div class="circadian-instruction">Take after breakfast. Do not consume milk or antacids within 2 hours.</div>
+            <div class="circadian-med-name">Dolo 650 + Combiflam</div>
+            <div class="circadian-instruction">Both brands contain Paracetamol. Ingredient normalization catches cumulative hepatotoxicity risk before dosing.</div>
           </div>
 
           <div class="circadian-card">
             <div class="circadian-header">
-              <span class="circadian-time">01:30 PM &bull; Post-Lunch</span>
-              <span class="badge" style="background: #111111; color: #FFFFFF; font-family: var(--font-mono); font-size: 0.7rem;">1 DOSE</span>
+              <span class="circadian-time">Allergy class tree</span>
+              <span class="badge badge-unclear">Allergen conflict</span>
             </div>
-            <div class="circadian-med-name">Lupituss Syrup (10ml)</div>
-            <div class="circadian-instruction">Take after meals for cough relief.</div>
+            <div class="circadian-med-name">Penicillin &rarr; Augmentin 625</div>
+            <div class="circadian-instruction">Allergy-to-ingredient mapping flags Amoxicillin + Clavulanate against documented Penicillin hypersensitivity.</div>
           </div>
 
           <div class="circadian-card">
             <div class="circadian-header">
-              <span class="circadian-time">09:00 PM &bull; Bedtime</span>
-              <span class="badge" style="background: #111111; color: #FFFFFF; font-family: var(--font-mono); font-size: 0.7rem;">2 DOSES</span>
+              <span class="circadian-time">CDSCO RecallGuard</span>
+              <span class="badge badge-ai">Batch screening</span>
             </div>
-            <div class="circadian-med-name">Leinso 500mg + Doxovent 400mg</div>
-            <div class="circadian-instruction">Doxovent taken strictly at bedtime to ensure overnight airway dilation.</div>
+            <div class="circadian-med-name">Monthly NSQ &amp; Spurious index</div>
+            <div class="circadian-instruction">Checks QR/batch codes against imported CDSCO alerts without ever falsely certifying unflagged batches as authentic.</div>
           </div>
-
         </div>
       </div>
 
-      <!-- Tab 3: Jan Aushadhi Generic Savings -->
-      <div id="demoContent-pricing" class="demo-tab-panel" style="display: none;">
+      <!-- Tab 3: Human Verification Gate -->
+      <div id="demoContent-verify" class="demo-tab-panel" style="display: none;">
         <div class="pricing-header-row">
           <div>
-            <h3 class="output-title">PMBJP Jan Aushadhi Generic Cost Arbitrage</h3>
-            <p class="output-desc">Direct price comparison between private branded retail medications and certified government generic equivalents.</p>
+            <h3 class="output-title">No unverified reminders or invented prescription fields</h3>
+            <p class="output-desc">
+              Extracted values are displayed side-by-side against your uploaded scan. Missing fields stay blank ("Not specified — verification required") and reminder activation stays locked until human confirmation is completed.
+            </p>
           </div>
-          <span class="badge" style="background: #111111; color: #FFFFFF; font-family: var(--font-mono); font-weight: 700; padding: 0.45rem 0.85rem;">Average Patient Savings: ~78%</span>
+          <span class="badge badge-review">Gate enforced</span>
         </div>
 
         <div class="table-responsive-wrapper">
           <table class="data-table">
             <thead>
               <tr>
-                <th>Prescribed Medicine</th>
-                <th>Branded Retail Price</th>
-                <th>Jan Aushadhi Generic Equivalent</th>
-                <th>Patient Savings</th>
+                <th>Field</th>
+                <th>Document status</th>
+                <th>Software handling</th>
+                <th>Schedule gate</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>LEINSO 500</strong> (Levofloxacin 500mg)</td>
-                <td style="text-decoration: line-through; color: var(--text-muted);">₹185 (Strip)</td>
-                <td style="color: #059669; font-weight: 700;">₹38 (Jan Aushadhi)</td>
-                <td><span class="badge" style="background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; font-family: var(--font-mono);">79% SAVING</span></td>
+                <td>OCR &amp; Vision Agreement</td>
+                <td>OCR matched (92% string similarity)</td>
+                <td>Marked <strong>OCR Matched</strong> (not Human Verified)</td>
+                <td>Blocked until user confirms</td>
               </tr>
               <tr>
-                <td><strong>DOXOVENT 400</strong> (Doxofylline 400mg)</td>
-                <td style="text-decoration: line-through; color: var(--text-muted);">₹210 (Strip)</td>
-                <td style="color: #059669; font-weight: 700;">₹45 (Jan Aushadhi)</td>
-                <td><span class="badge" style="background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; font-family: var(--font-mono);">78% SAVING</span></td>
+                <td>Omitted Duration</td>
+                <td>Duration not written on slip</td>
+                <td>Stored as <code>NULL</code> (never defaults to 5 days)</td>
+                <td>Blocked until clarified</td>
               </tr>
               <tr>
-                <td><strong>PAN 40</strong> (Pantoprazole 40mg)</td>
-                <td style="text-decoration: line-through; color: var(--text-muted);">₹155 (Strip)</td>
-                <td style="color: #059669; font-weight: 700;">₹30 (Jan Aushadhi)</td>
-                <td><span class="badge" style="background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; font-family: var(--font-mono);">80% SAVING</span></td>
+                <td>Unclear Handwriting</td>
+                <td>Illegible medicine token</td>
+                <td>Flagged for doctor/pharmacist review</td>
+                <td>Escalated to clinician</td>
+              </tr>
+              <tr>
+                <td>Confirmed Complete Order</td>
+                <td>Verified against original scan</td>
+                <td>Audit trail saved to <code>verification_events</code></td>
+                <td>Activated in Schedule</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- Tab 4: Audio Voice Briefing -->
-      <div id="demoContent-audio" class="demo-tab-panel" style="display: none;">
-        <div class="audio-demo-container">
-          <div class="audio-demo-text">
-            <span class="section-kicker">SYNTHETIC CLINICAL SPEECH</span>
-            <h3 class="output-title">Spoken Instructions in Hindi & Indian English</h3>
+      <!-- Tab 4: PMBI Affordability Reference -->
+      <div id="demoContent-affordability" class="demo-tab-panel" style="display: none;">
+        <div class="pricing-header-row">
+          <div>
+            <h3 class="output-title">Exact strength &amp; pack-size PMBI MRP comparison</h3>
             <p class="output-desc">
-              Designed for elderly patients and caregivers. Outlines morning timings, fasting instructions, and food-spacing directives aloud.
+              Displays published PMBI Jan Aushadhi MRP and pack size alongside retail references strictly by active molecule, exact strength, and dosage form. Informational transparency only — never substitute without consulting your doctor or pharmacist.
             </p>
           </div>
-
-          <div class="audio-actions-row">
-            <button type="button" onclick="playSampleVoiceDemo('hi')" class="btn-ticket btn-ticket-primary" style="padding: 0.55rem 1.15rem; font-size: 0.82rem;">
-              <span>LISTEN IN HINDI (हिंदी)</span>
-              <span class="ticket-arrow">↗</span>
-            </button>
-            <button type="button" onclick="playSampleVoiceDemo('en')" class="btn btn-secondary btn-sm" style="font-family: var(--font-mono); font-size: 0.8rem; padding: 0.55rem 1rem;">
-              Listen in English ↗
-            </button>
-          </div>
+          <span class="badge badge-ai">Source: PMBI MRP Schedule (Nov 2026)</span>
         </div>
 
-        <div id="liveVoiceSubtitle" class="audio-live-subtitle">
-          <em>Select a language button above to test spoken prescription instructions...</em>
+        <div class="table-responsive-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Active Molecule &amp; Exact Strength</th>
+                <th>Form &amp; Pack Size</th>
+                <th>Reference Brand MRP</th>
+                <th>PMBI Jan Aushadhi MRP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Pantoprazole 40 mg Gastro-Resistant</td>
+                <td>Tablet (Strip of 10)</td>
+                <td>₹155.00 (15 units)</td>
+                <td><strong>₹12.00</strong> (10 units)</td>
+              </tr>
+              <tr>
+                <td>Atorvastatin 20 mg</td>
+                <td>Tablet (Strip of 10)</td>
+                <td>₹215.00 (15 units)</td>
+                <td><strong>₹20.00</strong> (10 units)</td>
+              </tr>
+              <tr>
+                <td>Glimepiride 2 mg + Metformin 500 mg SR</td>
+                <td>Tablet SR (Strip of 10)</td>
+                <td>₹212.00 (15 units)</td>
+                <td><strong>₹25.00</strong> (10 units)</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
-
     </div>
   </section>
 
-  <!-- Hairline Divider -->
   <div class="section-hairline"></div>
 
-  <!-- ====================================================================
-       3. 6-STAGE ARCHITECTURE PIPELINE WITH ANIMATED HOVER CARDS
-       Reference 1: AnimatedCardBackgroundHover
-       ==================================================================== -->
-  <section class="editorial-section">
+  <!-- 3. FIVE CORE PILLARS (With AnimatedCardBackgroundHover) -->
+  <section id="pillars-architecture" class="editorial-section">
     <div class="section-header-row">
       <div>
-        <span class="section-kicker">// PIPELINE ARCHITECTURE</span>
-        <h2 class="section-title">End-to-End Clinical Processing Flow</h2>
+        <span class="section-kicker">Platform architecture</span>
+        <h2 class="section-title">Five clinical safety pillars built into one workflow</h2>
       </div>
       <p class="section-subtext">
-        Move your cursor across the pipeline stages to inspect how handwritten ink is transformed into verified patient care timelines.
+        Deterministic Python rules handle every safety alert and drug comparison; multimodal AI handles transcription and bilingual simplification only.
       </p>
     </div>
 
-    <!-- AnimatedCardBackgroundHover Grid -->
-    <div class="animated-hover-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
-      
+    <div class="animated-hover-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
       <div class="animated-hover-card">
-        <span class="card-num">// 01 VISION OCR & NORMALIZATION</span>
-        <h3 class="feature-title">High-Pass Optical Transcription</h3>
+        <span class="card-num">01 · Understand</span>
+        <h3 class="feature-title">Multimodal Document Extraction</h3>
         <p class="feature-text">
-          Tesseract 5.3 neural LSTM engine combined with OpenCV contrast thresholding detects faint doctor handwriting, clinic letterheads, and rubber-stamps at 300 DPI.
+          Transcribes handwritten prescriptions and hospital discharge summaries while preserving missing fields as null instead of fabricating dosages or durations.
         </p>
       </div>
 
       <div class="animated-hover-card">
-        <span class="card-num">// 02 DUAL-MODEL CLINICAL ARBITRATION</span>
-        <h3 class="feature-title">Cross-Engine Hallucination Check</h3>
+        <span class="card-num">02 · Reconcile</span>
+        <h3 class="feature-title">Cross-Document Change Detection</h3>
         <p class="feature-text">
-          Gemini 2.5 Flash and Groq Llama 3.3 70B run dual independent entity extractions. Discrepancies in dosage, frequency, or drug name trigger automated clinical reconciliation.
+          Compares prior medication lists against hospital discharge records using standardized ABDM active ingredients, clearly flagging undocumented omissions for review.
         </p>
       </div>
 
       <div class="animated-hover-card">
-        <span class="card-num">// 03 PHARMACOPOEIA MATCHING</span>
-        <h3 class="feature-title">CDSCO & Indian Drug Index</h3>
+        <span class="card-num">03 · Protect</span>
+        <h3 class="feature-title">MedGuard &amp; RecallGuard Screening</h3>
         <p class="feature-text">
-          Maps proprietary commercial brand names (e.g., Augmentin, Pan-D, Telma) to verified active chemical compounds in the Indian Pharmacopoeia (IP 2022) registry.
+          Deterministic checks for source-cited DDIs, FDC ingredient duplication, allergy cross-reactivity, and imported CDSCO monthly NSQ/spurious batch alerts.
         </p>
       </div>
 
       <div class="animated-hover-card">
-        <span class="card-num">// 04 CIRCADIAN CHRONOPHARMACOLOGY</span>
-        <h3 class="feature-title">24-Hour Circadian Scheduling</h3>
+        <span class="card-num">04 · Coordinate</span>
+        <h3 class="feature-title">FamilyCare &amp; Caregiver Access</h3>
         <p class="feature-text">
-          Decodes Latin abbreviations (<code class="mono-code">1-0-1</code>, <code class="mono-code">TDS</code>, <code class="mono-code">BBF</code>) into a personalized chronological timeline with exact hour-by-hour alarms.
+          Permission-scoped caregiver sharing, structured allergy profiles, missed/taken adherence logging, and revocable read-only medication care reports.
         </p>
       </div>
 
       <div class="animated-hover-card">
-        <span class="card-num">// 05 TOXICITY & ORGAN SAFETY</span>
-        <h3 class="feature-title">Cross-Allergy & Organ Screening</h3>
+        <span class="card-num">05 · Continue</span>
+        <h3 class="feature-title">Verified Schedules &amp; Health Timeline</h3>
         <p class="feature-text">
-          Audits kidney filtration load, hepatic contraindications, and pediatric weight adjustments. Flags duplicate therapeutic classes and NSAID gastric bleeding risks.
+          Generates daily schedules strictly after human verification confirms clarity, backed by Hindi/English audio summaries and a source-linked longitudinal timeline.
         </p>
       </div>
 
       <div class="animated-hover-card">
-        <span class="card-num">// 06 AUDIO SPEECH & ADHERENCE</span>
-        <h3 class="feature-title">Multilingual Voice Synthesis</h3>
+        <span class="card-num">06 · Validate</span>
+        <h3 class="feature-title">ABDM Drug Registry &amp; Open Benchmark</h3>
         <p class="feature-text">
-          Converts instructions into crystal-clear spoken Hindi and English audio briefings, ensuring elderly patients and non-English readers never miss a dose direction.
+          Maps domestic Indian brands to standardized active molecules and runs a reproducible 60-case synthetic validation suite verifying zero false alerts on benign regimens.
         </p>
       </div>
-
     </div>
   </section>
 
-  <!-- Hairline Divider -->
   <div class="section-hairline"></div>
 
-  <!-- ====================================================================
-       4. INTERACTIVE GENERIC ARBITRAGE CALCULATOR
-       Reference 2: SegmentedControl
-       ==================================================================== -->
+  <!-- 4. METHODOLOGY & TRUST ACCORDION -->
   <section class="editorial-section">
     <div class="section-header-row">
       <div>
-        <span class="section-kicker">// COST INTELLIGENCE</span>
-        <h2 class="section-title">Jan Aushadhi Generic Savings Simulator</h2>
+        <span class="section-kicker">Clinical governance</span>
+        <h2 class="section-title">How patient safety constraints are enforced</h2>
       </div>
       <p class="section-subtext">
-        Switch therapeutic categories to evaluate monthly household medical savings under the Pradhan Mantri Bhartiya Janaushadhi Pariyojana.
+        MediLens is designed to make medication records traceable and understandable — never to replace physicians or pharmacists.
       </p>
     </div>
 
-    <!-- Segmented Control for Disease Categories -->
-    <div style="display: flex; justify-content: center; margin-bottom: 2rem;">
-      <div class="segmented-control-wrap" id="pricingDiseaseSegment">
-        <button type="button" class="segmented-btn active" data-id="diabetes" onclick="switchDiseasePricing('diabetes')">
-          Diabetes & Metabolic
-        </button>
-        <button type="button" class="segmented-btn" data-id="cardiac" onclick="switchDiseasePricing('cardiac')">
-          Hypertension & Heart
-        </button>
-        <button type="button" class="segmented-btn" data-id="respiratory" onclick="switchDiseasePricing('respiratory')">
-          Asthma & Respiratory
-        </button>
-        <button type="button" class="segmented-btn" data-id="gastric" onclick="switchDiseasePricing('gastric')">
-          Gastrointestinal & PPI
-        </button>
-      </div>
-    </div>
-
-    <!-- Dynamic Pricing Card Container -->
-    <div class="card" style="padding: 2.25rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);">
-      <div id="diseasePricingDetails">
-        <!-- Rendered dynamically by JavaScript -->
-      </div>
-    </div>
-  </section>
-
-  <!-- Hairline Divider -->
-  <div class="section-hairline"></div>
-
-  <!-- ====================================================================
-       5. CLINICAL VALIDATION & SAFETY METRICS QUAD
-       ==================================================================== -->
-  <section class="editorial-section">
-    <div class="section-header-row">
-      <div>
-        <span class="section-kicker">// EMPIRICAL BENCHMARKS</span>
-        <h2 class="section-title">Clinical Accuracy & Safety Standards</h2>
-      </div>
-    </div>
-
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
-      <div class="card" style="padding: 2rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
-        <div style="font-family: var(--font-heading); font-size: 3rem; font-weight: 800; color: var(--text-main); line-height: 1; margin-bottom: 0.5rem;">
-          99.4%
-        </div>
-        <div style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; margin-bottom: 0.35rem;">
-          PRESCRIPTION OCR ACCURACY
-        </div>
-        <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0; line-height: 1.5;">
-          Tested against unconstrained Indian handwriting specimens across 12 medical specialties.
-        </p>
-      </div>
-
-      <div class="card" style="padding: 2rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
-        <div style="font-family: var(--font-heading); font-size: 3rem; font-weight: 800; color: var(--text-main); line-height: 1; margin-bottom: 0.5rem;">
-          14,200+
-        </div>
-        <div style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; margin-bottom: 0.35rem;">
-          INDEXED MOLECULES & BRANDS
-        </div>
-        <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0; line-height: 1.5;">
-          Synchronized with the Indian Pharmacopoeia Commission and PMBJP generic drug catalog.
-        </p>
-      </div>
-
-      <div class="card" style="padding: 2rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
-        <div style="font-family: var(--font-heading); font-size: 3rem; font-weight: 800; color: #059669; line-height: 1; margin-bottom: 0.5rem;">
-          85%
-        </div>
-        <div style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; margin-bottom: 0.35rem;">
-          MAX PATIENT SAVINGS
-        </div>
-        <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0; line-height: 1.5;">
-          Direct bioequivalent substitution without compromising pharmacological efficacy.
-        </p>
-      </div>
-
-      <div class="card" style="padding: 2rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
-        <div style="font-family: var(--font-heading); font-size: 3rem; font-weight: 800; color: var(--text-main); line-height: 1; margin-bottom: 0.5rem;">
-          &lt; 350ms
-        </div>
-        <div style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; margin-bottom: 0.35rem;">
-          INFERENCE LATENCY
-        </div>
-        <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0; line-height: 1.5;">
-          Groq LPU hardware acceleration powers instantaneous dual-AI verification and safety checks.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Hairline Divider -->
-  <div class="section-hairline"></div>
-
-  <!-- ====================================================================
-       6. CLINICAL KNOWLEDGE ACCORDION FAQ
-       Reference 3: AccordionVariant with rotating chevron & spring expansion
-       ==================================================================== -->
-  <section class="editorial-section">
-    <div class="section-header-row">
-      <div>
-        <span class="section-kicker">// METHODOLOGY & TRUST</span>
-        <h2 class="section-title">Frequently Asked Clinical Questions</h2>
-      </div>
-      <p class="section-subtext">
-        Detailed explanations on how MediLens handles doctor handwriting, verifies generic bioequivalence, and protects sensitive health data.
-      </p>
-    </div>
-
-    <!-- Accordion Variant Component -->
     <div class="accordion-group" data-single="true">
-      
       <div class="accordion-item is-expanded">
         <button type="button" class="accordion-trigger" aria-expanded="true">
           <div class="accordion-trigger-inner">
-            <svg class="accordion-chevron" viewBox="0 0 24 24">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-            <span>How does MediLens prevent AI hallucinations in drug extraction?</span>
+            <svg class="accordion-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <span>Why is a missing medicine never marked as discontinued automatically?</span>
           </div>
         </button>
         <div class="accordion-content">
           <div class="accordion-content-inner">
-            MediLens operates an adversarial dual-model architecture. First, an OCR vision pass extracts optical tokens with confidence scores. Then, Gemini 2.5 Flash and Groq Llama 3.3 70B simultaneously perform entity resolution independently. If either model flags a dosage, drug strength, or administration timing that does not match official pharmacopoeial monographs, the token is flagged for user confirmation rather than silently fabricated.
+            Studies cited by the WHO indicate roughly 20% of medicines actually used by patients are missing from hospital discharge documentation. Absent items may be unintentional omissions rather than intentional discontinuations. MediLens labels omitted items as "Not mentioned — reconciliation required" unless the document states STOP/Discontinue.
           </div>
         </div>
       </div>
@@ -516,15 +391,13 @@
       <div class="accordion-item">
         <button type="button" class="accordion-trigger" aria-expanded="false">
           <div class="accordion-trigger-inner">
-            <svg class="accordion-chevron" viewBox="0 0 24 24">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-            <span>What makes Jan Aushadhi generic medicines equivalent to high-cost commercial brands?</span>
+            <svg class="accordion-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <span>How does MedGuard check drug interactions without discontinued APIs or LLM guesses?</span>
           </div>
         </button>
         <div class="accordion-content">
           <div class="accordion-content-inner">
-            Under the Pradhan Mantri Bhartiya Janaushadhi Pariyojana (PMBJP), generic medicines are manufactured in WHO-GMP compliant facilities with strict bioavailability and bioequivalence (BA/BE) testing. They contain identical active pharmaceutical ingredients (APIs), dosage strengths, and therapeutic efficacy as expensive branded formulations, with savings of 70% to 85% achieved through government-subsidized supply chains.
+            Because the NLM RxNav Drug-Drug Interaction API was discontinued on January 2, 2024, and standalone LLMs are unsuitable for clinical safety decisions, MedGuard normalizes drugs via the ABDM Drug Registry model and evaluates combinations against a deterministic, source-cited dataset referencing FDA DailyMed labels, AGS Beers Criteria, and WHO polypharmacy guidance.
           </div>
         </div>
       </div>
@@ -532,15 +405,13 @@
       <div class="accordion-item">
         <button type="button" class="accordion-trigger" aria-expanded="false">
           <div class="accordion-trigger-inner">
-            <svg class="accordion-chevron" viewBox="0 0 24 24">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-            <span>How does the chronopharmacology engine calculate morning vs. bedtime timings?</span>
+            <svg class="accordion-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <span>What does a "No matching alert found" result in RecallGuard mean?</span>
           </div>
         </button>
         <div class="accordion-content">
           <div class="accordion-content-inner">
-            Certain medications have circadian pharmacokinetics. For example, HMG-CoA reductase inhibitors (statins) are scheduled at night because hepatic cholesterol synthesis peaks overnight, while proton pump inhibitors (PPIs) must be taken 30 minutes before the morning meal to inhibit active gastric proton pumps. MediLens applies established chronopharmacology rules to align Latin directions (e.g., <code>1-0-1</code>, <code>OD</code>, <code>HS</code>) with clinical biology.
+            RecallGuard checks packaging batch numbers and QR strings against imported CDSCO monthly NSQ (Not of Standard Quality) and Spurious drug alert records. An absence of alerts only means the entered batch did not match indexed notices — it never verifies product authenticity.
           </div>
         </div>
       </div>
@@ -548,1059 +419,154 @@
       <div class="accordion-item">
         <button type="button" class="accordion-trigger" aria-expanded="false">
           <div class="accordion-trigger-inner">
-            <svg class="accordion-chevron" viewBox="0 0 24 24">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-            <span>Can MediLens detect dangerous multi-drug interactions and duplicate therapies?</span>
+            <svg class="accordion-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <span>Why do missing prescription durations and food timings block automatic schedules?</span>
           </div>
         </button>
         <div class="accordion-content">
           <div class="accordion-content-inner">
-            Yes. Every parsed prescription is screened against cross-allergy profiles and clinical interaction matrices. The system detects duplicate therapeutic classes (e.g., two concurrent NSAIDs or dual PPIs), adverse CYP450 enzyme substrate competition, and dietary precautions such as dairy-chelation with fluoroquinolones.
+            Inventing default 5-day durations or food timing instructions creates clinical hazard. Missing fields remain null ("Not specified — verification required"), and the Verification Gate blocks schedule creation until the patient or caregiver confirms complete prescription parameters against the original document.
           </div>
         </div>
       </div>
-
-      <div class="accordion-item">
-        <button type="button" class="accordion-trigger" aria-expanded="false">
-          <div class="accordion-trigger-inner">
-            <svg class="accordion-chevron" viewBox="0 0 24 24">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-            <span>How is patient medical privacy and sensitive prescription data protected?</span>
-          </div>
-        </button>
-        <div class="accordion-content">
-          <div class="accordion-content-inner">
-            Uploaded prescription scans are processed in secure memory buffers with automated file-type and payload sanitization. All patient profiles, allergies, and medication history are isolated in protected relational tables with cryptographic password hashing (bcrypt) and strict session authentication safeguards.
-          </div>
-        </div>
-      </div>
-
     </div>
   </section>
 
-  <!-- Hairline Divider -->
   <div class="section-hairline"></div>
 
-  <!-- ====================================================================
-       7. CONVERTING TICKET CTA
-       ==================================================================== -->
+  <!-- 5. FINAL CTA -->
   <section class="editorial-cta-section">
     <div class="cta-inner-card">
-      <span class="section-kicker">// INSTANT CLINICAL ONBOARDING</span>
-      <h2 class="cta-heading">Decode Your Prescription in Seconds.</h2>
+      <span class="section-kicker">Discharge-to-home continuity</span>
+      <h2 class="cta-heading">Compare documents and confirm your medication plan</h2>
       <p class="cta-subheading">
-        Upload any handwritten outpatient slip, discharge summary, or pharmacy slip. Zero manual typing, complete pharmacological clarity, and verified generic alternatives.
+        Upload prior outpatient records and hospital discharge summaries, inspect an illustrative synthetic scenario, and generate a printable Unified Care Report.
       </p>
-      
+
       <div class="cta-btn-cluster">
-        <a href="{{ url_for('prescriptions.upload') }}" class="btn-ticket btn-ticket-primary" style="padding: 0.85rem 2rem; font-size: 0.9rem;">
-          <span>ANALYZE PRESCRIPTION</span>
-          <span class="ticket-arrow">↗</span>
+        <a href="{{ url_for('auth.register') }}" class="btn-ticket btn-ticket-primary" style="padding: 0.8rem 1.75rem;">
+          <span>Create patient account</span>
+          <span class="ticket-arrow">&rarr;</span>
         </a>
-        <a href="{{ url_for('auth.register') }}" class="btn-ticket" style="padding: 0.85rem 1.75rem; font-size: 0.9rem;">
-          <span>CREATE PATIENT PROFILE</span>
+        <a href="{{ url_for('auth.login') }}" class="btn-ticket" style="padding: 0.8rem 1.5rem;">
+          <span>Sign in to workspace</span>
         </a>
       </div>
     </div>
   </section>
 
-  <!-- ====================================================================
-       8. DYNAMIC FLOATING SEARCH DOCK
-       Reference 4: ToolbarDynamic (Morphing spring dock)
-       ==================================================================== -->
+  <!-- 6. DYNAMIC FLOATING ABDM LOOKUP DOCK (ToolbarDynamic) -->
   <div class="toolbar-dynamic-anchor">
     <div class="toolbar-dynamic-card">
-      
-      <!-- Compact State -->
       <div class="toolbar-compact-state">
-        <a href="{{ url_for('profiles.index') if session.get('user_id') else url_for('auth.login') }}" class="toolbar-btn" title="Patient Account" aria-label="User profile">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
+        <a href="{{ url_for('auth.login') }}" class="toolbar-btn" title="Sign in" aria-label="User profile">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </a>
-
-        <button type="button" class="toolbar-btn toolbar-open-search" title="Quick Drug & Price Lookup" aria-label="Search medications">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
+        <button type="button" class="toolbar-btn toolbar-open-search" title="Search ABDM Drug Registry" aria-label="Search ABDM Registry">
+          <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </button>
       </div>
-
-      <!-- Expanded Search State -->
       <div class="toolbar-expanded-state">
         <button type="button" class="toolbar-btn toolbar-back-btn" aria-label="Back">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="19" y1="12" x2="5" y2="12"></line>
-            <polyline points="12 19 5 12 12 5"></polyline>
-          </svg>
+          <svg class="icon-svg" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         </button>
-        <input type="text" class="toolbar-input" placeholder="Search drug or molecule (e.g. Pan 40, Augmentin)..." autocomplete="off">
+        <input type="text" class="toolbar-input" placeholder="Search Indian brand or molecule (e.g. Pan-D, Telma)" autocomplete="off">
       </div>
-
     </div>
-
-    <!-- Live Drug Search Results Dropdown -->
     <div class="toolbar-live-results"></div>
   </div>
 
 </div>
 
-<!-- Styles specific to the Protera Editorial Landing Experience -->
 <style>
-.landing-page-container {
-  max-width: 1320px;
-  margin: 0 auto;
-}
-
-/* ====================================================================
-   1. HERO STYLING (PROTERA TRUTH)
-   ==================================================================== */
-.editorial-hero {
-  position: relative;
-  padding: 4.5rem 1.5rem 3.5rem;
-  min-height: calc(100vh - 120px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.hero-stage-grid {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  align-items: center;
-  gap: 2rem;
-  flex: 1;
-  position: relative;
-}
-
-.hero-typography-block {
-  z-index: 2;
-}
-
-.hero-huge-headline {
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 7.5vw, 6.4rem);
-  font-weight: 800;
-  line-height: 0.94;
-  letter-spacing: -0.04em;
-  color: var(--text-main);
-  margin: 0;
-}
-
-.hero-biotech-visual-wrap {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 580px;
-  aspect-ratio: 1 / 1;
-  margin: 0 auto;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: pan-y;
-  cursor: grab;
-}
-
-.hero-protein-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100% !important;
-  height: 100% !important;
-  z-index: 2;
-  opacity: 0;
-  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: auto;
-}
-
-.hero-protein-canvas.loaded {
-  opacity: 1;
-}
-
-.hero-biotech-visual {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-  filter: contrast(1.05) saturate(1.05);
-  transition: opacity 0.8s ease;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.hero-biotech-visual.hidden-behind-canvas {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.protein-3d-badge {
-  position: absolute;
-  bottom: 0.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.85rem;
-  background: rgba(244, 244, 240, 0.94);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-full);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  pointer-events: auto;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-
-.protein-3d-badge.visible {
-  opacity: 1;
-}
-
-.protein-badge-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #10B981;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
-  animation: pulse-dot 2s infinite ease-in-out;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.85); }
-}
-
-.protein-reset-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0 0.25rem;
-  font-size: 0.88rem;
-  color: var(--text-main);
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.3s ease, color 0.2s ease;
-}
-
-.protein-reset-btn:hover {
-  transform: rotate(-120deg);
-  color: #000;
-}
-
-.hero-bottom-manifesto-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding-top: 3.5rem;
-  gap: 2rem;
-  flex-wrap: wrap;
-}
-
-.hero-caption-meta {
-  max-width: 460px;
-}
-
-.hero-caption-meta p {
-  font-size: 0.92rem;
-  color: var(--text-secondary);
-  line-height: 1.55;
-  margin: 0;
-}
-
-.hero-ticket-btn {
-  padding: 0.8rem 1.85rem;
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
-}
-
-.ticket-arrow {
-  font-size: 1.1rem;
-  line-height: 1;
-}
-
-.section-hairline {
-  height: 1px;
-  background: var(--border-color);
-  width: 100%;
-}
-
-/* ====================================================================
-   2. CONSOLE & BENCHMARK STYLING
-   ==================================================================== */
-.editorial-section {
-  padding: 5rem 1.5rem;
-}
-
-.section-header-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 2.75rem;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-}
-
-.section-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  display: block;
-  margin-bottom: 0.4rem;
-}
-
-.section-title {
-  font-size: clamp(1.8rem, 3.5vw, 2.5rem);
-  font-weight: 800;
-  color: var(--text-main);
-  letter-spacing: -0.035em;
-  margin: 0;
-}
-
-.section-subtext {
-  font-size: 0.92rem;
-  color: var(--text-secondary);
-  max-width: 520px;
-  margin: 0;
-  line-height: 1.55;
-}
-
-.console-box {
-  background: #FFFFFF;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-}
-
-.console-ribbon {
-  background: var(--bg-surface-subtle);
-  border-bottom: 1px solid var(--border-color);
-  padding: 0.75rem 1.25rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-}
-
-.console-status-group {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.status-marker {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--success);
-}
-
-.console-runtime-tag {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
-
-.demo-tab-panel {
-  padding: 2.25rem;
-}
-
-.console-two-col {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 2.5rem;
-  align-items: stretch;
-}
-
-.specimen-document-card {
-  background: var(--bg-card-subtle);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.specimen-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 0.75rem;
-  margin-bottom: 1rem;
-}
-
-.specimen-sub {
-  display: block;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.specimen-lines {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  line-height: 1.8;
-  color: var(--text-main);
-  background: #FFFFFF;
-  padding: 1rem;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--border-color);
-  margin-bottom: 1rem;
-}
-
-.specimen-patient-meta {
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  margin-bottom: 0.4rem;
-  border-bottom: 1px dashed var(--border-color);
-  padding-bottom: 0.35rem;
-}
-
-.specimen-rx-item {
-  color: var(--text-main);
-}
-
-.specimen-footer {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  border-top: 1px solid var(--border-color);
-  padding-top: 0.65rem;
-}
-
-.mono-meta {
-  font-family: var(--font-mono);
-}
-
-.output-title {
-  font-size: 1.25rem;
-  font-weight: 800;
-  margin: 0.25rem 0 0.5rem;
-}
-
-.output-desc {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-  line-height: 1.55;
-  margin-bottom: 1.5rem;
-}
-
-.resolution-items-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.resolution-item {
-  background: var(--bg-card-subtle);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 1rem 1.15rem;
-}
-
-.resolution-title-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.35rem;
-}
-
-.resolution-detail {
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-}
-
-/* Circadian Grid in Tab 2 */
-.schedule-circadian-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.25rem;
-}
-
-.circadian-card {
-  background: var(--bg-card-subtle);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 1.25rem;
-}
-
-.circadian-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.65rem;
-}
-
-.circadian-time {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-.circadian-med-name {
-  font-weight: 700;
-  font-size: 1.05rem;
-  margin-bottom: 0.35rem;
-  color: var(--text-main);
-}
-
-.circadian-instruction {
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
-/* Pricing in Tab 3 */
-.pricing-header-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 1.5rem;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-/* Audio in Tab 4 */
-.audio-demo-container {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.audio-demo-text {
-  max-width: 550px;
-}
-
-.audio-actions-row {
-  display: flex;
-  gap: 0.75rem;
-}
-
-.audio-live-subtitle {
-  margin-top: 1.5rem;
-  padding: 1rem 1.25rem;
-  background: var(--bg-surface-subtle);
-  border-left: 3px solid var(--text-main);
-  border-radius: var(--radius-xs);
-  font-size: 0.88rem;
-  color: var(--text-main);
-  min-height: 52px;
-  display: flex;
-  align-items: center;
-}
-
-/* Pipeline Cards */
-.card-num {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  margin-bottom: 1rem;
-  display: block;
-}
-
-.feature-title {
-  font-size: 1.15rem;
-  font-weight: 800;
-  margin-bottom: 0.5rem;
-  color: var(--text-main);
-}
-
-.feature-text {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-  line-height: 1.55;
-  margin: 0;
-}
-
-.mono-code {
-  font-family: var(--font-mono);
-  background: var(--bg-surface-subtle);
-  padding: 0.1rem 0.35rem;
-  border-radius: 3px;
-  font-size: 0.82rem;
-}
-
-/* ====================================================================
-   4. CONVERTING CTA BANNER
-   ==================================================================== */
-.editorial-cta-section {
-  padding: 5rem 1.5rem 7rem;
-  text-align: center;
-}
-
-.cta-inner-card {
-  background: #FFFFFF;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-xl);
-  padding: 4.5rem 2rem;
-  max-width: 900px;
-  margin: 0 auto;
-  box-shadow: var(--shadow-sm);
-}
-
-.cta-heading {
-  font-size: clamp(2rem, 4vw, 2.85rem);
-  font-weight: 800;
-  margin: 0.5rem 0 1rem;
-  letter-spacing: -0.035em;
-}
-
-.cta-subheading {
-  font-size: 1.05rem;
-  color: var(--text-secondary);
-  max-width: 580px;
-  margin: 0 auto 2.5rem;
-  line-height: 1.6;
-}
-
-.cta-btn-cluster {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-/* ====================================================================
-   RESPONSIVE ADJUSTMENTS: LAPTOP, TABLET & MOBILE VIEWPORTS
-   ==================================================================== */
-@media (max-width: 1200px) {
-  .hero-huge-headline {
-    font-size: clamp(3rem, 5.2vw, 4.6rem);
-  }
-  .hero-biotech-visual-wrap {
-    max-width: 460px;
-  }
-}
+.landing-page-container { max-width: 1320px; margin: 0 auto; }
+.editorial-hero { position: relative; padding: 4rem 1.5rem 3rem; min-height: calc(100vh - 120px); display: flex; flex-direction: column; justify-content: space-between; border-bottom: 1px solid var(--border-color); }
+.hero-stage-grid { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 2rem; flex: 1; position: relative; }
+.hero-typography-block { z-index: 2; }
+.hero-huge-headline { font-family: var(--font-display); font-size: clamp(3rem, 6.8vw, 5.8rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.03em; color: var(--text-main); margin: 0; }
+.hero-biotech-visual-wrap { display: flex; justify-content: center; align-items: center; position: relative; z-index: 1; width: 100%; max-width: 540px; aspect-ratio: 1 / 1; margin: 0 auto; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: grab; }
+.hero-protein-canvas { position: absolute; top: 0; left: 0; width: 100% !important; height: 100% !important; z-index: 2; opacity: 0; transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: auto; }
+.hero-protein-canvas.loaded { opacity: 1; }
+.hero-biotech-visual { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: opacity 0.6s ease; z-index: 1; pointer-events: none; }
+.hero-biotech-visual.hidden-behind-canvas { opacity: 0; pointer-events: none; }
+.protein-3d-badge { position: absolute; bottom: 0.5rem; left: 50%; transform: translateX(-50%); z-index: 4; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.8rem; background: rgba(244, 244, 240, 0.94); border: 1px solid var(--border-color); border-radius: var(--radius-full); font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-secondary); white-space: nowrap; opacity: 0; transition: opacity 0.4s ease; }
+.protein-3d-badge.visible { opacity: 1; }
+.protein-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-clinical); }
+.protein-reset-btn { background: none; border: none; cursor: pointer; padding: 0 0.25rem; font-size: 0.9rem; color: var(--text-main); }
+.hero-bottom-manifesto-row { display: flex; justify-content: space-between; align-items: flex-end; padding-top: 3rem; gap: 2rem; flex-wrap: wrap; }
+.hero-caption-meta { max-width: 500px; }
+.hero-caption-meta p { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.55; margin: 0; }
+.editorial-section { padding: 4.5rem 1.5rem; }
+.section-hairline { width: 100%; height: 1px; background: var(--border-color); }
+.section-header-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; gap: 1.5rem; flex-wrap: wrap; }
+.section-title { font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 500; letter-spacing: -0.025em; color: var(--text-main); margin: 0; line-height: 1.15; }
+.section-subtext { max-width: 460px; font-size: 0.92rem; color: var(--text-secondary); line-height: 1.55; margin: 0; }
+.console-box { background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
+.console-ribbon { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: var(--bg-surface-subtle); border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 1rem; }
+.console-status-group { display: flex; align-items: center; gap: 0.5rem; }
+.status-marker { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-clinical); }
+.console-runtime-tag { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary); }
+.demo-tab-panel { padding: 2rem; }
+.console-two-col { display: grid; grid-template-columns: 1fr 1.15fr; gap: 2rem; align-items: start; }
+.specimen-document-card { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; }
+.specimen-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem; gap: 0.75rem; }
+.specimen-header strong { display: block; font-size: 0.95rem; color: var(--text-main); }
+.specimen-sub { display: block; font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 0.15rem; }
+.specimen-lines { font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-main); line-height: 1.85; background: #FFFFFF; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); }
+.specimen-patient-meta { color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.78rem; }
+.specimen-rx-item { padding: 0.25rem 0; border-bottom: 1px solid var(--border-subtle); }
+.specimen-rx-item:last-child { border-bottom: none; }
+.specimen-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
+.output-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 500; color: var(--text-main); margin: 0.25rem 0 0.65rem; line-height: 1.25; }
+.output-desc { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 1.25rem; }
+.resolution-items-list { display: flex; flex-direction: column; gap: 0.75rem; }
+.resolution-item { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.9rem 1.1rem; }
+.resolution-title-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; }
+.resolution-title-row strong { font-size: 0.9rem; color: var(--text-main); }
+.resolution-detail { font-size: 0.84rem; color: var(--text-secondary); }
+.schedule-circadian-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.25rem; }
+.circadian-card { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; }
+.circadian-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+.circadian-time { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); }
+.circadian-med-name { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--text-main); margin-bottom: 0.35rem; }
+.circadian-instruction { font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; }
+.pricing-header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap; }
+.card-num { display: block; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+.feature-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 500; color: var(--text-main); margin: 0 0 0.5rem; }
+.feature-text { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.55; margin: 0; }
+.editorial-cta-section { padding: 4.5rem 1.5rem; text-align: center; }
+.cta-inner-card { background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 3.5rem 2rem; box-shadow: var(--shadow-sm); }
+.cta-heading { font-family: var(--font-display); font-size: clamp(1.8rem, 3.5vw, 2.75rem); font-weight: 500; letter-spacing: -0.025em; color: var(--text-main); margin: 0.5rem 0 1rem; }
+.cta-subheading { font-size: 0.96rem; color: var(--text-secondary); max-width: 580px; margin: 0 auto 2rem; line-height: 1.55; }
+.cta-btn-cluster { display: flex; justify-content: center; align-items: center; gap: 1rem; flex-wrap: wrap; }
 
 @media (max-width: 992px) {
-  .hero-stage-grid {
-    grid-template-columns: 1fr;
-    text-align: left;
-    gap: 1.75rem;
-  }
-
-  .hero-huge-headline {
-    font-size: clamp(2.6rem, 6.8vw, 4rem);
-    line-height: 1.02;
-  }
-
-  .hero-biotech-visual-wrap {
-    margin: 0 auto;
-    max-width: 380px;
-  }
-
-  .console-two-col {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-
-  .animated-hover-grid {
-    grid-template-columns: repeat(2, 1fr) !important;
-  }
+  .hero-stage-grid { grid-template-columns: 1fr; text-align: left; }
+  .hero-biotech-visual-wrap { max-width: 360px; }
+  .console-two-col { grid-template-columns: 1fr; }
 }
-
-@media (max-width: 768px) {
-  .editorial-hero {
-    padding: 3rem 1.25rem 2.25rem;
-    min-height: auto;
-  }
-
-  .hero-bottom-manifesto-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1.25rem;
-    padding-top: 2rem;
-  }
-
-  .hero-caption-meta {
-    max-width: 100%;
-  }
-
-  .hero-cta-action .btn-ticket {
-    width: 100%;
-    justify-content: center;
-    min-height: 48px;
-  }
-
-  .editorial-section {
-    padding: 3.5rem 1.25rem;
-  }
-
-  .section-header-row {
-    margin-bottom: 1.75rem;
-    gap: 1rem;
-  }
-
-  .section-title {
-    font-size: 1.75rem;
-  }
-
-  .console-ribbon {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
-    padding: 0.85rem 1rem;
-  }
-
-  .segmented-control-wrap {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    padding: 3px;
-    box-sizing: border-box;
-    scrollbar-width: none;
-  }
-
-  .segmented-control-wrap::-webkit-scrollbar {
-    display: none;
-  }
-
-  .segmented-btn {
-    flex-shrink: 0;
-    padding: 0.45rem 0.85rem;
-    font-size: 0.78rem;
-  }
-
-  .demo-tab-panel {
-    padding: 1.25rem 1rem;
-  }
-
-  .specimen-document-card {
-    padding: 1.15rem 0.95rem;
-  }
-
-  .resolution-item {
-    padding: 0.85rem 1rem;
-  }
-
-  .animated-hover-grid {
-    grid-template-columns: 1fr !important;
-    gap: 1rem;
-  }
-
-  .animated-hover-card {
-    padding: 1.35rem 1.15rem;
-  }
-
-  .accordion-trigger {
-    font-size: 0.95rem;
-    padding: 0.75rem 0.25rem;
-  }
-
-  .accordion-content-inner {
-    padding: 0.25rem 0.25rem 1rem 1.75rem;
-    font-size: 0.86rem;
-  }
-
-  .cta-inner-card {
-    padding: 3rem 1.25rem;
-  }
-
-  .cta-heading {
-    font-size: 1.85rem;
-  }
-
-  .cta-subheading {
-    font-size: 0.92rem;
-    margin-bottom: 1.75rem;
-  }
-
-  .cta-btn-cluster {
-    flex-direction: column;
-    width: 100%;
-    gap: 0.75rem;
-  }
-
-  .cta-btn-cluster .btn-ticket {
-    width: 100%;
-    justify-content: center;
-    min-height: 48px;
-  }
-
-  .toolbar-dynamic-anchor {
-    bottom: 74px !important;
-    width: calc(100% - 2rem) !important;
-    max-width: 380px !important;
-  }
-
-  .toolbar-dynamic-card.is-open {
-    width: 100% !important;
-  }
-
-  .data-table {
-    min-width: 480px;
-  }
-
-  .disease-pricing-header {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 1rem !important;
-  }
-
-  .disease-pricing-outlay {
-    width: 100% !important;
-    text-align: left !important;
-    box-sizing: border-box !important;
-  }
-}
-
 @media (max-width: 480px) {
-  .editorial-hero {
-    padding: 2.25rem 0.85rem 1.75rem;
-  }
-
-  .hero-huge-headline {
-    font-size: clamp(2rem, 9.2vw, 2.85rem);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-  }
-
-  .hero-biotech-visual-wrap {
-    max-width: 270px;
-  }
-
-  .protein-3d-badge {
-    font-size: 0.58rem;
-    padding: 0.22rem 0.55rem;
-    bottom: -0.25rem;
-  }
-
-  .crosshair {
-    display: none !important;
-  }
-
-  .editorial-section {
-    padding: 2.75rem 0.85rem;
-  }
-
-  .section-title {
-    font-size: 1.45rem;
-  }
-
-  .demo-tab-panel {
-    padding: 1rem 0.65rem;
-  }
-
-  .specimen-lines {
-    font-size: 0.78rem;
-    padding: 0.75rem;
-  }
-
-  .specimen-rx-item {
-    font-size: 0.78rem;
-  }
-
-  .circadian-card {
-    padding: 1rem;
-  }
-
-  .circadian-med-name {
-    font-size: 0.95rem;
-  }
-
-  .disease-pricing-box {
-    padding: 1.25rem 0.85rem !important;
-  }
+  .editorial-hero { padding: 2rem 0.85rem 1.5rem; }
+  .hero-biotech-visual-wrap { max-width: 260px; }
+  .crosshair { display: none !important; }
+  .editorial-section { padding: 2.5rem 0.85rem; }
+  .demo-tab-panel { padding: 1rem; }
 }
 </style>
 
 <script>
-function switchDemoTab(tabKey) {
-  document.querySelectorAll(".demo-tab-panel").forEach(p => p.style.display = "none");
-  
-  const target = document.getElementById("demoContent-" + tabKey);
-  if (target) target.style.display = "block";
-}
-
-// Disease Pricing Arbitrage Simulator Data
-const DISEASE_PRICING_DATA = {
-  diabetes: {
-    title: "Type 2 Diabetes & Glycemic Management",
-    desc: "Chronic daily therapy required for hemoglobin A1c stabilization.",
-    medicines: [
-      { name: "Metformin 500mg SR", brand: "Glycomet 500", brandPrice: "₹48 (10 Tabs)", janPrice: "₹9 (10 Tabs)", generic: "Metformin Hydrochloride" },
-      { name: "Glimepiride 2mg", brand: "Amaryl 2", brandPrice: "₹185 (15 Tabs)", janPrice: "₹24 (15 Tabs)", generic: "Glimepiride IP" },
-      { name: "Sitagliptin 100mg", brand: "Januvia 100", brandPrice: "₹420 (7 Tabs)", janPrice: "₹55 (10 Tabs)", generic: "Sitagliptin Phosphate" },
-      { name: "Voglibose 0.3mg", brand: "Volibo 0.3", brandPrice: "₹160 (10 Tabs)", janPrice: "₹28 (10 Tabs)", generic: "Voglibose IP" }
-    ],
-    brandTotal: "₹813 / month",
-    janTotal: "₹116 / month",
-    savingsPct: "85% SAVINGS"
-  },
-  cardiac: {
-    title: "Essential Hypertension & Cardiovascular Therapy",
-    desc: "Lifelong morning blood pressure control and lipid profile optimization.",
-    medicines: [
-      { name: "Telmisartan 40mg", brand: "Telma 40", brandPrice: "₹140 (15 Tabs)", janPrice: "₹28 (15 Tabs)", generic: "Telmisartan IP" },
-      { name: "Amlodipine 5mg", brand: "Amlong 5", brandPrice: "₹95 (15 Tabs)", janPrice: "₹14 (15 Tabs)", generic: "Amlodipine Besylate" },
-      { name: "Atorvastatin 20mg", brand: "Atorva 20", brandPrice: "₹260 (10 Tabs)", janPrice: "₹48 (10 Tabs)", generic: "Atorvastatin Calcium" },
-      { name: "Clopidogrel 75mg", brand: "Deplatt 75", brandPrice: "₹180 (15 Tabs)", janPrice: "₹36 (15 Tabs)", generic: "Clopidogrel Bisulfate" }
-    ],
-    brandTotal: "₹675 / month",
-    janTotal: "₹126 / month",
-    savingsPct: "81% SAVINGS"
-  },
-  respiratory: {
-    title: "Asthma, Allergic Rhinitis & Bronchospasm",
-    desc: "Airway dilation and systemic leukotriene receptor inhibition.",
-    medicines: [
-      { name: "Montelukast 10mg + Levo 5mg", brand: "Montair LC", brandPrice: "₹190 (10 Tabs)", janPrice: "₹38 (10 Tabs)", generic: "Montelukast + Levocetirizine" },
-      { name: "Doxofylline 400mg", brand: "Doxovent 400", brandPrice: "₹210 (10 Tabs)", janPrice: "₹45 (10 Tabs)", generic: "Doxofylline IP" },
-      { name: "Acebrophylline 100mg", brand: "AB Phylline", brandPrice: "₹175 (10 Caps)", janPrice: "₹42 (10 Caps)", generic: "Acebrophylline IP" }
-    ],
-    brandTotal: "₹575 / month",
-    janTotal: "₹125 / month",
-    savingsPct: "78% SAVINGS"
-  },
-  gastric: {
-    title: "GERD, Gastric Acid Reflux & Ulceration",
-    desc: "H+/K+ ATPase proton pump inhibition and prokinetic motility.",
-    medicines: [
-      { name: "Pantoprazole 40mg", brand: "Pan 40", brandPrice: "₹155 (15 Tabs)", janPrice: "₹30 (15 Tabs)", generic: "Pantoprazole Sodium" },
-      { name: "Rabeprazole 20mg + Domperidone", brand: "Razo D", brandPrice: "₹240 (10 Caps)", janPrice: "₹45 (10 Caps)", generic: "Rabeprazole + Domperidone" },
-      { name: "Sucralfate Suspension", brand: "Sucrafil 200ml", brandPrice: "₹260 (Bottle)", janPrice: "₹65 (Bottle)", generic: "Sucralfate IP" }
-    ],
-    brandTotal: "₹655 / month",
-    janTotal: "₹140 / month",
-    savingsPct: "79% SAVINGS"
-  }
-};
-
-function switchDiseasePricing(key) {
-  const d = DISEASE_PRICING_DATA[key];
-  if (!d) return;
-
-  const container = document.getElementById("diseasePricingDetails");
-  if (!container) return;
-
-  let rows = "";
-  d.medicines.forEach(m => {
-    rows += `
-      <tr>
-        <td>
-          <strong>${m.name}</strong>
-          <div style="font-size: 0.74rem; color: var(--text-muted); font-family: var(--font-mono);">${m.generic}</div>
-        </td>
-        <td>
-          <div>${m.brand}</div>
-          <div style="color: var(--text-muted); text-decoration: line-through; font-size: 0.8rem;">${m.brandPrice}</div>
-        </td>
-        <td>
-          <div style="color: #059669; font-weight: 700;">PMBJP Kendra</div>
-          <div style="color: #059669; font-weight: 800; font-family: var(--font-mono);">${m.janPrice}</div>
-        </td>
-      </tr>
-    `;
+function switchDemoTab(tabId) {
+  ['reconcile', 'medguard', 'verify', 'affordability'].forEach(t => {
+    const panel = document.getElementById('demoContent-' + t);
+    const btn = document.getElementById('tabBtn-' + t);
+    if (panel) panel.style.display = (t === tabId) ? 'block' : 'none';
+    if (btn) btn.classList.toggle('active', t === tabId);
   });
-
-  container.innerHTML = `
-    <div class="disease-pricing-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-      <div>
-        <h3 style="font-size: 1.35rem; font-weight: 800; margin: 0 0 0.35rem; color: var(--text-main);">${d.title}</h3>
-        <p style="font-size: 0.88rem; color: var(--text-secondary); margin: 0;">${d.desc}</p>
-      </div>
-      <div class="disease-pricing-outlay" style="text-align: right; background: var(--bg-surface-subtle); padding: 0.75rem 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-        <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">MONTHLY PATIENT OUTLAY</div>
-        <div style="display: flex; gap: 0.75rem; align-items: baseline; margin-top: 0.2rem;">
-          <span style="text-decoration: line-through; color: var(--text-muted); font-size: 0.95rem;">${d.brandTotal}</span>
-          <span style="font-size: 1.45rem; font-weight: 800; color: #059669; font-family: var(--font-heading);">${d.janTotal}</span>
-        </div>
-        <span class="badge" style="background: #111111; color: #FFFFFF; font-family: var(--font-mono); font-size: 0.7rem; margin-top: 0.35rem;">${d.savingsPct}</span>
-      </div>
-    </div>
-
-    <div class="table-responsive-wrapper">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Active Molecule & Strength</th>
-            <th>Private Commercial Brand</th>
-            <th>Pradhan Mantri Jan Aushadhi (PMBJP)</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows}
-        </tbody>
-      </table>
-    </div>
-  `;
-}
-
-// Initial disease pricing render
-document.addEventListener("DOMContentLoaded", () => {
-  switchDiseasePricing('diabetes');
-});
-
-function playSampleVoiceDemo(lang) {
-  if (!("speechSynthesis" in window)) {
-    alert("Speech Synthesis not supported by this browser.");
-    return;
-  }
-  window.speechSynthesis.cancel();
-
-  const sub = document.getElementById("liveVoiceSubtitle");
-  let text = "";
-  let voiceLang = "en-IN";
-
-  if (lang === "hi") {
-    text = "नमस्ते। आपके डॉक्टर की पर्ची के अनुसार: सुबह नाश्ते से 30 मिनट पहले खाली पेट पैन 40 लें। लीनसो 500 भोजन के बाद लें। दूध और दही से 2 घंटे की दूरी रखें।";
-    voiceLang = "hi-IN";
-    if (sub) sub.innerHTML = `<strong>हिंदी निर्देश:</strong> "${text}"`;
-  } else {
-    text = "Hello. According to your prescription: Take Pan 40 thirty minutes before breakfast on an empty stomach. Take Leinso 500 after meals. Avoid milk and dairy products for two hours.";
-    voiceLang = "en-IN";
-    if (sub) sub.innerHTML = `<strong>English Spoken Directive:</strong> "${text}"`;
-  }
-
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = voiceLang;
-  u.rate = 0.95;
-
-  const voices = window.speechSynthesis.getVoices();
-  const matched = voices.find(v => v.lang.startsWith(voiceLang.split("-")[0]));
-  if (matched) u.voice = matched;
-
-  window.speechSynthesis.speak(u);
 }
 </script>
 {% endblock %}
 
 {% block extra_scripts %}
-<!-- Three.js WebGL Engine (CDN) & Dedicated 3D Macromolecular Viewer -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="{{ url_for('static', filename='js/protein-3d.js') }}"></script>
 {% endblock %}

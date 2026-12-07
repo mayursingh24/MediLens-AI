@@ -2,7 +2,7 @@ from app.schemas.medicine_schema import serialize_medicine
 
 
 def serialize_prescription(prescription, include_medicines: bool = True):
-    """Serialize a Prescription model instance."""
+    """Serialize a Prescription / Document instance."""
     if not prescription:
         return {}
 
@@ -11,6 +11,9 @@ def serialize_prescription(prescription, include_medicines: bool = True):
         "user_id": prescription.user_id,
         "profile_id": prescription.profile_id,
         "profile_name": prescription.profile.name if prescription.profile else None,
+        "document_type": getattr(prescription, "document_type", "outpatient_prescription"),
+        "facility_name": getattr(prescription, "facility_name", None),
+        "verification_gate_status": getattr(prescription, "verification_gate_status", "pending_verification"),
         "original_filename": prescription.original_filename,
         "stored_filename": prescription.stored_filename,
         "file_type": prescription.file_type,

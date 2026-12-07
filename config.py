@@ -37,18 +37,22 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {
         "pool_recycle": 280,
         "pool_pre_ping": True,
+        "connect_args": {"connect_timeout": 5},
     }
 
     # Uploads
     UPLOAD_FOLDER = BASE_DIR / "uploads" / "prescriptions"
     PROCESSED_FOLDER = BASE_DIR / "uploads" / "processed"
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16 MB max upload size
-    ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "pdf"}
+    ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "pdf"}
 
-    # External APIs
+    # External APIs & Indian Health Registries
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
     GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
     MAPS_API_KEY = os.getenv("MAPS_API_KEY", "")
+    ABDM_DRUG_REGISTRY_URL = os.getenv("ABDM_DRUG_REGISTRY_URL", "https://drugregistrysbx.abdm.gov.in/dr/v3")
+    ABDM_CLIENT_ID = os.getenv("ABDM_CLIENT_ID", "")
+    ABDM_CLIENT_SECRET = os.getenv("ABDM_CLIENT_SECRET", "")
 
     # Tesseract and Poppler configuration
     _is_windows = os.name == "nt"
@@ -61,7 +65,9 @@ class Config:
 
 
 class TestingConfig(Config):
-    """Testing configuration."""
+    """Testing configuration — defaults to isolated in-memory SQLite unless TEST_DATABASE_URL is provided."""
 
     TESTING = True
     WTF_CSRF_ENABLED = False
+    SQLALCHEMY_DATABASE_URI = os.getenv("TEST_DATABASE_URL", "sqlite:///:memory:")
+    SQLALCHEMY_ENGINE_OPTIONS = {}

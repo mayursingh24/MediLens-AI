@@ -3,18 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}MediLens AI — Clinical Prescription Intelligence{% endblock %}</title>
-  
-  <!-- Architectural & Swiss Clinical Typography: Space Grotesk, Inter, JetBrains Mono -->
+  <title>{% block title %}MediLens AI — Medication Reconciliation & Safety Platform{% endblock %}</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
-  
+
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
   {% block extra_head %}{% endblock %}
 </head>
@@ -30,24 +29,25 @@
       {% if session.get('user_id') %}
       <nav class="nav-links nav-pill-group">
         <a href="{{ url_for('dashboard.index') }}" class="nav-link nav-pill {% if request.endpoint == 'dashboard.index' %}active{% endif %}">Dashboard</a>
-        <a href="{{ url_for('prescriptions.upload') }}" class="nav-link nav-pill {% if request.endpoint and ('prescriptions.upload' in request.endpoint or 'prescriptions.processing' in request.endpoint) %}active{% endif %}">Scan</a>
-        <a href="{{ url_for('schedule.index') }}" class="nav-link nav-pill {% if request.endpoint and 'schedule' in request.endpoint %}active{% endif %}">Timeline</a>
+        <a href="{{ url_for('reconciliation.index') }}" class="nav-link nav-pill {% if request.endpoint and 'reconciliation' in request.endpoint %}active{% endif %}">Reconcile</a>
+        <a href="{{ url_for('prescriptions.upload') }}" class="nav-link nav-pill {% if request.endpoint and ('prescriptions.upload' in request.endpoint or 'prescriptions.history' in request.endpoint or 'prescriptions.result' in request.endpoint) %}active{% endif %}">Documents</a>
+        <a href="{{ url_for('schedule.index') }}" class="nav-link nav-pill {% if request.endpoint and 'schedule' in request.endpoint %}active{% endif %}">Schedule</a>
         <a href="{{ url_for('medicines.index') }}" class="nav-link nav-pill {% if request.endpoint and 'medicines' in request.endpoint %}active{% endif %}">Medicines</a>
-        <a href="{{ url_for('pharmacy.index') }}" class="nav-link nav-pill {% if request.endpoint and 'pharmacy' in request.endpoint %}active{% endif %}">Pharmacies</a>
-        <a href="{{ url_for('assistant.chat') }}" class="nav-link nav-pill {% if request.endpoint and 'assistant' in request.endpoint %}active{% endif %}">Consultation</a>
-        <a href="{{ url_for('profiles.index') }}" class="nav-link nav-pill {% if request.endpoint and 'profiles' in request.endpoint %}active{% endif %}">Profiles</a>
+        <a href="{{ url_for('recallguard.index') }}" class="nav-link nav-pill {% if request.endpoint and 'recallguard' in request.endpoint %}active{% endif %}">RecallGuard</a>
+        <a href="{{ url_for('familycare.dashboard') }}" class="nav-link nav-pill {% if request.endpoint and ('familycare' in request.endpoint or 'profiles' in request.endpoint or 'registry' in request.endpoint) %}active{% endif %}">FamilyCare</a>
       </nav>
       {% else %}
       <nav class="nav-links nav-pill-group">
-        <a href="/" class="nav-link nav-pill active">Home</a>
-        <a href="#how-it-works" class="nav-link nav-pill">Technology</a>
-        <a href="#clinical-data" class="nav-link nav-pill">Verification Data</a>
-        <a href="{{ url_for('prescriptions.upload') }}" class="nav-link nav-pill">Analyze Prescription</a>
+        <a href="/" class="nav-link nav-pill active">Overview</a>
+        <a href="#discharge-workflow" class="nav-link nav-pill">Reconciliation Flow</a>
+        <a href="#pillars-architecture" class="nav-link nav-pill">Safety Architecture</a>
+        <a href="{{ url_for('auth.login') }}" class="nav-link nav-pill">Sign In</a>
       </nav>
       {% endif %}
 
       <div class="nav-actions">
-        <!-- Language Selector -->
+        <button type="button" id="large-print-toggle-btn" class="a11y-toggle-btn" title="Toggle large typography for readability" aria-label="Toggle large print text">A+</button>
+
         <select id="global-lang-select" class="form-control" style="width: auto; padding: 0.35rem 0.65rem; font-size: 0.8rem; background: var(--bg-pill); border-radius: var(--radius-full); font-weight: 500;" aria-label="Language selector">
           <option value="en" {% if preferred_language == 'en' %}selected{% endif %}>English</option>
           <option value="hi" {% if preferred_language == 'hi' %}selected{% endif %}>हिंदी</option>
@@ -60,40 +60,52 @@
           </a>
           <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary btn-sm" style="font-size: 0.78rem; padding: 0.38rem 0.75rem;">Logout</a>
         {% else %}
-          <a href="{{ url_for('auth.login') }}" class="btn-ticket nav-login-btn" style="font-size: 0.78rem; padding: 0.38rem 0.95rem;">Log In</a>
-          <a href="{{ url_for('auth.register') }}" class="btn-ticket btn-ticket-primary" style="font-size: 0.78rem; padding: 0.38rem 1rem;">Get Started ↗</a>
+          <a href="{{ url_for('auth.login') }}" class="nav-link nav-login-btn" style="font-size: 0.82rem; font-weight: 500;">Log in</a>
+          <a href="{{ url_for('auth.register') }}" class="btn-ticket btn-ticket-primary" style="font-size: 0.78rem; padding: 0.38rem 1rem;">Get Started</a>
         {% endif %}
       </div>
     </div>
+
+    {% if session.get('user_id') %}
+    <!-- Quiet Secondary Continuity Sub-Navigation -->
+    <div style="border-top: 1px solid var(--border-color); background: var(--bg-card-subtle);">
+      <div style="max-width: 1320px; margin: 0 auto; padding: 0.45rem 2rem; display: flex; gap: 1.25rem; overflow-x: auto; font-size: 0.8rem; color: var(--text-secondary);">
+        <a href="{{ url_for('familycare.timeline') }}" style="{% if request.endpoint == 'familycare.timeline' %}color: var(--text-main); font-weight: 600;{% endif %} white-space: nowrap;">Health Timeline</a>
+        <a href="{{ url_for('familycare.affordability') }}" style="{% if request.endpoint == 'familycare.affordability' %}color: var(--text-main); font-weight: 600;{% endif %} white-space: nowrap;">Jan Aushadhi Affordability</a>
+        <a href="{{ url_for('registry.index') }}" style="{% if request.endpoint == 'registry.index' %}color: var(--text-main); font-weight: 600;{% endif %} white-space: nowrap;">ABDM Drug Registry</a>
+        <a href="{{ url_for('profiles.index') }}" style="{% if request.endpoint and 'profiles' in request.endpoint %}color: var(--text-main); font-weight: 600;{% endif %} white-space: nowrap;">Patient Profiles &amp; Allergies</a>
+        <a href="{{ url_for('pharmacy.index') }}" style="{% if request.endpoint and 'pharmacy' in request.endpoint %}color: var(--text-main); font-weight: 600;{% endif %} white-space: nowrap;">Nearby Pharmacies</a>
+        <a href="{{ url_for('registry.benchmark_view') }}" style="{% if request.endpoint == 'registry.benchmark_view' %}color: var(--text-main); font-weight: 600;{% endif %} white-space: nowrap;">Validation Benchmark</a>
+        <a href="{{ url_for('assistant.chat') }}" style="{% if request.endpoint and 'assistant' in request.endpoint %}color: var(--text-main); font-weight: 600;{% endif %} white-space: nowrap;">Document Explainer</a>
+      </div>
+    </div>
+    {% endif %}
   </header>
 
   <!-- Main Content Wrapper -->
   <main class="main-content">
     {% if request.endpoint != 'dashboard.root' and request.endpoint != 'landing' %}
-    <!-- Medical Safety Disclaimer Banner (Shown on internal application pages) -->
     <div class="clinical-safeguard-strip">
-      <span class="safeguard-tag">CLINICAL NOTICE</span>
-      <span class="safeguard-text">MediLens AI provides prescription transcription, verified pharmacology data, and personalized schedule timelines. It does not provide medical diagnosis or replace physician consultation. Always confirm treatments with your doctor or pharmacist.</span>
+      <span class="safeguard-tag">Safety notice</span>
+      <span class="safeguard-text">MediLens assists with prescription transcription, cross-document reconciliation, and source-backed safety checks. Confirm every medication change or unverified order with your doctor or pharmacist.</span>
     </div>
     {% endif %}
 
-    <!-- Error Display (if rendered by error handler) -->
     {% if error_title %}
       <div class="card" style="text-align: center; padding: 3rem 1.5rem; max-width: 600px; margin: 2rem auto;">
-        <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--danger); margin-bottom: 0.5rem;">{{ error_title }}</h2>
+        <h2 style="font-size: 1.6rem; font-weight: 600; color: var(--danger); margin-bottom: 0.5rem;">{{ error_title }}</h2>
         <p style="color: var(--text-muted); font-size: 1rem; margin-bottom: 1.5rem;">{{ error_message }}</p>
-        <a href="/" class="btn btn-primary btn-sm">Return to Home</a>
+        <a href="/" class="btn btn-primary btn-sm">Return home</a>
       </div>
     {% endif %}
 
-    <!-- Flash Notifications -->
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
-        <div style="margin-bottom: 1.5rem;">
+        <div style="margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;">
           {% for category, message in messages %}
             <div class="alert alert-{{ category }}">
               <span>{{ message }}</span>
-              <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; color:inherit; cursor:pointer; font-weight:bold; margin-left:auto;">&times;</button>
+              <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; color:inherit; cursor:pointer; font-weight:600; margin-left:auto;" aria-label="Dismiss">&times;</button>
             </div>
           {% endfor %}
         </div>
@@ -103,109 +115,61 @@
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Mobile Bottom Navigation (Visible on screen <= 768px for both guests & members) -->
-  <nav class="mobile-bottom-nav">
+  <!-- Mobile Bottom Navigation (Lucide-aligned SVG line icons, 16px, stroke 1.5) -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
     {% if session.get('user_id') %}
       <a href="{{ url_for('dashboard.index') }}" class="mobile-nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
-        <span class="icon">⌂</span>
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>Home</span>
       </a>
+      <a href="{{ url_for('reconciliation.index') }}" class="mobile-nav-item {% if request.endpoint and 'reconciliation' in request.endpoint %}active{% endif %}">
+        <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        <span>Reconcile</span>
+      </a>
       <a href="{{ url_for('prescriptions.upload') }}" class="mobile-nav-item {% if request.endpoint and 'prescriptions.upload' in request.endpoint %}active{% endif %}">
-        <span class="icon">⌕</span>
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         <span>Scan</span>
       </a>
       <a href="{{ url_for('schedule.index') }}" class="mobile-nav-item {% if request.endpoint and 'schedule' in request.endpoint %}active{% endif %}">
-        <span class="icon">⏱</span>
-        <span>Timeline</span>
+        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Schedule</span>
       </a>
-      <a href="{{ url_for('medicines.index') }}" class="mobile-nav-item {% if request.endpoint and 'medicines' in request.endpoint %}active{% endif %}">
-        <span class="icon">⚚</span>
-        <span>Meds</span>
-      </a>
-      <a href="{{ url_for('assistant.chat') }}" class="mobile-nav-item {% if request.endpoint and 'assistant' in request.endpoint %}active{% endif %}">
-        <span class="icon">↗</span>
-        <span>Consult</span>
+      <a href="{{ url_for('recallguard.index') }}" class="mobile-nav-item {% if request.endpoint and 'recallguard' in request.endpoint %}active{% endif %}">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>RecallGuard</span>
       </a>
     {% else %}
       <a href="/" class="mobile-nav-item {% if request.endpoint == 'dashboard.root' or request.endpoint == 'landing' %}active{% endif %}">
-        <span class="icon">⌂</span>
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
         <span>Home</span>
       </a>
-      <a href="{{ url_for('prescriptions.upload') }}" class="mobile-nav-item {% if request.endpoint and 'prescriptions.upload' in request.endpoint %}active{% endif %}">
-        <span class="icon">⌕</span>
-        <span>Scan</span>
-      </a>
-      <a href="{{ url_for('medicines.index') }}" class="mobile-nav-item {% if request.endpoint and 'medicines' in request.endpoint %}active{% endif %}">
-        <span class="icon">⚚</span>
-        <span>Meds</span>
-      </a>
-      <a href="{{ url_for('pharmacy.index') }}" class="mobile-nav-item {% if request.endpoint and 'pharmacy' in request.endpoint %}active{% endif %}">
-        <span class="icon">📍</span>
-        <span>Chemist</span>
-      </a>
-      <a href="{{ url_for('auth.login') }}" class="mobile-nav-item {% if request.endpoint and 'auth.login' in request.endpoint %}active{% endif %}">
-        <span class="icon">↗</span>
+      <a href="{{ url_for('auth.login') }}" class="mobile-nav-item">
+        <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
         <span>Sign In</span>
+      </a>
+      <a href="{{ url_for('auth.register') }}" class="mobile-nav-item">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        <span>Register</span>
       </a>
     {% endif %}
   </nav>
 
-  {% if session.get('user_id') %}
-  <!-- Floating Consultation Trigger -->
-  <button type="button" class="floating-ai-trigger" id="global-ai-trigger" title="Open clinical consultation assistant">
-    <span>Ask Assistant ↗</span>
-  </button>
-
-  <!-- Slide-Over Consultation Drawer Panel -->
-  <div id="ai-slide-drawer" style="display:none; position:fixed; top:0; right:0; bottom:0; width:100%; max-width:440px; z-index:200; flex-direction:column;">
-    <div style="padding:1.25rem 1.5rem; border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
-      <div>
-        <span style="font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); display: block;">Clinical Consultation</span>
-        <h3 style="font-size:1.15rem; font-weight:800; margin: 0;">MediLens Assistant</h3>
-      </div>
-      <button type="button" id="close-ai-drawer-btn" style="background:none; border:none; color:var(--text-main); font-size:1.5rem; cursor:pointer;">&times;</button>
-    </div>
-
-    <!-- Quick questions chip bar -->
-    <div style="padding:0.75rem 1rem; border-bottom:1px solid var(--border-color); display:flex; gap:0.4rem; overflow-x:auto; white-space:nowrap; background:var(--bg-surface-subtle);">
-      <button type="button" class="btn btn-secondary btn-sm drawer-quick-btn" data-q="What medicines are in my prescription?">Prescribed Medicines</button>
-      <button type="button" class="btn btn-secondary btn-sm drawer-quick-btn" data-q="When is my next dose?">Next Scheduled Dose</button>
-      <button type="button" class="btn btn-secondary btn-sm drawer-quick-btn" data-q="Are there any drug interactions?">Drug Interactions</button>
-      <button type="button" class="btn btn-secondary btn-sm drawer-quick-btn" data-q="What is scheduled tonight?">Bedtime Medications</button>
-    </div>
-
-    <!-- Drawer Messages Container -->
-    <div id="drawer-messages" style="flex:1; overflow-y:auto; padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem; background: var(--bg-main);">
-      <div style="background:#FFFFFF; border:1px solid var(--border-color); padding:0.85rem 1rem; border-radius:var(--radius-md); font-size:0.88rem; color:var(--text-secondary); line-height: 1.5;">
-        Hello. I am the <strong>MediLens Clinical Assistant</strong>. Ask any specific question regarding your prescribed medications, circadian timing, meal directions, or drug-food precautions.
-      </div>
-    </div>
-
-    <!-- Drawer Input Form -->
-    <form id="drawer-chat-form" style="padding:1rem; border-top:1px solid var(--border-color); display:flex; gap:0.5rem; align-items:center; background:#FFFFFF;">
-      <input type="text" id="drawer-chat-input" class="form-control" placeholder="Ask about medications, timings, food..." style="font-size:0.88rem;" required autocomplete="off">
-      <button type="submit" class="btn btn-primary btn-sm" style="padding:0.6rem 1.15rem;">Ask ↗</button>
-    </form>
-  </div>
-  {% endif %}
-
   <!-- App Footer -->
-  <footer style="border-top: 1px solid var(--border-color); padding: 2.5rem 2rem; color: var(--text-muted); font-size: 0.82rem; margin-top: auto; background: var(--bg-main);">
-    <div style="max-width: 1320px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+  <footer style="border-top: 1px solid var(--border-color); padding: 2rem; color: var(--text-muted); font-size: 0.82rem; margin-top: auto; background: var(--bg-main);">
+    <div style="max-width: 1320px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
       <div style="display:flex; align-items:center; gap:0.75rem;">
-        <span style="font-family: var(--font-display); font-weight:800; letter-spacing: 0.08em; color:var(--text-main);">MEDILENS</span>
+        <span style="font-family: var(--font-display); font-weight:600; letter-spacing: 0.06em; color:var(--text-main);">MEDILENS</span>
         <span>/</span>
-        <span>Autonomous Prescription Understanding & Clinical Assistance</span>
+        <span>Medication Reconciliation &amp; Safety Continuity Platform</span>
       </div>
       <div>
-        <span>Authoritative Pharmacological Monographs: OpenFDA &bull; DailyMed &bull; NIH MedlinePlus &bull; PMBJP Jan Aushadhi</span>
+        <span>References: ABDM Drug Registry &bull; CDSCO Alerts &bull; PMBI Jan Aushadhi &bull; OpenFDA &bull; DailyMed</span>
       </div>
     </div>
   </footer>
 
   <div id="toast-container"></div>
 
-  <!-- Scripts -->
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
   <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
   <script src="{{ url_for('static', filename='js/motion-primitives.js') }}"></script>

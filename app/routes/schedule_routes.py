@@ -1,7 +1,8 @@
-from datetime import date, datetime, timezone
+from datetime import date
 from flask import Blueprint, render_template, request, session, redirect, url_for, flash, jsonify
 from app.models.schedule import Schedule
 from app.models.medication_log import MedicationLog
+from app.models.medicine import Medicine
 from app.models.profile import Profile
 from app.extensions import db
 from app.utils.security import login_required, record_audit
@@ -15,7 +16,10 @@ schedule_bp = Blueprint("schedule", __name__, url_prefix="/schedule")
 @schedule_bp.route("/", methods=["GET"])
 @login_required
 def index():
-    """Render medication schedule timetable and adherence status."""
+    """
+    Render verified-only medication timetable and adherence log.
+    Safety Rule (Problem 01): Never auto-generates schedules for unverified or incomplete prescriptions.
+    """
     user_id = session["user_id"]
     active_profile_id = session.get("active_profile_id")
     filter_profile_id = request.args.get("profile_id")
@@ -26,33 +30,26 @@ def index():
     if filter_profile_id and filter_profile_id.isdigit():
         schedules = query.filter_by(profile_id=int(filter_profile_id)).order_by(Schedule.reminder_time.asc()).all()
     elif target_profile_id:
-        profile_schedules = query.filter_by(profile_id=target_profile_id).order_by(Schedule.reminder_time.asc()).all()
-        schedules = profile_schedules if profile_schedules else query.order_by(Schedule.reminder_time.asc()).all()
+        schedules = query.filter_by(profile_id=target_profile_id).order_by(Schedule.reminder_time.asc()).all()
     else:
         schedules = query.order_by(Schedule.reminder_time.asc()).all()
 
-    # Self-healing: If no active schedules exist, automatically formulate from user's latest prescription
-    if not schedules:
-        try:
-            from app.models.prescription import Prescription
-            from app.services.medication.schedule_service import save_schedules_for_prescription
-            latest_prescriptions = Prescription.query.filter_by(user_id=user_id).order_by(Prescription.created_at.desc()).all()
-            for rx in latest_prescriptions:
-                if rx.medicines.count() > 0:
-                    save_schedules_for_prescription(rx, user_id=user_id)
-            schedules = Schedule.query.filter_by(user_id=user_id, is_active=True).order_by(Schedule.reminder_time.asc()).all()
-        except Exception as e:
-            logger.warning(f"Auto-schedule generation on timetable view failed: {e}")
+    # Check unverified / blocked medicines to surface clear Verification Gate notices instead of guessing
+    pending_med_query = Medicine.query.join(Medicine.prescription).filter(
+        Medicine.prescription.has(user_id=user_id),
+        Medicine.is_user_verified == False,
+    )
+    if target_profile_id:
+        pending_med_query = pending_med_query.filter(Medicine.profile_id == target_profile_id)
+    unverified_medicines = pending_med_query.all()
 
-    # Retrieve today's recorded medication logs
     today = date.today()
     logs_today = MedicationLog.query.filter_by(
         user_id=user_id,
-        scheduled_date=today
+        scheduled_date=today,
     ).all()
     logs_by_schedule = {l.schedule_id: l.action for l in logs_today}
 
-    # Group schedules by time slot
     grouped_schedules = {
         "morning": [],
         "afternoon": [],
@@ -66,17 +63,17 @@ def index():
         s_data["today_status"] = logs_by_schedule.get(s.id, "pending")
         grouped_schedules[slot].append(s_data)
 
-    # Calculate 7-day adherence metrics
     adherence = calculate_adherence_metrics(user_id, profile_id=target_profile_id, days=7)
     profiles = Profile.query.filter_by(user_id=user_id).all()
 
     return render_template(
         "schedule/schedule.html",
         grouped_schedules=grouped_schedules,
+        unverified_medicines=unverified_medicines,
         adherence=adherence,
         profiles=profiles,
         active_profile_id=target_profile_id,
-        today_date=today.strftime("%A, %d %B %Y")
+        today_date=today.strftime("%A, %d %B %Y"),
     )
 
 
@@ -102,7 +99,7 @@ def log_dose():
             schedule_id=int(schedule_id),
             user_id=user_id,
             action=action,
-            notes=notes
+            notes=notes,
         )
         record_audit("MEDICATION_LOG_ACTION", "schedule", int(schedule_id), {"action": action})
 
@@ -111,7 +108,7 @@ def log_dose():
                 "status": "success",
                 "action": action,
                 "schedule_id": int(schedule_id),
-                "logged_at": log_entry.logged_at.isoformat()
+                "logged_at": log_entry.logged_at.isoformat(),
             })
 
         flash(f"Medication marked as {action.capitalize()}.", "success")

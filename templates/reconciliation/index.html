@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Discharge Medication Reconciliation — MediLens AI{% endblock %}
+
+{% block content %}
+<div style="max-width: 1120px; margin: 0 auto; padding-bottom: 4.5rem;">
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <span class="section-kicker">Core workflow &bull; Discharge-to-home care</span>
+      <h1 style="font-size: 2rem; font-weight: 600; color: var(--text-main); margin: 0;">Medication Reconciliation</h1>
+      <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0.3rem 0 0;">
+        Compare a prior medication list against a hospital discharge summary using standardized ABDM active ingredients. Omitted items are flagged for review rather than assumed discontinued.
+      </p>
+    </div>
+
+    <form method="POST" action="{{ url_for('reconciliation.run_synthetic_demo') }}">
+      <button type="submit" class="btn btn-secondary btn-sm">
+        Load synthetic discharge scenario
+      </button>
+    </form>
+  </div>
+
+  <!-- Upload or Select Documents Grid -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+
+    <!-- Option A: Upload Two New Documents Together -->
+    <div class="card">
+      <span class="section-kicker">Multi-document upload</span>
+      <h2 style="font-size: 1.2rem; font-weight: 600; margin: 0 0 0.4rem;">Reconcile two new scans</h2>
+      <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+        Upload the prior prescription or home medication list alongside the new hospital discharge summary.
+      </p>
+
+      <form method="POST" action="{{ url_for('reconciliation.compare_documents') }}" enctype="multipart/form-data">
+        <input type="hidden" name="mode" value="upload">
+
+        <div class="form-group">
+          <label class="form-label" for="rec_profile_up">Patient profile</label>
+          <select name="profile_id" id="rec_profile_up" class="form-control">
+            {% for p in profiles %}
+              <option value="{{ p.id }}" {% if active_profile_id == p.id %}selected{% endif %}>{{ p.name }} ({{ p.relationship }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="rec_title_up">Reconciliation title</label>
+          <input type="text" name="title" id="rec_title_up" class="form-control" value="Hospital Discharge Reconciliation">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="baseline_file">1. Prior medication list / old prescription</label>
+          <input type="file" name="baseline_file" id="baseline_file" class="form-control" accept=".jpg,.jpeg,.png,.pdf" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="discharge_file">2. New discharge summary / prescription</label>
+          <input type="file" name="discharge_file" id="discharge_file" class="form-control" accept=".jpg,.jpeg,.png,.pdf" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Extract &amp; reconcile both documents</button>
+      </form>
+    </div>
+
+    <!-- Option B: Reconcile Saved Documents -->
+    <div class="card">
+      <span class="section-kicker">Saved library comparison</span>
+      <h2 style="font-size: 1.2rem; font-weight: 600; margin: 0 0 0.4rem;">Compare already uploaded documents</h2>
+      <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+        Select an older baseline record and a newer discharge document from your library.
+      </p>
+
+      {% if prescriptions|length >= 2 %}
+        <form method="POST" action="{{ url_for('reconciliation.compare_documents') }}">
+          <input type="hidden" name="mode" value="existing">
+
+          <div class="form-group">
+            <label class="form-label" for="rec_profile_ex">Patient profile</label>
+            <select name="profile_id" id="rec_profile_ex" class="form-control">
+              {% for p in profiles %}
+                <option value="{{ p.id }}" {% if active_profile_id == p.id %}selected{% endif %}>{{ p.name }} ({{ p.relationship }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="rec_title_ex">Session label</label>
+            <input type="text" name="title" id="rec_title_ex" class="form-control" value="Follow-up Medication Reconciliation">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="old_prescription_id">Prior baseline document</label>
+            <select name="old_prescription_id" id="old_prescription_id" class="form-control" required>
+              {% for rx in prescriptions %}
+                <option value="{{ rx.id }}">{{ rx.original_filename }} ({{ rx.prescription_date or rx.created_at.strftime('%Y-%m-%d') }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="new_prescription_id">Newer discharge / prescription</label>
+            <select name="new_prescription_id" id="new_prescription_id" class="form-control" required>
+              {% for rx in prescriptions %}
+                <option value="{{ rx.id }}" {% if loop.first %}selected{% endif %}>{{ rx.original_filename }} ({{ rx.prescription_date or rx.created_at.strftime('%Y-%m-%d') }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Run reconciliation diff</button>
+        </form>
+      {% else %}
+        <div style="padding: 1.5rem; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 0.88rem; color: var(--text-secondary);">
+          Upload at least two documents (or use the multi-document upload card on the left, or click "Load synthetic discharge scenario" above) to compare regimens.
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- Past Reconciliation Sessions -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+      <h2 style="font-size: 1.15rem; font-weight: 600; margin: 0;">Recent Reconciliation Sessions</h2>
+      <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);">{{ sessions|length }} session(s)</span>
+    </div>
+
+    {% if sessions %}
+      <div class="table-responsive-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Session</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in sessions %}
+              <tr>
+                <td><strong>{{ s.title }}</strong></td>
+                <td>
+                  {% if s.is_synthetic_demo %}
+                    <span class="badge badge-ai">Synthetic scenario</span>
+                  {% else %}
+                    <span style="color: var(--text-secondary);">Patient records</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge {% if s.status == 'completed' %}badge-verified{% else %}badge-review{% endif %}">
+                    {{ s.status|replace('_', ' ') }}
+                  </span>
+                </td>
+                <td style="font-family: var(--font-mono); font-size: 0.8rem;">{{ s.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td style="text-align: right;">
+                  <a href="{{ url_for('reconciliation.detail', session_id=s.id) }}" class="btn btn-secondary btn-sm">Review</a>
+                  <a href="{{ url_for('reconciliation.unified_care_report', session_id=s.id) }}" class="btn btn-secondary btn-sm">Care report</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">No reconciliation sessions yet.</p>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

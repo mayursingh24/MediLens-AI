@@ -1,94 +1,130 @@
 {% extends "base.html" %}
 
-{% block title %}Clinical Assistant — MEDILENS{% endblock %}
+{% block title %}Medication Document Explainer — MediLens AI{% endblock %}
 
 {% block content %}
-<div style="max-width: 880px; margin: 1.5rem auto 4rem; padding: 0 1rem;">
+<div style="max-width: 960px; margin: 0 auto; padding-bottom: 4.5rem;">
 
-  <!-- Header Section -->
-  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1.25rem;">
-    <div>
-      <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">
-        // QUERY ENGINE
-      </div>
-      <h1 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.1;">
-        Medication Assistant.
-      </h1>
-      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
-        Clinical questions regarding prescribed dosages, drug interactions, meal timing, and circadian schedules.
-      </p>
-    </div>
-
-    <!-- Context Prescription & Language Controls -->
-    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-      <select id="chat-prescription-select" class="form-control" style="width: auto; padding: 0.45rem 0.85rem; font-size: 0.82rem; font-family: var(--font-mono); background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
-        {% for p in prescriptions %}
-          <option value="{{ p.id }}">{{ p.original_filename }} ({{ p.patient_name }})</option>
-        {% endfor %}
-      </select>
-
-      <select id="chat-language-select" class="form-control" style="width: auto; padding: 0.45rem 0.85rem; font-size: 0.82rem; font-family: var(--font-mono); background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
-        <option value="en" {% if preferred_language == 'en' %}selected{% endif %}>English (EN)</option>
-        <option value="hi" {% if preferred_language == 'hi' %}selected{% endif %}>हिंदी (HI)</option>
-        <option value="hinglish" {% if preferred_language == 'hinglish' %}selected{% endif %}>Hinglish</option>
-      </select>
-    </div>
+  <div style="margin-bottom: 1.5rem;">
+    <span class="section-kicker">Read-Only Document Comprehension</span>
+    <h1 style="font-size: 2rem; font-weight: 600; margin: 0;">Medication Document Explainer</h1>
+    <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0.35rem 0 0;">
+      Ask plain-language questions about what is written in your uploaded prescription or discharge summary, or hear your verified dose schedule read aloud.
+    </p>
   </div>
 
-  <!-- Chat Box Container -->
-  <div class="card chat-card-responsive" style="padding: 0; overflow: hidden; display: flex; flex-direction: column; height: 560px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+  <!-- Scope Boundary Notice -->
+  <div class="alert alert-info" style="margin-bottom: 1.25rem;">
+    <span><strong>Safety boundary:</strong> This explainer describes documented prescription records only. Symptom diagnosis, medical triage, and dose modifications are excluded — contact your doctor or call 108 / 112 for urgent symptoms.</span>
+  </div>
 
-    <!-- Messages Scroll Area -->
-    <div id="chat-messages-container" style="flex: 1; overflow-y: auto; padding: 1.5rem; background: var(--bg-card-subtle);">
-      <!-- Initial Assistant Welcome Message -->
-      <div style="margin-bottom: 1rem; display: flex; justify-content: flex-start;">
-        <div style="max-width: 85%; padding: 1rem 1.25rem; border-radius: var(--radius-sm); font-size: 0.9rem; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); line-height: 1.55;">
-          <div style="font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem;">
-            // MEDILENS CLINICAL DISPATCH
-          </div>
-          Hello. I am your <strong>MediLens Assistant</strong>. I can summarize your active prescription, explain dose timings, and identify potential drug-food precautions.
-          <div style="margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px dashed var(--border-color); font-size: 0.78rem; color: var(--text-muted);">
-            <em>Clinical Notice: MediLens explains documented prescription details. For diagnosis, changes in dosing, or medication discontinuation, always consult your physician directly.</em>
-          </div>
-        </div>
+  <div class="card" id="assistant-chat-card" style="display: flex; flex-direction: column; height: 540px;">
+    <!-- Context Bar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--border-color); margin-bottom: 0.85rem;">
+      <div style="display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 220px;">
+        <label for="chat-rx-select" style="font-size: 0.82rem; font-weight: 500; color: var(--text-secondary); white-space: nowrap;">Document:</label>
+        <select id="chat-rx-select" class="form-control" style="font-size: 0.84rem; padding: 0.35rem 0.6rem;">
+          {% if prescriptions %}
+            {% for rx in prescriptions %}
+              <option value="{{ rx.id }}">{{ rx.original_filename }} ({{ rx.prescription_date or rx.created_at.strftime('%d %b %Y') }})</option>
+            {% endfor %}
+          {% else %}
+            <option value="">No uploaded documents</option>
+          {% endif %}
+        </select>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <select id="chat-lang-select" class="form-control" style="width: auto; font-size: 0.82rem; padding: 0.35rem 0.6rem;">
+          <option value="en" {% if preferred_language == 'en' %}selected{% endif %}>English</option>
+          <option value="hi" {% if preferred_language == 'hi' %}selected{% endif %}>हिंदी (Hindi)</option>
+          <option value="hinglish" {% if preferred_language == 'hinglish' %}selected{% endif %}>Hinglish</option>
+        </select>
+        <label style="font-size: 0.82rem; display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+          <input type="checkbox" id="chat-voice-toggle"> Read replies aloud
+        </label>
       </div>
     </div>
 
-    <!-- Quick Question Buttons (Pill Cluster) -->
-    <div style="padding: 0.65rem 1rem; background: var(--bg-card); border-top: 1px solid var(--border-color); display: flex; gap: 0.5rem; overflow-x: auto; white-space: nowrap;">
-      <button type="button" class="btn btn-secondary btn-sm quick-question-btn" data-question="What medicines are prescribed?" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px; padding: 0.35rem 0.85rem;">
-        What medicines are prescribed?
-      </button>
-      <button type="button" class="btn btn-secondary btn-sm quick-question-btn" data-question="When is my next medicine?" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px; padding: 0.35rem 0.85rem;">
-        When is my next dose?
-      </button>
-      <button type="button" class="btn btn-secondary btn-sm quick-question-btn" data-question="What is scheduled tonight?" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px; padding: 0.35rem 0.85rem;">
-        Tonight's schedule
-      </button>
-      <button type="button" class="btn btn-secondary btn-sm quick-question-btn" data-question="Summarize my prescription." style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px; padding: 0.35rem 0.85rem;">
-        Summarize full prescription
-      </button>
+    <!-- Messages Log -->
+    <div id="chat-messages" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding-right: 0.25rem; margin-bottom: 0.85rem;">
+      <div style="padding: 0.85rem 1rem; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-xs); max-width: 85%; font-size: 0.88rem;">
+        Select a prescription above and ask a question, such as &ldquo;What is my next verified dose?&rdquo; or &ldquo;What medicines are listed on this discharge document?&rdquo;
+      </div>
     </div>
 
-    <!-- Input Form -->
-    <form id="assistant-chat-form" style="padding: 0.85rem 1rem; background: var(--bg-card); border-top: 1px solid var(--border-color); display: flex; gap: 0.65rem; align-items: center;">
-      <input type="text" id="chat-user-input" class="form-control" placeholder="Ask about dosages, meal timings, or food interactions..." autocomplete="off" required style="border-radius: var(--radius-sm); font-size: 0.9rem;">
+    <!-- Quick Prompts -->
+    <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.65rem;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('What medicines are written on this document?')">List documented medicines</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('What is my next medicine dose?')">Next verified dose</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('What medicines are scheduled tonight?')">Tonight schedule</button>
+    </div>
 
-      <button type="button" id="voice-mic-btn" class="btn btn-secondary" title="Speak question with microphone" style="padding: 0.5rem 0.85rem; font-size: 0.82rem; font-family: var(--font-mono); white-space: nowrap;">
-        🎙 Voice
-      </button>
-
-      <button type="submit" class="btn-ticket btn-ticket-primary" style="padding: 0.5rem 1.15rem; font-size: 0.82rem; white-space: nowrap;">
-        <span>SEND</span>
-        <span class="btn-ticket-arrow">↗</span>
-      </button>
+    <!-- Input Bar -->
+    <form id="chat-form" style="display: flex; gap: 0.6rem;">
+      <input type="text" id="chat-input" class="form-control" placeholder="Ask about your documented prescription or schedule..." required style="flex: 1;">
+      <button type="submit" id="chat-send-btn" class="btn btn-primary">Ask</button>
     </form>
-
   </div>
 
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
+<script>
+  const chatForm = document.getElementById("chat-form");
+  const chatInput = document.getElementById("chat-input");
+  const chatMessages = document.getElementById("chat-messages");
+  const chatRxSelect = document.getElementById("chat-rx-select");
+  const chatLangSelect = document.getElementById("chat-lang-select");
+  const voiceToggle = document.getElementById("chat-voice-toggle");
+
+  function appendMessage(text, isUser, isWarning = false) {
+    const div = document.createElement("div");
+    div.style.cssText = isUser
+      ? "align-self: flex-end; max-width: 80%; padding: 0.75rem 1rem; background: var(--text-main); color: #FFFFFF; border-radius: var(--radius-xs); font-size: 0.88rem; white-space: pre-wrap;"
+      : `align-self: flex-start; max-width: 85%; padding: 0.85rem 1rem; background: ${isWarning ? 'var(--warning-light)' : 'var(--bg-card-subtle)'}; border: 1px solid ${isWarning ? 'var(--warning-border)' : 'var(--border-color)'}; border-radius: var(--radius-xs); font-size: 0.88rem; white-space: pre-wrap; line-height: 1.5;`;
+    div.innerText = text;
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  async function submitQuestion(qText) {
+    if (!qText.trim()) return;
+    appendMessage(qText, true);
+    chatInput.value = "";
+
+    try {
+      const res = await fetch("{{ url_for('assistant.ask') }}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: qText,
+          prescription_id: chatRxSelect.value || null,
+          language: chatLangSelect.value || "en",
+        }),
+      });
+      const data = await res.json();
+      const reply = data.response || data.error || "Unable to retrieve documented records.";
+      appendMessage(reply, false, Boolean(data.safety_warning));
+
+      if (voiceToggle.checked && data.voice_text && typeof speakText === "function") {
+        speakText(data.voice_text, chatLangSelect.value);
+      }
+    } catch (err) {
+      appendMessage("Connection error while checking saved documents.", false, true);
+    }
+  }
+
+  function sendQuickPrompt(text) {
+    submitQuestion(text);
+  }
+
+  if (chatForm) {
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitQuestion(chatInput.value);
+    });
+  }
+</script>
 {% endblock %}

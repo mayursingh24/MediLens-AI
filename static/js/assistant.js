@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         recognition.start();
         micBtn.classList.add("recording");
-        micBtn.innerText = "🔴 Listening...";
+        micBtn.innerText = "Listening...";
         isRecording = true;
       } catch (e) {
         console.warn("Speech recognition error:", e);
@@ -46,14 +46,14 @@ document.addEventListener("DOMContentLoaded", () => {
     recognition.onend = () => {
       isRecording = false;
       micBtn.classList.remove("recording");
-      micBtn.innerText = "🎤 Voice";
+      micBtn.innerText = "Voice";
     };
 
     recognition.onerror = (e) => {
       console.warn("Recognition error:", e);
       isRecording = false;
       micBtn.classList.remove("recording");
-      micBtn.innerText = "🎤 Voice";
+      micBtn.innerText = "Voice";
     };
   } else if (micBtn) {
     micBtn.style.display = "none"; // Hide if unsupported by browser
@@ -146,7 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
         speakBtn.style.display = "inline-flex";
         speakBtn.style.alignItems = "center";
         speakBtn.style.gap = "0.3rem";
-        speakBtn.innerHTML = "🔊 Listen Voice";
+        speakBtn.innerText = "Listen";
         speakBtn.onclick = () => speakText(voiceText, lang);
         bubble.appendChild(document.createElement("br"));
         bubble.appendChild(speakBtn);

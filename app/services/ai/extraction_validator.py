@@ -1,6 +1,6 @@
 import difflib
 import re
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, Tuple
 
 
 def calculate_similarity(a: str, b: str) -> float:
@@ -29,7 +29,6 @@ def find_best_ocr_match(target_text: str, ocr_text: str) -> Tuple[str, float]:
     best_match_phrase = ""
     best_score = 0.0
 
-    # Slide window over OCR tokens
     for i in range(len(ocr_words) - window_size + 1):
         window = " ".join(ocr_words[i : i + window_size])
         sim = calculate_similarity(target_text, window)
@@ -37,7 +36,6 @@ def find_best_ocr_match(target_text: str, ocr_text: str) -> Tuple[str, float]:
             best_score = sim
             best_match_phrase = window
 
-    # Also test single words if window size > 1
     if len(target_words) > 1:
         first_word = target_words[0]
         for w in ocr_words:
@@ -55,81 +53,115 @@ def cross_validate_medicine(
     ocr_quality: str = "fair"
 ) -> Dict[str, Any]:
     """
-    Cross-validate Gemini extracted medicine against Tesseract raw OCR text.
-    Assesses name, strength, dosage, and assigns explainable analysis & verification status.
+    Cross-validate multimodal extraction against raw Tesseract OCR text.
+    Safety Rule (Problem 04):
+    - Machine agreement ('ocr_matched' / 'ocr_partial' / 'ocr_mismatch' / 'ocr_unavailable')
+      is strictly separated from Human Verification ('pending_review' / 'transcription_confirmed').
+    - Never inflates confidence to 90% or sets 'verified' / 'human_verified' from OCR similarity.
     """
     med_name = (medicine.get("name") or "").strip()
     strength = (medicine.get("strength") or "").strip()
     dosage = (medicine.get("dosage") or "").strip()
-    original_conf = float(medicine.get("confidence", 50.0))
+    frequency = (medicine.get("frequency") or "").strip()
+    duration = medicine.get("duration_days")
+    original_conf = float(medicine.get("confidence") or 0.0)
 
-    # Search for medicine name in OCR text
     matched_ocr_snippet, match_score = find_best_ocr_match(med_name, raw_ocr_text)
 
-    # Search for strength numbers (e.g. 500, 250, 10) in OCR text
+    # Check if numeric strength appears in OCR text
     strength_confirmed = False
     strength_numbers = re.findall(r"\d+", strength)
-    if strength_numbers:
+    if strength_numbers and raw_ocr_text:
         for num in strength_numbers:
-            if re.search(rf"\b{num}(?:\s*(?:mg|mcg|g|ml))?", raw_ocr_text, re.IGNORECASE) or num in raw_ocr_text:
+            if re.search(rf"\b{num}(?:\s*(?:mg|mcg|g|ml|iu|%))?", raw_ocr_text, re.IGNORECASE):
                 strength_confirmed = True
                 break
-    else:
-        strength_confirmed = True  # No numeric strength required
 
-    # Determine validation status and explainable AI messages
+    # Adjust per-field extraction clarity honestly without inflating missing fields
+    breakdown = dict(medicine.get("confidence_breakdown") or {})
+    if not strength:
+        breakdown["strength"] = 0
+    elif not strength_confirmed and raw_ocr_text:
+        breakdown["strength"] = min(int(breakdown.get("strength") or 65), 65)
+
+    has_any_slot = any(
+        medicine.get(slot) is not None and float(medicine.get(slot) or 0) > 0
+        for slot in ("morning", "afternoon", "evening", "night")
+    )
+    if not dosage and not has_any_slot:
+        breakdown["dose"] = 0
+    if not frequency:
+        breakdown["frequency"] = 0
+    if not duration:
+        breakdown["duration"] = 0
+
+    name_is_vague = not med_name or med_name.lower() in {"unclear", "unknown", "illegible", "unclear medicine", "medicine"}
+
     conflict_notes = []
-    final_status = "review_required"
-    calculated_confidence = original_conf
+    ocr_agreement_status = "ocr_unavailable"
+    extraction_status = "review_required"
 
-    # Check for unclear handwriting triggers
-    name_is_vague = not med_name or med_name.lower() in {"unclear", "unknown", "illegible", "medicine"}
     if name_is_vague or medicine.get("verification_status") == "unclear":
-        final_status = "unclear"
-        calculated_confidence = min(calculated_confidence, 35.0)
+        extraction_status = "unclear"
+        ocr_agreement_status = "ocr_mismatch"
+        calculated_confidence = min(original_conf, 35.0)
+        breakdown["medicine"] = min(int(breakdown.get("medicine") or 30), 35)
         conflict_notes.append(
-            "⚠️ Medicine Name Unclear: The prescription handwriting could not be transcribed confidently. "
-            "Please verify this information with your doctor or pharmacist."
+            "Unclear medicine name: transcription could not identify drug reliably. Escalate to prescriber or pharmacist."
+        )
+    elif not raw_ocr_text:
+        ocr_agreement_status = "ocr_unavailable"
+        extraction_status = "review_required"
+        calculated_confidence = min(original_conf or 60.0, 68.0)
+        conflict_notes.append(
+            "Raw OCR text unavailable; extracted via vision model only. Human transcription check required."
         )
     elif match_score >= 0.80:
-        # High confidence match between Gemini and OCR
-        if strength_confirmed and original_conf >= 80.0:
-            final_status = "verified"
-            calculated_confidence = max(original_conf, 90.0)
-            conflict_notes.append(
-                f"High confidence match: AI extracted '{med_name}' and OCR detected '{matched_ocr_snippet}' (Similarity {int(match_score*100)}%)."
-            )
+        if strength_confirmed or not strength_numbers:
+            ocr_agreement_status = "ocr_matched"
+            # Preserve honest vision confidence without boosting to synthetic 90%+
+            calculated_confidence = min(original_conf if original_conf > 0 else 78.0, 88.0)
+            missing_list = [k for k in ("strength", "dose", "frequency", "duration") if not breakdown.get(k)]
+            if missing_list:
+                extraction_status = "review_required"
+                conflict_notes.append(
+                    f"OCR matched name ('{matched_ocr_snippet}', {int(match_score*100)}%), "
+                    f"but missing/incomplete fields ({', '.join(missing_list)}) require human confirmation."
+                )
+            else:
+                # Distinct machine-agreement state — NEVER marks as human_verified!
+                extraction_status = "ocr_matched"
+                conflict_notes.append(
+                    f"OCR matched ({int(match_score*100)}% similarity to '{matched_ocr_snippet}'). Awaiting human confirmation against original document."
+                )
         else:
-            final_status = "review_required"
-            calculated_confidence = max(original_conf, 75.0)
+            ocr_agreement_status = "ocr_partial"
+            extraction_status = "review_required"
+            calculated_confidence = min(original_conf if original_conf > 0 else 70.0, 74.0)
             conflict_notes.append(
-                f"Moderate match ({int(match_score*100)}%): Name corresponds with OCR ('{matched_ocr_snippet}'), but strength/dosage requires confirmation."
+                f"OCR matched name ('{matched_ocr_snippet}') but numeric strength '{strength}' was not confirmed in OCR. Verification required."
             )
     elif match_score >= 0.50:
-        # Partial match
-        final_status = "review_required"
-        calculated_confidence = min(original_conf, 70.0)
+        ocr_agreement_status = "ocr_partial"
+        extraction_status = "review_required"
+        calculated_confidence = min(original_conf if original_conf > 0 else 65.0, 68.0)
         conflict_notes.append(
-            f"⚠️ Partial match ({int(match_score*100)}%): OCR snippet '{matched_ocr_snippet}' differs from '{med_name}'. Verification recommended."
+            f"Partial OCR match ({int(match_score*100)}%): OCR '{matched_ocr_snippet}' differs from '{med_name}'. Verification recommended."
         )
     else:
-        # Low match or OCR could not find the text
-        if ocr_quality == "poor":
-            final_status = "review_required"
-            calculated_confidence = min(original_conf, 65.0)
-            conflict_notes.append(
-                "OCR quality was poor; identified primarily via Gemini Multimodal Vision. Please review and confirm."
-            )
-        else:
-            final_status = "review_required"
-            calculated_confidence = min(original_conf, 60.0)
-            conflict_notes.append(
-                "⚠️ Verification Required: OCR and AI vision produced different results or OCR text was absent. Never assume accuracy without confirmation."
-            )
+        ocr_agreement_status = "ocr_mismatch"
+        extraction_status = "review_required"
+        calculated_confidence = min(original_conf if original_conf > 0 else 55.0, 60.0 if ocr_quality != "poor" else 55.0)
+        conflict_notes.append(
+            "Verification Required: OCR and vision outputs diverged or OCR text was absent. Do not rely on extraction without checking original image."
+        )
 
     medicine["confidence"] = round(calculated_confidence, 1)
-    medicine["verification_status"] = final_status
-    medicine["ocr_extracted_text"] = matched_ocr_snippet or "Not clearly located in OCR output"
+    medicine["confidence_breakdown"] = breakdown
+    medicine["ocr_agreement_status"] = ocr_agreement_status
+    medicine["verification_status"] = extraction_status
+    medicine["human_verification_status"] = "pending_review"
+    medicine["ocr_extracted_text"] = matched_ocr_snippet or "Not located in OCR text"
     medicine["gemini_extracted_text"] = f"{med_name} {strength}".strip()
     medicine["conflict_details"] = " | ".join(conflict_notes)
 
@@ -137,14 +169,14 @@ def cross_validate_medicine(
 
 
 def cross_validate_prescription(prescription_data: Dict[str, Any], raw_ocr_text: str, ocr_quality: str) -> Dict[str, Any]:
-    """Validate all medicines in prescription against raw OCR and update overall prescription flags."""
+    """Validate all medicines in prescription against raw OCR; human confirmation always remains pending."""
     medicines = prescription_data.get("medicines", [])
     has_unclear = False
 
     for med in medicines:
         cross_validate_medicine(med, raw_ocr_text, ocr_quality)
-        if med["verification_status"] in {"review_required", "unclear"}:
+        if med.get("verification_status") in {"review_required", "unclear", "ocr_matched"}:
             has_unclear = True
 
-    prescription_data["has_unclear_fields"] = has_unclear
+    prescription_data["has_unclear_fields"] = has_unclear or len(medicines) == 0
     return prescription_data

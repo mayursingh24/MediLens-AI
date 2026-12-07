@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}RecallGuard Batch Safety Checker — MediLens AI{% endblock %}
+
+{% block content %}
+<div style="max-width: 1020px; margin: 0 auto; padding-bottom: 4.5rem;">
+
+  <div style="margin-bottom: 2rem;">
+    <span class="section-kicker">CDSCO NSQ &amp; Spurious Drug Alert Screening</span>
+    <h1 style="font-size: 2rem; font-weight: 600; margin: 0;">RecallGuard Batch Checker</h1>
+    <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0.3rem 0 0;">
+      Enter the batch number printed on your medicine strip or paste a scanned packaging QR payload to check against imported CDSCO monthly NSQ and spurious drug alert records.
+    </p>
+  </div>
+
+  <!-- Important Regulatory Disclaimer -->
+  <div class="alert alert-info" style="margin-bottom: 1.5rem;">
+    <span><strong>Important limitation:</strong> Checking a batch number or QR code against an alert index cannot prove that a medicine is genuine or safe. Only a reported CDSCO match can be positively flagged.</span>
+  </div>
+
+  {% if result %}
+    <div class="card" style="margin-bottom: 1.75rem; border-left: 4px solid {% if result.outcome == 'alert_match_found' %}var(--danger){% elif result.outcome == 'insufficient_information' %}var(--warning){% else %}var(--text-main){% endif %};">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+        <h2 style="font-size: 1.2rem; font-weight: 600; margin: 0;">{{ result.title }}</h2>
+        <span class="badge {% if result.outcome == 'alert_match_found' %}badge-unclear{% elif result.outcome == 'insufficient_information' %}badge-review{% else %}badge-ai{% endif %}">
+          {{ result.outcome|replace('_', ' ') }}
+        </span>
+      </div>
+      <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 0.75rem;">{{ result.summary }}</p>
+
+      {% if result.matches %}
+        <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 0.75rem;">
+          {% for m in result.matches %}
+            <div style="padding: 0.85rem; background: var(--danger-light); border: 1px solid var(--danger-border); border-radius: var(--radius-xs); font-size: 0.85rem;">
+              <strong>{{ m.drug_name }}</strong> &bull; Batch: <code>{{ m.batch_number }}</code> &bull; Type: <strong>{{ m.alert_type }}</strong><br>
+              Manufacturer: {{ m.manufacturer }} &bull; List: {{ m.cdsco_list_month }}<br>
+              Lab Finding ({{ m.lab_name or 'CDSCO Lab' }}): {{ m.failure_reason }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div style="font-size: 0.8rem; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 0.6rem;">
+        {{ result.disclaimer }} (<a href="{{ result.source_url }}" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">CDSCO Official Alerts</a>)
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Input Card -->
+  <div class="card" style="margin-bottom: 2rem;">
+    <form method="POST" action="{{ url_for('recallguard.index') }}">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="drug_name">Medicine or brand name</label>
+          <input type="text" id="drug_name" name="drug_name" class="form-control" value="{{ form_vals.drug_name }}" placeholder="e.g. Amoxicillin / Pan-D">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="batch_number">Batch / Lot number</label>
+          <input type="text" id="batch_number" name="batch_number" class="form-control" value="{{ form_vals.batch_number }}" placeholder="e.g. AMX-NSQ-112">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="manufacturer">Manufacturer (optional)</label>
+          <input type="text" id="manufacturer" name="manufacturer" class="form-control" value="{{ form_vals.manufacturer }}" placeholder="e.g. Manufacturer on strip">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="qr_payload">Or paste packaging QR / GS1 barcode text</label>
+        <input type="text" id="qr_payload" name="qr_payload" class="form-control" value="{{ form_vals.qr_payload }}" placeholder="e.g. Drug: Paracetamol 500mg | Batch No: PCM-2504X">
+      </div>
+
+      <button type="submit" class="btn btn-primary">Screen against CDSCO alerts</button>
+    </form>
+  </div>
+
+  <!-- Indexed CDSCO Alert Records -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+      <h2 style="font-size: 1.15rem; font-weight: 600; margin: 0;">Indexed CDSCO Batch Alert Records</h2>
+      <span style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);">{{ indexed_alerts|length }} record(s)</span>
+    </div>
+
+    <div class="table-responsive-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Drug name</th>
+            <th>Batch no.</th>
+            <th>Alert type</th>
+            <th>CDSCO list</th>
+            <th>Lab finding</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in indexed_alerts %}
+            <tr>
+              <td>
+                <strong>{{ row.drug_name }}</strong>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">{{ row.manufacturer }}</div>
+              </td>
+              <td style="font-family: var(--font-mono); font-weight: 600;">{{ row.batch_number }}</td>
+              <td><span class="badge {% if row.alert_type in ['Spurious', 'Adulterated'] %}badge-unclear{% else %}badge-review{% endif %}">{{ row.alert_type }}</span></td>
+              <td style="font-size: 0.82rem;">{{ row.cdsco_list_month }}</td>
+              <td style="font-size: 0.82rem; color: var(--text-secondary);">{{ row.failure_reason }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

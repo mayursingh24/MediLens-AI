@@ -100,12 +100,12 @@ document.addEventListener("DOMContentLoaded", () => {
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
               <div>
                 <h3 style="font-size: 1.15rem; font-weight: 700;">${p.name}</h3>
-                <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0.2rem 0;">📍 ${p.address}</p>
-                ${p.phone ? `<p style="font-size: 0.85rem;">📞 <a href="tel:${p.phone}">${p.phone}</a></p>` : ''}
+                <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0.2rem 0;">${p.address}</p>
+                ${p.phone ? `<p style="font-size: 0.85rem;">Phone: <a href="tel:${p.phone}">${p.phone}</a></p>` : ''}
               </div>
               <div style="text-align: right;">
                 <span class="badge" style="background: var(--secondary-light); color: var(--secondary); font-size: 0.85rem;">
-                  🚗 ${p.distance_km} km away
+                  ${p.distance_km} km away
                 </span>
                 <div style="margin-top: 0.5rem;">
                   <a href="${p.directions_url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">

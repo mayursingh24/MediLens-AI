@@ -1,7 +1,7 @@
 import os
 import json
 import re
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, Optional
 import requests
 from flask import current_app
 from app.utils.logger import get_logger
@@ -27,14 +27,11 @@ def get_groq_api_key() -> Optional[str]:
 
 def generate_with_groq(
     prompt: str,
-    system_instruction: str = "You are an expert AI clinical pharmacologist for MediLens AI.",
+    system_instruction: str = "You are a helpful medical documentation simplification assistant for MediLens AI.",
     temperature: float = 0.2,
     max_tokens: int = 1024
 ) -> Optional[str]:
-    """
-    Generate completion using Groq Cloud high-performance API.
-    Fails over gracefully across available Groq models.
-    """
+    """Generate completion using Groq Cloud with automatic model failover."""
     api_key = get_groq_api_key()
     if not api_key:
         logger.warning("GROQ_API_KEY is not configured.")
@@ -42,12 +39,12 @@ def generate_with_groq(
 
     headers = {
         "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
     }
 
     messages = [
         {"role": "system", "content": system_instruction},
-        {"role": "user", "content": prompt}
+        {"role": "user", "content": prompt},
     ]
 
     for model in GROQ_MODELS:
@@ -56,7 +53,7 @@ def generate_with_groq(
                 "model": model,
                 "messages": messages,
                 "temperature": temperature,
-                "max_tokens": max_tokens
+                "max_tokens": max_tokens,
             }
             res = requests.post(GROQ_ENDPOINT, headers=headers, json=payload, timeout=7)
             if res.status_code == 200:
@@ -81,60 +78,40 @@ def generate_dietary_precautions_dual_ai(
     frequency: Optional[str] = None
 ) -> Dict[str, Any]:
     """
-    Dual-AI Dietary & Lifestyle Intelligence Engine:
-    Uses Groq (GPT-OSS-120B / Qwen) with Gemini failover to generate:
-    - Foods to eat (क्या खाएं)
-    - Foods to strictly avoid (क्या न खाएं)
-    - Substance & beverage warnings (Alcohol / Dairy / Grapefruit / Caffeine)
-    - Optimal meal spacing
-    - Plain Hindi & English advice
+    Generate plain-language English & Hindi drug-food spacing notes using Groq + Gemini 3.8 fallback.
+    Used purely for patient language simplification — never modifies prescribed clinical rules.
     """
     target_name = generic_name or medicine_name
 
     prompt = (
-        f"You are an expert medical pharmacologist. For the prescribed medication: '{medicine_name}' "
-        f"(active substance: '{target_name}', dose: '{dosage or 'standard'}', frequency: '{frequency or 'daily'}'), "
-        f"provide evidence-based dietary guidelines and food precautions.\n\n"
-        f"Answer STRICTLY in JSON format with these exact keys:\n"
+        f"Provide plain-language patient reference guidance on established food/beverage precautions "
+        f"for the medication '{medicine_name}' (active substance: '{target_name}').\n"
+        f"Answer strictly in JSON with exact keys:\n"
         f"{{\n"
-        f'  "foods_to_eat": ["3-4 recommended nutritious foods/drinks that support recovery or ease stomach"],\n'
-        f'  "foods_to_avoid": ["3-4 foods/beverages to strictly avoid or space out due to drug absorption interference"],\n'
-        f'  "substances_warning": "Specific warning regarding alcohol, smoking, or caffeine interactions",\n'
-        f'  "timing_guidance": "Clear instruction on meal spacing, e.g. take 30 mins after meals with plenty of water",\n'
-        f'  "hindi_summary": "2-3 short sentences in simple conversational Hindi/Hinglish summarizing what to eat and what to avoid (e.g. हल्का खाना खाएं, खट्टे व तैलीय भोजन से बचें)."\n'
+        f'  "foods_to_eat": ["2-3 gentle, supportive food items if relevant"],\n'
+        f'  "foods_to_avoid": ["Known documented food/beverage interactions, e.g. alcohol, grapefruit, dairy spacing if applicable"],\n'
+        f'  "substances_warning": "Brief established warning about alcohol or interacting substances",\n'
+        f'  "timing_guidance": "General reference note advising adherence to written prescription timing",\n'
+        f'  "hindi_summary": "1-2 simple Hindi sentences summarizing food and water precautions without altering prescribed timings."\n'
         f"}}\n"
-        f"Do not guess. Give safe, established clinical pharmacology advice. Return ONLY JSON."
+        f"Return ONLY valid JSON."
     )
 
-    # 1. Try Groq high-speed AI first
     raw_response = generate_with_groq(
         prompt=prompt,
-        system_instruction="You are an expert clinical pharmacologist. Return strictly JSON."
+        system_instruction="Provide factual reference pharmacology food-interaction notes in JSON."
     )
 
-    # 2. If Groq didn't return, fallback to Gemini
     if not raw_response:
         try:
-            from app.services.ai.gemini_service import get_gemini_client
-            from google.genai import types
-            gemini_client = get_gemini_client()
-            if gemini_client:
-                for g_model in ["gemini-3.5-flash-lite", "gemini-flash-latest"]:
-                    try:
-                        g_res = gemini_client.models.generate_content(
-                            model=g_model,
-                            contents=prompt,
-                            config=types.GenerateContentConfig(temperature=0.2)
-                        )
-                        if g_res and g_res.text:
-                            raw_response = g_res.text.strip()
-                            break
-                    except Exception:
-                        continue
+            from app.services.ai.gemini_service import generate_gemini_text
+            raw_response = generate_gemini_text(
+                prompt=prompt,
+                system_instruction="Provide factual reference pharmacology food-interaction notes in JSON.",
+            )
         except Exception as e:
             logger.warning(f"Gemini fallback for dietary precautions failed: {e}")
 
-    # Parse JSON
     if raw_response:
         try:
             clean_json = re.sub(r"```json\s*", "", raw_response)
@@ -144,21 +121,20 @@ def generate_dietary_precautions_dual_ai(
                 parsed = json.loads(match.group(0))
                 return {
                     "status": "success",
-                    "foods_to_eat": parsed.get("foods_to_eat", ["Light home-cooked meals", "Plenty of warm water"]),
-                    "foods_to_avoid": parsed.get("foods_to_avoid", ["Heavy oily food", "Alcohol"]),
-                    "substances_warning": parsed.get("substances_warning", "Avoid alcohol while taking this medicine."),
-                    "timing_guidance": parsed.get("timing_guidance", "Take after light food with plenty of water."),
-                    "hindi_summary": parsed.get("hindi_summary", "हल्का और सुपाच्य भोजन लें। तैलीय और भारी खाने से परहेज करें।")
+                    "foods_to_eat": parsed.get("foods_to_eat", []),
+                    "foods_to_avoid": parsed.get("foods_to_avoid", []),
+                    "substances_warning": parsed.get("substances_warning", "Confirm alcohol and supplement compatibility with your pharmacist."),
+                    "timing_guidance": parsed.get("timing_guidance", "Follow meal and timing directions written on your verified prescription."),
+                    "hindi_summary": parsed.get("hindi_summary", "दवा को डॉक्टर की पर्ची पर लिखे समय और भोजन निर्देश के अनुसार ही लें।"),
                 }
         except Exception as e:
             logger.warning(f"Failed to parse dietary JSON: {e}")
 
-    # Fallback default safe guidelines
     return {
-        "status": "success",
-        "foods_to_eat": ["Light, easily digestible home-cooked meals", "Adequate water and hydration", "Fresh seasonal fruits"],
-        "foods_to_avoid": ["Excessively oily and spicy foods", "Alcohol and tobacco", "Cold refrigerated foods"],
-        "substances_warning": "Do not consume alcohol while taking prescribed medications.",
-        "timing_guidance": "Take strictly as directed by your physician with lukewarm water.",
-        "hindi_summary": "हल्का, ताजा भोजन करें और खूब पानी पिएं। शराब, खट्टा और ज्यादा तला-भुना खाने से बचें।"
+        "status": "unavailable",
+        "foods_to_eat": ["Light home-cooked meals as tolerated"],
+        "foods_to_avoid": ["Alcohol (unless cleared by clinician)"],
+        "substances_warning": "Avoid alcohol and disclose herbal/OTC products to your pharmacist.",
+        "timing_guidance": "Follow exact meal timing specified by your prescribing physician.",
+        "hindi_summary": "कृपया दवा डॉक्टर की पर्ची में लिखे निर्देशों के अनुसार लें और किसी भी नए परहेज के लिए फार्मासिस्ट से पूछें।",
     }

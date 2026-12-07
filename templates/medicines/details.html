@@ -1,332 +1,217 @@
 {% extends "base.html" %}
 
-{% block title %}{{ medicine.display_name }} — Clinical Profile & Cost — MEDILENS{% endblock %}
+{% block title %}{{ medicine.display_name }} — Reference Monograph | MediLens AI{% endblock %}
 
 {% block content %}
-<div style="max-width: 920px; margin: 1.5rem auto 4rem; padding: 0 1rem;">
+<div style="max-width: 1120px; margin: 0 auto; padding-bottom: 5rem;">
 
-  <!-- Header Navigation & Action Bar -->
-  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1.25rem;">
+  <!-- Breadcrumb & Header -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem;">
     <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
-        <span style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);">
-          // PHARMACOLOGICAL RECORD
-        </span>
-        {% if medicine.verification_status == 'verified' %}
-          <span class="badge" style="background: #111111; color: #FFFFFF; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.04em;">VERIFIED</span>
+      <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+        <a href="{{ url_for('medicines.index') }}">Medicines</a> / <span>{{ medicine.display_name }}</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+        <h1 style="font-size: 2rem; font-weight: 600; margin: 0;">{{ medicine.display_name }}</h1>
+        {% if medicine.is_explicitly_discontinued %}
+          <span class="badge badge-unclear">Explicitly stopped</span>
+        {% elif medicine.is_user_verified %}
+          <span class="badge badge-verified">Human verified</span>
         {% else %}
-          <span class="badge" style="background: var(--bg-card-subtle); color: var(--text-muted); border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.68rem;">{{ medicine.verification_status|upper }}</span>
+          <span class="badge badge-review">Pending verification</span>
         {% endif %}
       </div>
-      <h1 style="font-family: var(--font-heading); font-size: 2.3rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.1;">
-        {{ medicine.display_name }}.
-      </h1>
-      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
-        Prescription order audit, clinical pharmacology monograph, and Jan Aushadhi generic pricing.
-      </p>
+      <div style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.25rem;">
+        {{ medicine.display_strength or 'Strength unspecified' }}
+        {% if medicine.display_form %} &bull; {{ medicine.display_form }}{% endif %}
+        {% if medicine.generic_name %} &bull; Active ingredient: <strong>{{ medicine.generic_name }}</strong>{% endif %}
+        {% if medicine.abdm_drug_code %} &bull; <span style="font-family: var(--font-mono); font-size: 0.78rem;">{{ medicine.abdm_drug_code }}</span>{% endif %}
+      </div>
     </div>
 
-    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-      <button type="button" class="btn btn-secondary btn-sm" onclick="speakMedicineInfo()" style="font-family: var(--font-mono); font-size: 0.78rem; display: inline-flex; align-items: center; gap: 0.35rem;">
-        <span>🎧</span> Listen
-      </button>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="shareMedicineWhatsApp()" style="font-family: var(--font-mono); font-size: 0.78rem; display: inline-flex; align-items: center; gap: 0.35rem;">
-        <span>📲</span> WhatsApp
-      </button>
-      <a href="{{ url_for('medicines.index') }}" class="btn btn-secondary btn-sm" style="font-family: var(--font-mono); font-size: 0.78rem;">
-        &larr; Medicines
-      </a>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="speakMedicineInfo()">Listen (Audio summary)</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="shareMedicineWhatsApp()">Share summary</button>
+      <a href="{{ url_for('prescriptions.result', prescription_id=medicine.prescription_id) }}" class="btn btn-primary btn-sm">Verify in prescription</a>
     </div>
   </div>
 
-  <!-- SECTION 1: FROM YOUR PRESCRIPTION (Mandatory Clinical Separation) -->
-  <div class="card" style="margin-bottom: 1.5rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.75rem; box-shadow: var(--shadow-sm);">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
-      <h2 style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 0;">
-        // 01 PHYSICIAN PRESCRIPTION ORDER
-      </h2>
-      <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">
-        DOCUMENT ORDER
-      </span>
+  <!-- Verification Gate Warning if unverified -->
+  {% if not medicine.is_user_verified %}
+    <div class="alert alert-warning" style="margin-bottom: 1.5rem;">
+      <span><strong>Transcription awaiting verification:</strong> Fields extracted automatically from the uploaded document must be checked against the original prescription before relying on dosing timings.</span>
     </div>
+  {% endif %}
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
-      <div class="summary-item">
-        <span class="summary-label">Strength</span>
-        <div class="summary-value">{{ medicine.display_strength or 'Not specified' }}</div>
+  <!-- Documented Prescription Order Ledger -->
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <h2 style="font-size: 1.15rem; font-weight: 600; margin: 0 0 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.65rem;">
+      Documented Prescription Order
+    </h2>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem;">
+      <div>
+        <div style="font-size: 0.76rem; color: var(--text-muted);">Dosage amount</div>
+        <div style="font-weight: 600; font-size: 0.95rem;">
+          {{ medicine.display_dosage or 'Not specified — verification required' }}
+        </div>
       </div>
-      <div class="summary-item">
-        <span class="summary-label">Form</span>
-        <div class="summary-value">{{ medicine.display_form or 'Tablet' }}</div>
+      <div>
+        <div style="font-size: 0.76rem; color: var(--text-muted);">Frequency pattern</div>
+        <div style="font-weight: 600; font-size: 0.95rem;">
+          {{ medicine.display_frequency or 'Not specified — verification required' }}
+        </div>
       </div>
-      <div class="summary-item">
-        <span class="summary-label">Frequency / Pattern</span>
-        <div class="summary-value">{{ medicine.display_frequency or 'As directed' }}</div>
+      <div>
+        <div style="font-size: 0.76rem; color: var(--text-muted);">Food timing</div>
+        <div style="font-weight: 600; font-size: 0.95rem;">
+          {{ medicine.display_food_instruction or 'Not documented' }}
+        </div>
       </div>
-      <div class="summary-item">
-        <span class="summary-label">Meal Instruction</span>
-        <div class="summary-value">{{ medicine.display_food_instruction or 'As directed' }}</div>
-      </div>
-      <div class="summary-item">
-        <span class="summary-label">Course Duration</span>
-        <div class="summary-value">{{ medicine.display_duration_days or 'Ongoing' }} days</div>
-      </div>
-      <div class="summary-item">
-        <span class="summary-label">Prescribing Doctor</span>
-        <div class="summary-value">Dr. {{ medicine.prescription.doctor_name or 'Doctor' }}</div>
+      <div>
+        <div style="font-size: 0.76rem; color: var(--text-muted);">Course duration</div>
+        <div style="font-weight: 600; font-size: 0.95rem;">
+          {% if medicine.display_duration_days %}{{ medicine.display_duration_days }} days{% else %}Not specified — verification required{% endif %}
+        </div>
       </div>
     </div>
 
     {% if medicine.special_instruction %}
-      <div style="margin-top: 1.25rem; padding: 0.85rem 1.15rem; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 0.88rem;">
-        <strong style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-main);">Special Doctor Instruction:</strong>
-        <p style="margin: 0.35rem 0 0; color: var(--text-main);">{{ medicine.special_instruction }}</p>
+      <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color); font-size: 0.88rem; color: var(--text-secondary);">
+        <strong>Special instruction:</strong> {{ medicine.special_instruction }}
       </div>
     {% endif %}
-
-    <div style="margin-top: 1rem; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted);">
-      Source File: <em>{{ medicine.prescription.original_filename }}</em> &bull; Page {{ medicine.source_page }}
-    </div>
   </div>
 
-  <!-- SECTION 2: COST ESTIMATION & JAN AUSHADHI ARBITRAGE -->
-  <div class="card" style="margin-bottom: 1.5rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.75rem; box-shadow: var(--shadow-sm);">
-    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
-      <h2 style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 0;">
-        // 02 PRICING & GENERIC ARBITRAGE
-      </h2>
-      <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">
-        PHARMACY INDEX
-      </span>
-    </div>
+  <!-- Reference Monograph & Exact PMBI Pricing Two-Column -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
 
-    {% if pricing_info.status == 'verified' %}
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
-        <div>
-          <div style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); letter-spacing: 0.06em; margin-bottom: 0.25rem;">
-            Market Retail Price (Brand Benchmark)
-          </div>
-          <div style="font-family: var(--font-heading); font-size: 2rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.02em;">
-            {{ pricing_info.price }}
-          </div>
-          {% if pricing_info.brand_mrp or pricing_info.online_discount_price %}
-            <div style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-muted); margin-top: 0.35rem; display: flex; gap: 1rem; flex-wrap: wrap;">
-              {% if pricing_info.brand_mrp %}
-                <span>Standard MRP: <strong style="color: var(--text-main);">{{ pricing_info.brand_mrp }}</strong></span>
-              {% endif %}
-              {% if pricing_info.online_discount_price %}
-                <span>Online Rate: <strong style="color: var(--text-main);">{{ pricing_info.online_discount_price }}</strong></span>
-              {% endif %}
-            </div>
-          {% endif %}
-          <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); margin-top: 0.5rem;">
-            Source: {{ pricing_info.source }} &bull; Audited: {{ pricing_info.last_updated }}
-          </div>
-        </div>
+    <!-- Regulatory Monograph Card -->
+    <div class="card">
+      <span class="section-kicker">Reference Pharmacology</span>
+      <h2 style="font-size: 1.15rem; font-weight: 600; margin: 0 0 0.85rem;">Clinical Reference Summary</h2>
 
-        <span class="badge" style="background: var(--bg-card-subtle); color: var(--text-main); border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.75rem; padding: 0.4rem 0.75rem;">
-          ✓ VERIFIED MARKET DATA
-        </span>
-      </div>
-
-      {% if pricing_info.generic_alternative %}
-        <!-- PMBJP Generic Alternative & Savings Box -->
-        <div style="padding: 1.25rem; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      {% if general_info and general_info.status == 'success' %}
+        <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.88rem; line-height: 1.55;">
           <div>
-            <div style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #059669; letter-spacing: 0.06em;">
-              🇮🇳 Pradhan Mantri Jan Aushadhi (Generic Equivalent)
-            </div>
-            <div style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-top: 0.25rem;">
-              {{ pricing_info.generic_alternative }}
-              {% if pricing_info.generic_price %}
-                &bull; <span style="color: #059669; font-weight: 800;">{{ pricing_info.generic_price }}</span>
-              {% endif %}
-            </div>
-            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
-              Bioequivalent active molecule manufactured to Indian Pharmacopoeia standards.
-            </div>
+            <div style="font-weight: 600; color: var(--text-main);">Therapeutic purpose</div>
+            <div style="color: var(--text-secondary);">{{ general_info.why_taking_this }}</div>
           </div>
-
-          {% if pricing_info.savings_percentage %}
-            <div style="text-align: right;">
-              <span class="badge" style="background: #111111; color: #FFFFFF; font-family: var(--font-mono); font-weight: 800; padding: 0.5rem 0.95rem; font-size: 0.88rem;">
-                SAVE ~{{ pricing_info.savings_percentage }}%
-              </span>
-            </div>
-          {% endif %}
+          <div>
+            <div style="font-weight: 600; color: var(--text-main);">Key warnings</div>
+            <div style="color: var(--text-secondary);">{{ general_info.warnings }}</div>
+          </div>
+          <div>
+            <div style="font-weight: 600; color: var(--text-main);">Interactions guidance</div>
+            <div style="color: var(--text-secondary);">{{ general_info.interactions }}</div>
+          </div>
+          <div>
+            <div style="font-weight: 600; color: var(--text-main);">Age-group considerations</div>
+            <div style="color: var(--text-secondary);">{{ general_info.age_considerations }}</div>
+          </div>
+          <div>
+            <div style="font-weight: 600; color: var(--text-main);">Storage</div>
+            <div style="color: var(--text-secondary);">{{ general_info.storage }}</div>
+          </div>
         </div>
+
+        {% if general_info.sources %}
+          <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color); font-size: 0.78rem; color: var(--text-muted);">
+            <strong>Sources:</strong>
+            {% for src in general_info.sources %}
+              <a href="{{ src.source_url }}" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">{{ src.source_name }}</a>{% if not loop.last %}, {% endif %}
+            {% endfor %}
+            <div style="margin-top: 0.25rem;">{{ general_info.disclaimer }}</div>
+          </div>
+        {% endif %}
+      {% else %}
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">
+          Reference monograph is currently unavailable for this name. Review the package insert or confirm details with a licensed pharmacist.
+        </p>
       {% endif %}
-
-    {% else %}
-      <div style="padding: 0.5rem 0;">
-        <p style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); margin: 0 0 0.25rem;">
-          Current pricing could not be verified in real time.
-        </p>
-        <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
-          In accordance with MediLens clinical standards, pricing data is never synthesized or fabricated. Confirm with your local chemist or Kendra.
-        </p>
-      </div>
-    {% endif %}
-  </div>
-
-  <!-- SECTION 3: GENERAL MEDICINE INFORMATION (OpenFDA & Pharmacopoeia) -->
-  <div class="card" style="margin-bottom: 1.5rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.75rem; box-shadow: var(--shadow-sm);">
-    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
-      <h2 style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 0;">
-        // 03 CLINICAL PHARMACOLOGY MONOGRAPH
-      </h2>
-      <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">
-        OFFICIAL REGISTRY
-      </span>
     </div>
 
-    {% if general_info.status == 'success' %}
-      <div style="display: flex; flex-direction: column; gap: 1.25rem; font-size: 0.9rem; line-height: 1.55;">
-        
-        <div>
-          <strong style="font-family: var(--font-mono); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 0.25rem;">
-            Active Substance / Generic Molecule
-          </strong>
-          <div style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 800; color: var(--text-main);">
-            {{ general_info.generic_name or (general_info.data.generic_name if general_info.data else medicine.display_name) }}
-          </div>
-        </div>
+    <!-- Right Column: Exact PMBI MRP & Missed Dose Guidance -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
 
-        <div>
-          <strong style="font-family: var(--font-mono); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 0.25rem;">
-            Clinical Indications & Purpose
-          </strong>
-          <p style="color: var(--text-main); margin: 0;">
-            {{ general_info.indications or (general_info.data.indications if general_info.data else 'Standard therapeutic indications.') }}
+      <!-- Exact Composition PMBI Comparison -->
+      <div class="card">
+        <span class="section-kicker">Composition &amp; Date-Stamped MRP</span>
+        <h2 style="font-size: 1.15rem; font-weight: 600; margin: 0 0 0.75rem;">Jan Aushadhi Affordability Reference</h2>
+
+        {% if pricing_info and pricing_info.status == 'verified' %}
+          <div style="display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.88rem;">
+            <div><strong>Matched generic:</strong> {{ pricing_info.generic_alternative }}</div>
+            <div><strong>Jan Aushadhi MRP:</strong> <strong style="color: var(--success);">{{ pricing_info.generic_price }}</strong></div>
+            <div><strong>Reference brand MRP:</strong> {{ pricing_info.brand_mrp }}</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+              Estimated 30-day comparison at 1 unit/day: &#8377;{{ "%.2f"|format(pricing_info.estimated_monthly_jan_aushadhi) }} (PMBI) vs &#8377;{{ "%.2f"|format(pricing_info.estimated_monthly_brand) }} (Ref. Brand)
+            </div>
+            <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.35rem; padding-top: 0.6rem; border-top: 1px solid var(--border-color);">
+              Source: {{ pricing_info.source }} ({{ pricing_info.last_updated }}).<br>
+              <strong>Important:</strong> {{ pricing_info.switch_caution }}
+            </div>
+          </div>
+        {% else %}
+          <p style="font-size: 0.86rem; color: var(--text-secondary); margin: 0;">
+            {{ pricing_info.message if pricing_info else 'No exact PMBI Jan Aushadhi entry matched for this strength and dosage form.' }}
           </p>
-        </div>
-
-        {% if general_info.administration or (general_info.data and general_info.data.administration) %}
-          <div>
-            <strong style="font-family: var(--font-mono); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 0.25rem;">
-              Administration Guidelines
-            </strong>
-            <p style="color: var(--text-main); margin: 0;">
-              {{ general_info.administration or general_info.data.administration }}
-            </p>
-          </div>
         {% endif %}
-
-        {% if general_info.warnings or (general_info.data and general_info.data.warnings) %}
-          <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: var(--radius-sm); padding: 1rem;">
-            <strong style="font-family: var(--font-mono); color: #B45309; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 0.35rem;">
-              Clinical Warnings & Precautions
-            </strong>
-            <p style="color: #78350F; margin: 0; font-size: 0.88rem;">
-              {{ general_info.warnings or general_info.data.warnings }}
-            </p>
-          </div>
-        {% endif %}
-
-        {% if general_info.storage or (general_info.data and general_info.data.storage) %}
-          <div>
-            <strong style="font-family: var(--font-mono); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 0.25rem;">
-              Storage & Handling
-            </strong>
-            <p style="color: var(--text-main); margin: 0;">
-              {{ general_info.storage or general_info.data.storage }}
-            </p>
-          </div>
-        {% endif %}
-
-        <!-- Attribution Strip -->
-        <div style="padding-top: 0.85rem; border-top: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
-          <div>
-            {% if general_info.sources and general_info.sources|length > 0 %}
-              <span>Registry Source: </span>
-              <a href="{{ general_info.sources[0].source_url }}" target="_blank" rel="noopener noreferrer" style="color: var(--text-main); text-decoration: underline;">
-                {{ general_info.sources[0].source_name }}
-              </a>
-              <span> &bull; {{ general_info.sources[0].retrieved_at }}</span>
-            {% else %}
-              <span>Verified via OpenFDA & Indian Pharmacopoeia Registries</span>
-            {% endif %}
-          </div>
-          <span style="font-weight: 700; color: var(--text-main);">AUDITED RECORD</span>
-        </div>
-
-        <div style="font-size: 0.78rem; color: var(--text-muted); padding: 0.65rem 0.85rem; background: var(--bg-card-subtle); border-radius: var(--radius-sm);">
-          <strong>DISCLAIMER:</strong> {{ general_info.disclaimer or 'Derived from official clinical pharmacopoeia labeling. Does not replace direct physician advice.' }}
-        </div>
-      </div>
-    {% else %}
-      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
-        {{ general_info.message or 'General drug reference information is currently unavailable for this item.' }}
-      </p>
-    {% endif %}
-  </div>
-
-  <!-- SECTION 4: FOOD & DIETARY PRECAUTIONS -->
-  {% set diet = medicine.dietary_guidelines %}
-  {% if diet %}
-    <div class="card" style="margin-bottom: 2rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.75rem; box-shadow: var(--shadow-sm);">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
-        <h2 style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 0;">
-          // 04 FOOD & DIETARY PRECAUTIONS
-        </h2>
-        <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">
-          NUTRITION PROTOCOL
-        </span>
       </div>
 
-      {% if diet.hindi_summary %}
-        <div style="background: var(--bg-card-subtle); border-left: 3px solid var(--text-main); border-radius: 4px; padding: 0.85rem 1.15rem; font-size: 0.88rem; color: var(--text-main); margin-bottom: 1.25rem; line-height: 1.55;">
-          <strong>मुख्य सलाह:</strong> {{ diet.hindi_summary }}
+      <!-- Missed Dose Notice -->
+      {% if general_info and general_info.missed_dose_protocol %}
+        {% set mdp = general_info.missed_dose_protocol %}
+        <div class="card">
+          <span class="section-kicker">Patient Education</span>
+          <h2 style="font-size: 1.1rem; font-weight: 600; margin: 0 0 0.65rem;">Missed-Dose Precaution</h2>
+          <p style="font-size: 0.86rem; color: var(--text-main); margin: 0 0 0.45rem;">{{ mdp.short_rule }}</p>
+          <p style="font-size: 0.84rem; color: var(--danger); margin: 0 0 0.45rem;">{{ mdp.never_do }}</p>
+          {% if mdp.hindi_advice %}
+            <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 0;">{{ mdp.hindi_advice }}</p>
+          {% endif %}
         </div>
       {% endif %}
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
-        <!-- Foods to Eat -->
-        <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: var(--radius-sm); padding: 1.15rem;">
-          <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #166534; margin-bottom: 0.6rem;">
-            Recommended Foods (क्या खाएं)
-          </div>
-          <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.85rem; color: #14532D; line-height: 1.55;">
-            {% for item in diet.foods_to_eat %}
-              <li>{{ item }}</li>
-            {% endfor %}
-          </ul>
-        </div>
+    </div>
+  </div>
 
-        <!-- Foods to Avoid -->
-        <div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: var(--radius-sm); padding: 1.15rem;">
-          <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #991B1B; margin-bottom: 0.6rem;">
-            Strictly Avoid (क्या न खाएं)
-          </div>
-          <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.85rem; color: #7F1D1D; line-height: 1.55;">
-            {% for item in diet.foods_to_avoid %}
-              <li>{{ item }}</li>
-            {% endfor %}
-          </ul>
-        </div>
+  <!-- Informational Registered Indian Brand References -->
+  {% if general_info and general_info.brand_references %}
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+        <h2 style="font-size: 1.1rem; font-weight: 600; margin: 0;">Registered Indian Brands With Matching Active Substance</h2>
+        <span style="font-size: 0.78rem; color: var(--text-muted);">Informational reference only — confirm any brand change with your prescriber or pharmacist</span>
       </div>
-
-      <div style="display: flex; gap: 1rem; flex-wrap: wrap; font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 0.85rem;">
-        {% if diet.timing_guidance %}
-          <div style="flex: 1; min-width: 240px;">
-            <strong style="color: var(--text-main);">TIMING:</strong> {{ diet.timing_guidance }}
-          </div>
-        {% endif %}
-        {% if diet.substances_warning %}
-          <div style="flex: 1; min-width: 240px;">
-            <strong style="color: #991B1B;">ALCOHOL / TOBACCO:</strong> {{ diet.substances_warning }}
-          </div>
-        {% endif %}
+      <div class="table-responsive-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Brand name</th>
+              <th>ABDM code</th>
+              <th>Strength &amp; form</th>
+              <th>Manufacturer</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for br in general_info.brand_references %}
+              <tr>
+                <td><strong>{{ br.brand }}</strong></td>
+                <td style="font-family: var(--font-mono); font-size: 0.78rem;">{{ br.abdm_code }}</td>
+                <td>{{ br.strength }} &bull; {{ br.dosage_form }}</td>
+                <td style="color: var(--text-secondary);">{{ br.company }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
     </div>
   {% endif %}
 
   <!-- Bottom Action -->
-  <div style="text-align: center; margin-top: 2rem;">
-    <a href="{{ url_for('assistant.chat') }}" class="btn-ticket btn-ticket-secondary" style="font-size: 0.82rem; padding: 0.65rem 1.25rem;">
-      <span>ASK ASSISTANT ABOUT THIS MEDICINE</span>
-      <span class="btn-ticket-arrow">↗</span>
-    </a>
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+    <a href="{{ url_for('medicines.index') }}" class="btn btn-secondary btn-sm">&larr; Back to medicines</a>
+    <a href="{{ url_for('assistant.chat') }}" class="btn btn-primary btn-sm">Ask Document Explainer</a>
   </div>
 
 </div>
@@ -335,26 +220,32 @@
 {% block extra_scripts %}
 <script>
   function speakMedicineInfo() {
-    if (!window.speechSynthesis) return alert('Speech synthesis not supported on this browser.');
+    if (!window.speechSynthesis) {
+      alert("Speech synthesis is not supported in this browser.");
+      return;
+    }
     window.speechSynthesis.cancel();
-    const text = "{{ medicine.display_name }}. Prescribed frequency: {{ medicine.display_frequency }}. Meal timing: {{ medicine.display_food_instruction }}. Clinical purpose: {{ (general_info.why_taking_this or general_info.indications or '')|replace('\"', '')|truncate(180) }}";
+    const statusPrefix = {{ '""' if medicine.is_user_verified else '"Note: this transcription is pending human verification. "' }};
+    const freqText = {{ (medicine.display_frequency or 'frequency not specified')|tojson }};
+    const foodText = {{ (medicine.display_food_instruction or 'food timing not specified')|tojson }};
+    const purposeText = {{ ((general_info.why_taking_this if general_info else '') or '')|truncate(180)|tojson }};
+    const text = statusPrefix + {{ medicine.display_name|tojson }} + ". Documented frequency: " + freqText + ". Food instruction: " + foodText + ". " + purposeText;
     const utt = new SpeechSynthesisUtterance(text);
-    utt.rate = 0.95;
+    utt.lang = "en-IN";
+    utt.rate = 0.92;
     window.speechSynthesis.speak(utt);
   }
 
   function shareMedicineWhatsApp() {
-    let msg = `🏥 *MEDILENS — Medicine Profile*\n\n`;
-    msg += `💊 *{{ medicine.display_name }}* ({{ medicine.display_strength or 'standard' }})\n`;
-    msg += `📋 *Dose:* {{ medicine.display_frequency }} | 🍽 {{ medicine.display_food_instruction }} | ⏱ {{ medicine.display_duration_days }} Days\n\n`;
-    {% if pricing_info.status == 'verified' %}
-    msg += `💰 *Market Price:* {{ pricing_info.price }}\n`;
-    {% if pricing_info.generic_alternative %}
-    msg += `🇮🇳 *Jan Aushadhi Alternative:* {{ pricing_info.generic_alternative }} (Save ~{{ pricing_info.savings_percentage }}%)\n\n`;
+    let msg = "MEDILENS — Medication Reference Summary\n\n";
+    msg += "Medicine: " + {{ medicine.display_name|tojson }} + " (" + {{ (medicine.display_strength or 'strength unspecified')|tojson }} + ")\n";
+    msg += "Frequency: " + {{ (medicine.display_frequency or 'not specified')|tojson }} + "\n";
+    msg += "Food timing: " + {{ (medicine.display_food_instruction or 'not specified')|tojson }} + "\n";
+    msg += "Verification status: " + {{ ('Human verified' if medicine.is_user_verified else 'Pending human verification')|tojson }} + "\n";
+    {% if pricing_info and pricing_info.status == 'verified' %}
+      msg += "\nPMBI Reference: " + {{ pricing_info.generic_alternative|tojson }} + " — " + {{ pricing_info.generic_price|tojson }} + "\n";
     {% endif %}
-    {% endif %}
-    msg += `⚡ Audited by MEDILENS`;
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+    window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msg), "_blank");
   }
 </script>
 {% endblock %}

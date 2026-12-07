@@ -1,22 +1,31 @@
 from typing import Dict, Any, List, Optional
+from app.services.safety.medguard_service import (
+    screen_allergies,
+    _extract_med_record,
+)
 from app.utils.logger import get_logger
 
 logger = get_logger()
 
+# Curated Pediatric / Geriatric / Pregnancy Clinical Reference Sets over Canonical Active Ingredients
+PEDIATRIC_LIQUID_KEYWORDS = {"syrup", "suspension", "drops", "solution"}
+FLUOROQUINOLONE_INGREDIENTS = {"levofloxacin", "ciprofloxacin", "ofloxacin", "moxifloxacin"}
+BEERS_SEDATIVE_INGREDIENTS = {"cetirizine", "levocetirizine", "ebastine", "hydroxyzine", "diphenhydramine", "alprazolam", "clonazepam", "diazepam", "lorazepam"}
+NSAID_INGREDIENTS = {"ibuprofen", "diclofenac", "naproxen", "aceclofenac", "ketorolac", "etoricoxib", "nimesulide"}
+PREGNANCY_HIGH_CAUTION_INGREDIENTS = {"doxycycline", "methotrexate", "atorvastatin", "rosuvastatin", "simvastatin", "warfarin", "isotretinoin", "telmisartan", "ramipril", "enalapril", "losartan"}
+
 
 def analyze_patient_context_for_medicines(
     profile_data: Optional[Dict[str, Any]],
-    medicines: List[Dict[str, Any]]
+    medicines: List[Any],
+    structured_allergies: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """
-    Patient Context Engine:
-    Evaluates patient demographics, weight, age, and allergies against prescribed medications.
-    Enforces clinical safety:
-    - Distinguishes Pediatric (< 18), Adult (18-64), Older Adult (65+).
-    - Pediatric checks: Identifies weight-based dosing necessity. If weight is missing,
-      flags 'Additional information required' without inventing doses.
-    - Older adult checks: Highlights renal / fall / sedation cautions.
-    - Allergy checks: Cross-references patient allergy records against medicine names/classes.
+    Patient Context Screening Engine (MediLens 2.0):
+    - Uses standardized active ingredients rather than raw brand substring heuristics.
+    - Cross-checks structured allergy tree (Penicillin, Sulfa, NSAID, etc.).
+    - Flags pediatric, geriatric (65+), and pregnancy review points with source citations.
+    - Never issues unsupported treatment directives or weight-dose calculations without physician review.
     """
     if not profile_data:
         profile_data = {
@@ -27,16 +36,14 @@ def analyze_patient_context_for_medicines(
             "allergies": [],
             "existing_conditions": [],
             "pregnancy_status": None,
-            "age_category": "adult"
+            "age_category": "adult",
         }
 
     age = profile_data.get("age")
     weight_kg = profile_data.get("weight_kg")
-    allergies = [a.lower().strip() for a in profile_data.get("allergies", []) if a]
-    existing_conditions = [c.lower().strip() for c in profile_data.get("existing_conditions", []) if c]
+    allergies = profile_data.get("allergies", []) or []
     pregnancy = str(profile_data.get("pregnancy_status") or "").lower()
 
-    # Determine age category
     if age is not None:
         if age < 18:
             age_category = "pediatric"
@@ -50,138 +57,120 @@ def analyze_patient_context_for_medicines(
     clinical_alerts: List[Dict[str, Any]] = []
     medicine_context_evaluations: List[Dict[str, Any]] = []
 
-    # Common weight-sensitive pediatric drug classes / generics
-    weight_sensitive_keywords = [
-        "amoxicillin", "azithromycin", "cefixime", "paracetamol", "ibuprofen",
-        "augmentin", "syrup", "suspension", "drops", "pediatric"
-    ]
+    # 1. Source-backed Structured Allergy Screening (Direct + Cross-Reactivity Tree)
+    allergy_findings = screen_allergies(
+        medicines,
+        allergies=allergies,
+        structured_allergies=structured_allergies,
+    )
+    clinical_alerts.extend(allergy_findings)
 
     for med in medicines:
-        m_name = (med.get("display_name") or med.get("name") or "").lower()
-        strength = (med.get("display_strength") or med.get("strength") or "")
-        form = (med.get("display_form") or med.get("form") or "").lower()
+        rec = _extract_med_record(med)
+        med_display = rec["name"]
+        ings = rec["ingredients"]
+        form_lower = (rec["form"] or "").lower()
+
         m_eval = {
-            "medicine_name": med.get("display_name") or med.get("name"),
+            "medicine_name": med_display,
+            "normalized_ingredients": rec["ingredients_list"],
             "age_category": age_category,
             "weight_considered": bool(weight_kg),
-            "alerts": []
+            "alerts": [a["message"] for a in allergy_findings if a["medicine"] == med_display],
         }
 
-        # 1. Pediatric Evaluation (< 18 years)
+        # 2. Pediatric Evaluation (< 18 years)
         if age_category == "pediatric":
-            is_suspension = any(w in form for w in ["syrup", "suspension", "drop"])
-            is_weight_sensitive = any(w in m_name for w in weight_sensitive_keywords) or is_suspension
+            is_liquid = any(w in form_lower for w in PEDIATRIC_LIQUID_KEYWORDS)
+            if is_liquid and not weight_kg:
+                msg = (
+                    f"Pediatric Weight Unrecorded: '{med_display}' ({rec['form']}) typically uses weight-indexed dosing in children. "
+                    f"Document current weight in patient profile and verify exact mL volume with the pediatrician or dispensing pharmacist."
+                )
+                clinical_alerts.append({
+                    "title": f"Pediatric Documentation Check: {med_display}",
+                    "type": "pediatric_weight_missing",
+                    "category": "Pediatric Review",
+                    "severity": "high",
+                    "medicine": med_display,
+                    "message": msg,
+                    "action_required": "Confirm written dose and volume against child's current weight with doctor/pharmacist.",
+                    "source": "WHO Model Formulary for Children",
+                })
+                m_eval["alerts"].append(msg)
 
-            if is_weight_sensitive:
-                if not weight_kg:
-                    alert_msg = (
-                        f"Additional information required: '{med.get('display_name') or med.get('name')}' "
-                        f"in pediatric patients typically requires weight-based (mg/kg) dosing confirmation. "
-                        f"Please enter patient weight in Profile or verify the exact volume with the prescribing clinician."
-                    )
-                    clinical_alerts.append({
-                        "title": f"Pediatric Weight Verification: {med.get('display_name') or med.get('name')}",
-                        "type": "pediatric_weight_missing",
-                        "category": "Pediatric Dosing",
-                        "severity": "high",
-                        "medicine": med.get("display_name") or med.get("name"),
-                        "message": alert_msg,
-                        "action_required": "Confirm patient weight (kg) to compute safe volume."
-                    })
-                    m_eval["alerts"].append(alert_msg)
-                else:
-                    m_eval["pediatric_note"] = f"Pediatric patient weight documented ({weight_kg} kg). Dosing should match doctor's written instruction."
+            if (ings & FLUOROQUINOLONE_INGREDIENTS) and age is not None and age < 18:
+                msg = (
+                    f"Pediatric Clinical Review Required: Active fluoroquinolone ({', '.join(sorted(ings & FLUOROQUINOLONE_INGREDIENTS))}) "
+                    f"in '{med_display}' requires explicit specialist confirmation in patients under 18 years."
+                )
+                clinical_alerts.append({
+                    "title": f"Pediatric Regimen Review: {med_display}",
+                    "type": "pediatric_age_restriction",
+                    "category": "Age Advisory",
+                    "severity": "high",
+                    "medicine": med_display,
+                    "message": msg,
+                    "action_required": "Confirm indication directly with prescribing pediatrician before administration.",
+                    "source": "FDA Fluoroquinolone Pediatric Labeling & CDSCO",
+                })
+                m_eval["alerts"].append(msg)
 
-            # Minimum age restriction checks (e.g., Fluoroquinolones like Levofloxacin/Ciprofloxacin in young children)
-            if any(q in m_name for q in ["levofloxacin", "ciprofloxacin", "ofloxacin"]):
-                if age is not None and age < 16:
-                    warn = (
-                        f"Pediatric Clinical Alert: '{med.get('display_name') or med.get('name')}' belongs to fluoroquinolone class. "
-                        f"Typically reserved for specific pediatric indications due to musculoskeletal considerations. Verify with pediatrician."
-                    )
-                    clinical_alerts.append({
-                        "title": f"Pediatric Age Restriction: {med.get('display_name') or med.get('name')}",
-                        "type": "pediatric_age_restriction",
-                        "category": "Age Restriction",
-                        "severity": "high",
-                        "medicine": med.get("display_name") or med.get("name"),
-                        "message": warn,
-                        "action_required": "Verify alternative pediatric antibiotic with clinician."
-                    })
-                    m_eval["alerts"].append(warn)
-
-        # 2. Older Adult Evaluation (65+ years)
+        # 3. Older Adult Considerations (65+ years, AGS Beers Criteria Reference)
         elif age_category == "older_adult":
-            # Sedative / Antihistamines / Anticholinergics (Beers list awareness)
-            if any(s in m_name for s in ["ebast", "cetirizine", "hydroxyzine", "diphenhydramine", "diazepam", "alprazolam"]):
-                warn = (
-                    f"Older Adult Consideration: '{med.get('display_name') or med.get('name')}' has sedative or anticholinergic properties. "
-                    f"Monitor for drowsiness, dizziness, or fall risk."
+            if ings & BEERS_SEDATIVE_INGREDIENTS:
+                msg = (
+                    f"Older Adult Sedation & Fall Advisory (AGS Beers Criteria): '{med_display}' contains "
+                    f"{', '.join(sorted(ings & BEERS_SEDATIVE_INGREDIENTS))}, which can increase drowsiness or fall risk in adults 65+."
                 )
                 clinical_alerts.append({
-                    "title": f"Sedation / Fall Risk Alert: {med.get('display_name') or med.get('name')}",
+                    "title": f"Geriatric Caution: {med_display}",
                     "type": "older_adult_caution",
-                    "category": "Geriatric Caution",
-                    "severity": "medium",
-                    "medicine": med.get("display_name") or med.get("name"),
-                    "message": warn,
-                    "action_required": "Take bedtime dose and avoid driving or unassisted night mobility."
+                    "category": "Geriatric Review",
+                    "severity": "moderate",
+                    "medicine": med_display,
+                    "message": msg,
+                    "action_required": "Discuss fall precautions and timing with the treating physician or pharmacist.",
+                    "source": "AGS Beers Criteria & WHO Polypharmacy Technical Report",
                 })
-                m_eval["alerts"].append(warn)
+                m_eval["alerts"].append(msg)
 
-            # NSAID caution in elderly
-            if any(s in m_name for s in ["ibuprofen", "diclofenac", "naproxen", "aceclofenac"]):
-                warn = (
-                    f"Renal & Gastrointestinal Advisory: Older adults taking NSAIDs like '{med.get('display_name') or med.get('name')}' "
-                    f"should monitor blood pressure, renal function, and take with meals to protect stomach lining."
+            if ings & NSAID_INGREDIENTS:
+                msg = (
+                    f"Older Adult Renal & GI Advisory: Oral NSAIDs such as '{med_display}' ({', '.join(sorted(ings & NSAID_INGREDIENTS))}) "
+                    f"carry elevated gastrointestinal bleeding and renal strain risks in older adults."
                 )
                 clinical_alerts.append({
-                    "title": f"Renal & GI Advisory: {med.get('display_name') or med.get('name')}",
+                    "title": f"Geriatric NSAID Review: {med_display}",
                     "type": "older_adult_nsaid",
-                    "category": "Organ Safety",
-                    "severity": "medium",
-                    "medicine": med.get("display_name") or med.get("name"),
-                    "message": warn,
-                    "action_required": "Always consume after full meal; monitor hydration and renal parameters."
+                    "category": "Renal & GI Review",
+                    "severity": "high",
+                    "medicine": med_display,
+                    "message": msg,
+                    "action_required": "Confirm duration limit and gastroprotection needs with prescribing physician.",
+                    "source": "AGS Beers Criteria & FDA NSAID Labeling",
                 })
-                m_eval["alerts"].append(warn)
+                m_eval["alerts"].append(msg)
 
-        # 3. Documented Patient Allergies Cross-Check
-        for allergy in allergies:
-            if allergy and (allergy in m_name or m_name in allergy):
-                alert_msg = (
-                    f"CRITICAL ALLERGY MATCH: Patient has documented allergy to '{allergy.capitalize()}', "
-                    f"which matches prescribed medicine '{med.get('display_name') or med.get('name')}'. "
-                    f"Do not administer without immediate prescriber confirmation."
+        # 4. Pregnancy / Nursing Considerations
+        if any(tok in pregnancy for tok in ("positive", "yes", "true", "pregnant")):
+            matched_teratogens = ings & PREGNANCY_HIGH_CAUTION_INGREDIENTS
+            if matched_teratogens:
+                msg = (
+                    f"PREGNANCY SAFETY ESCALATION: '{med_display}' contains {', '.join(sorted(matched_teratogens))}, "
+                    f"which carries documented contraindications or caution during pregnancy."
                 )
                 clinical_alerts.append({
-                    "title": f"Documented Allergy Conflict: {allergy.capitalize()}",
-                    "type": "allergy_conflict",
-                    "category": "Allergy Alert",
-                    "severity": "critical",
-                    "medicine": med.get("display_name") or med.get("name"),
-                    "message": alert_msg,
-                    "action_required": "Do NOT take without doctor/pharmacist providing safe alternative."
-                })
-                m_eval["alerts"].append(alert_msg)
-
-        # 4. Pregnancy Considerations
-        if pregnancy in {"positive", "yes", "true", "pregnant"}:
-            if any(t in m_name for t in ["doxycycline", "methotrexate", "atorvastatin", "warfarin", "retinoid"]):
-                alert_msg = (
-                    f"PREGNANCY CAUTION: '{med.get('display_name') or med.get('name')}' carries significant clinical contraindications "
-                    f"during pregnancy. Confirm treatment alternative immediately with obstetrician/prescriber."
-                )
-                clinical_alerts.append({
-                    "title": f"Pregnancy Contraindication: {med.get('display_name') or med.get('name')}",
+                    "title": f"Pregnancy Clinical Review Required: {med_display}",
                     "type": "pregnancy_contraindication",
-                    "category": "Teratogenic / Pregnancy Risk",
+                    "category": "Pregnancy Advisory",
                     "severity": "critical",
-                    "medicine": med.get("display_name") or med.get("name"),
-                    "message": alert_msg,
-                    "action_required": "Consult gynecologist / prescribing doctor immediately before use."
+                    "medicine": med_display,
+                    "message": msg,
+                    "action_required": "Consult obstetrician / prescribing physician before taking this medication.",
+                    "source": "FDA Pregnancy & Lactation Labeling Rule (PLLR)",
                 })
-                m_eval["alerts"].append(alert_msg)
+                m_eval["alerts"].append(msg)
 
         medicine_context_evaluations.append(m_eval)
 
@@ -189,7 +178,7 @@ def analyze_patient_context_for_medicines(
         "age_category": age_category,
         "age": age,
         "weight_kg": weight_kg,
-        "allergies": profile_data.get("allergies", []),
+        "allergies": allergies,
         "clinical_alerts": clinical_alerts,
         "medicine_evaluations": medicine_context_evaluations,
     }

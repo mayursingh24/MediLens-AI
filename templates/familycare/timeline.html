@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Health Timeline — MediLens AI{% endblock %}
+
+{% block content %}
+<div style="max-width: 1080px; margin: 0 auto; padding-bottom: 4.5rem;">
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+    <div>
+      <span class="section-kicker">Continuity Ledger</span>
+      <h1 style="font-size: 2rem; font-weight: 600; margin: 0;">Patient Health Timeline</h1>
+      <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0.35rem 0 0;">
+        Chronological record of prescriptions, hospital discharge documents, medication changes, allergies, and human verifications. Every event retains its source document and date.
+      </p>
+    </div>
+
+    <form method="GET" action="{{ url_for('familycare.timeline') }}" style="display: flex; align-items: center; gap: 0.5rem;">
+      <label for="timeline-profile-select" style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 500;">Profile</label>
+      <select id="timeline-profile-select" name="profile_id" onchange="this.form.submit()" class="form-control" style="width: auto; min-width: 190px; font-size: 0.86rem;">
+        <option value="">All family profiles</option>
+        {% for p in profiles %}
+          <option value="{{ p.id }}" {% if active_profile_id == p.id %}selected{% endif %}>{{ p.name }} ({{ p.relationship or 'Patient' }})</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  {% if events %}
+    <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+      {% for ev in events %}
+        <article class="card" style="padding: 1.15rem 1.35rem; border-left: 3px solid {% if ev.category == 'Hospital Discharge' %}var(--accent-clinical){% elif ev.category == 'Medication Change' %}var(--info){% elif ev.category == 'Allergy History' %}var(--danger){% elif ev.category == 'Verification Audit' %}var(--success){% else %}var(--text-main){% endif %};">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.45rem;">
+            <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+              <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); font-weight: 500;">{{ ev.date_label }}</span>
+              <span class="badge {% if ev.category == 'Allergy History' %}badge-unclear{% elif ev.category == 'Verification Audit' %}badge-verified{% elif ev.category == 'Hospital Discharge' %}badge-review{% else %}badge-ai{% endif %}">
+                {{ ev.category }}
+              </span>
+            </div>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+              Source: {{ ev.source }}
+            </span>
+          </div>
+
+          <h2 style="font-size: 1.05rem; font-weight: 600; margin: 0 0 0.25rem;">
+            {% if ev.link %}
+              <a href="{{ ev.link }}" style="color: var(--text-main); text-decoration: none;">{{ ev.title }}</a>
+            {% else %}
+              {{ ev.title }}
+            {% endif %}
+          </h2>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin: 0; line-height: 1.5;">{{ ev.detail }}</p>
+
+          {% if ev.link %}
+            <div style="margin-top: 0.65rem;">
+              <a href="{{ ev.link }}" class="btn btn-secondary btn-sm">Inspect record &rarr;</a>
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card" style="text-align: center; padding: 3.5rem 1.5rem;">
+      <h2 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 0.4rem;">No timeline events recorded yet</h2>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 480px; margin: 0 auto 1.25rem;">
+        Upload a discharge summary, record a known allergy, or run medication reconciliation to populate the chronological continuity ledger.
+      </p>
+      <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{{ url_for('prescriptions.upload') }}" class="btn btn-primary btn-sm">Upload document</a>
+        <a href="{{ url_for('reconciliation.index') }}" class="btn btn-secondary btn-sm">Open reconciliation</a>
+      </div>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

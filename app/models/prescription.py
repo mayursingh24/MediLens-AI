@@ -20,6 +20,9 @@ class Prescription(db.Model):
     patient_name = db.Column(db.String(150), nullable=True)
     doctor_name = db.Column(db.String(150), nullable=True)
     prescription_date = db.Column(db.String(50), nullable=True)
+    document_type = db.Column(db.String(50), default="outpatient_prescription", nullable=False)  # 'outpatient_prescription', 'discharge_summary', 'previous_medication_list', 'pharmacy_bill'
+    facility_name = db.Column(db.String(200), nullable=True)
+    verification_gate_status = db.Column(db.String(50), default="pending_verification", nullable=False)  # 'pending_verification', 'partially_verified', 'transcription_confirmed', 'escalated'
 
     status = db.Column(db.String(30), default="pending", nullable=False, index=True)  # 'pending', 'processing', 'completed', 'error'
     ocr_quality = db.Column(db.String(20), default="fair", nullable=False)  # 'good', 'fair', 'poor'
@@ -115,6 +118,9 @@ class Prescription(db.Model):
             "patient_name": self.patient_name,
             "doctor_name": self.doctor_name,
             "prescription_date": p_date,
+            "document_type": self.document_type,
+            "facility_name": self.facility_name,
+            "verification_gate_status": self.verification_gate_status,
             "status": self.status,
             "ocr_quality": self.ocr_quality,
             "has_unclear_fields": self.has_unclear_fields,

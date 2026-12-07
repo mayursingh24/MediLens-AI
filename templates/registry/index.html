@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}ABDM Drug Registry Explorer — MediLens AI{% endblock %}
+
+{% block content %}
+<div style="max-width: 1180px; margin: 0 auto; padding-bottom: 5rem;">
+
+  <div style="margin-bottom: 1.75rem;">
+    <span class="section-kicker">Canonical Brand-to-Ingredient Normalization</span>
+    <h1 style="font-size: 2rem; font-weight: 600; margin: 0;">ABDM Drug Registry Lookup</h1>
+    <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0.35rem 0 0;">
+      Search Indian brand names and fixed-dose combinations to inspect normalized active ingredients, strengths, dosage forms, and registry codes used across medication reconciliation and MedGuard screening.
+    </p>
+  </div>
+
+  <!-- Search Form -->
+  <div class="card" style="margin-bottom: 1.75rem;">
+    <form method="GET" action="{{ url_for('registry.index') }}" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <input
+        type="text"
+        name="q"
+        id="abdm-search-input"
+        class="form-control"
+        value="{{ query }}"
+        placeholder="Search brand, active ingredient, FDC, or code (e.g. Telma 40, Augmentin, Paracetamol, Metformin)"
+        style="flex: 1; min-width: 260px;"
+      >
+      <button type="submit" class="btn btn-primary">Search registry</button>
+      {% if query %}
+        <a href="{{ url_for('registry.index') }}" class="btn btn-secondary">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- Registry Results Table -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+      <h2 style="font-size: 1.15rem; font-weight: 600; margin: 0;">
+        {% if query %}Results for &ldquo;{{ query }}&rdquo;{% else %}Curated Reference Entries{% endif %}
+      </h2>
+      <span style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);">{{ results|length }} item(s)</span>
+    </div>
+
+    {% if results %}
+      <div class="table-responsive-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Registry code</th>
+              <th>Brand name</th>
+              <th>Normalized active ingredients</th>
+              <th>Strength &amp; form</th>
+              <th>Therapeutic class</th>
+              <th>Manufacturer</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in results %}
+              <tr>
+                <td style="font-family: var(--font-mono); font-size: 0.78rem;">{{ row.abdm_code }}</td>
+                <td>
+                  <strong>{{ row.brand_name }}</strong>
+                  <div style="font-size: 0.76rem; color: var(--text-muted);">{{ row.generic_name }}</div>
+                </td>
+                <td>
+                  <div style="display: flex; flex-wrap: wrap; gap: 0.3rem;">
+                    {% for ing in row.active_ingredients %}
+                      <span class="badge badge-ai">{{ ing }}</span>
+                    {% endfor %}
+                  </div>
+                </td>
+                <td style="font-size: 0.85rem;">
+                  {{ row.strength or 'Not specified' }}
+                  <div style="font-size: 0.76rem; color: var(--text-muted);">{{ row.dosage_form or 'Form unspecified' }}</div>
+                </td>
+                <td style="font-size: 0.84rem;">{{ row.therapeutic_class or 'General' }}</td>
+                <td style="font-size: 0.82rem; color: var(--text-secondary);">
+                  {{ row.manufacturer or 'Standard' }}
+                  <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted);">{{ row.source }}</div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.5rem 0;">
+        No curated or cached ABDM entries matched &ldquo;{{ query }}&rdquo;. Verify directly against official NHA / CDSCO drug formulation listings before dispensing.
+      </p>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

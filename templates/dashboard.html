@@ -1,354 +1,263 @@
 {% extends "base.html" %}
 
-{% block title %}Patient Care Dashboard — MediLens AI{% endblock %}
+{% block title %}Medication Safety Hub — MediLens AI{% endblock %}
 
 {% block content %}
 <div style="max-width: 1240px; margin: 0 auto; padding-bottom: 4rem;">
 
-  <!-- Patient Header & Profile Switcher -->
+  <!-- Page Header -->
   <div class="dashboard-header">
     <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-        <span class="badge badge-verified">
-          ACTIVE CARE PLAN
-        </span>
-        <span style="font-size: 0.82rem; color: var(--text-muted); font-family: var(--font-mono);">{{ today_formatted }}</span>
-      </div>
-      <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text-main); margin: 0;">
-        Hello, {{ active_profile.name if active_profile else (current_user.full_name or 'Patient') }}.
+      <span class="section-kicker">Active patient profile &bull; {{ today_formatted }}</span>
+      <h1 style="font-size: 2rem; font-weight: 600; letter-spacing: -0.025em; color: var(--text-main); margin: 0;">
+        {{ active_profile.name if active_profile else (current_user.full_name or 'Patient Care Plan') }}
       </h1>
-      <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 0.25rem;">
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.25rem;">
         {% if active_profile %}
-          Tracking treatment plan for <strong>{{ active_profile.name }}</strong> ({{ active_profile.relationship }}) &bull; {{ active_profile.age_category|title }} {% if active_profile.age %}({{ active_profile.age }} yrs){% endif %}
+          {{ active_profile.relationship }} &bull; {{ active_profile.age_category|replace('_', ' ')|title }}{% if active_profile.age %} ({{ active_profile.age }} yrs){% endif %}
+          &bull; {{ allergy_count }} documented allergy record(s)
         {% else %}
-          Personalized circadian medication timeline and verified pharmacological adherence.
+          Medication reconciliation, verification gate, and safety continuity overview.
         {% endif %}
       </p>
     </div>
 
-    <!-- Actions & Profile Switcher -->
-    <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+    <div style="display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap;">
       {% if profiles and profiles|length > 1 %}
-        <div style="display: flex; align-items: center; gap: 0.5rem; background: #FFFFFF; border: 1px solid var(--border-color); padding: 0.35rem 0.75rem; border-radius: var(--radius-sm);">
-          <span style="font-size: 0.82rem; color: var(--text-muted);">Profile:</span>
-          <select class="form-control" style="width: auto; padding: 0.2rem 0.5rem; font-size: 0.85rem; border: none; background: transparent; color: var(--text-main);" onchange="window.location.href='/profiles/' + this.value + '/select'">
+        <div style="display: flex; align-items: center; gap: 0.45rem; background: #FFFFFF; border: 1px solid var(--border-color); padding: 0.3rem 0.65rem; border-radius: var(--radius-sm);">
+          <span style="font-size: 0.8rem; color: var(--text-muted);">Profile:</span>
+          <select class="form-control" style="width: auto; padding: 0.15rem 0.4rem; font-size: 0.84rem; border: none; background: transparent;" onchange="window.location.href='/profiles/' + this.value + '/select'">
             {% for p in profiles %}
-              <option value="{{ p.id }}" {% if active_profile and p.id == active_profile.id %}selected{% endif %}>
-                {{ p.name }} ({{ p.relationship }})
-              </option>
+              <option value="{{ p.id }}" {% if active_profile and p.id == active_profile.id %}selected{% endif %}>{{ p.name }} ({{ p.relationship }})</option>
             {% endfor %}
           </select>
         </div>
       {% endif %}
 
-      <a href="{{ url_for('prescriptions.upload') }}" class="btn-ticket btn-ticket-primary">
-        <span>SCAN PRESCRIPTION</span>
-        <span>↗</span>
+      <a href="{{ url_for('reconciliation.index') }}" class="btn-ticket btn-ticket-primary">
+        <span>Discharge reconciliation</span>
+        <span>&rarr;</span>
       </a>
-      <a href="{{ url_for('pharmacy.index') }}" class="btn btn-secondary btn-sm">
-        Nearby Pharmacies
+      <a href="{{ url_for('prescriptions.upload') }}" class="btn btn-secondary btn-sm">
+        Upload document
       </a>
     </div>
   </div>
 
-  <!-- Clinical Alerts (Unclear Handwriting / Verification Required) -->
+  <!-- Pending Human Verification Gate Alert -->
   {% if pending_verifications and pending_verifications|length > 0 %}
-    <div style="background: var(--warning-light); border: 1px solid var(--warning-border); border-left: 3px solid var(--warning); border-radius: var(--radius-sm); padding: 1.15rem 1.35rem; margin-bottom: 1.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-      <div style="display: flex; align-items: center; gap: 0.85rem;">
-        <span style="font-size: 1.25rem;">⚠️</span>
-        <div>
-          <div style="font-size: 0.95rem; font-weight: 700; color: var(--text-main);">
-            Handwriting Verification Required ({{ pending_verifications|length }} Item{{ 's' if pending_verifications|length > 1 else '' }})
-          </div>
-          <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.15rem;">
-            Prescribed handwriting could not be verified with 100% certainty. Confirm names and dosages with your prescriber.
-          </div>
+    <div class="alert alert-warning" style="margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <strong>Verification gate active: {{ pending_verifications|length }} unconfirmed medication(s)</strong>
+        <div style="font-size: 0.84rem; margin-top: 0.15rem;">
+          Reminder schedules for unverified documents remain blocked until confirmed side-by-side against the original scan.
         </div>
       </div>
-      <a href="{{ url_for('prescriptions.history') }}" class="btn btn-secondary btn-sm">
-        Review Flags ↗
-      </a>
+      {% if latest_prescription %}
+        <a href="{{ url_for('prescriptions.result', prescription_id=latest_prescription.id) }}" class="btn btn-secondary btn-sm">Review &amp; verify</a>
+      {% else %}
+        <a href="{{ url_for('prescriptions.history') }}" class="btn btn-secondary btn-sm">Review documents</a>
+      {% endif %}
     </div>
   {% endif %}
 
-  <!-- KPI Overview Cards -->
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
-    
-    <!-- Next Upcoming Dose Card -->
-    <div class="card" style="border-left: 3px solid var(--text-main);">
-      <div style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.4rem;">
-        NEXT SCHEDULED DOSE
+  <!-- Active MedGuard Safety Alerts -->
+  {% if active_safety_alerts and active_safety_alerts|length > 0 %}
+    <div class="alert alert-danger" style="margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <strong>MedGuard detected {{ active_safety_alerts|length }} active clinical alert(s)</strong>
+        <div style="font-size: 0.84rem; margin-top: 0.15rem;">
+          {{ active_safety_alerts[0].title }} — review source-cited advisories with your physician or pharmacist.
+        </div>
       </div>
-      {% if next_medicine %}
-        <div style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.25rem;">
-          {{ next_medicine.medicine_name }}
+      {% if latest_reconciliation %}
+        <a href="{{ url_for('reconciliation.detail', session_id=latest_reconciliation.id) }}" class="btn btn-secondary btn-sm">Inspect alerts</a>
+      {% elif latest_prescription %}
+        <a href="{{ url_for('prescriptions.result', prescription_id=latest_prescription.id) }}" class="btn btn-secondary btn-sm">Inspect alerts</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <!-- Overview Metrics Row -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+
+    <!-- Verified Active Doses -->
+    <div class="card" style="padding: 1.25rem 1.4rem;">
+      <span class="section-kicker">Verified daily doses</span>
+      <div style="font-family: var(--font-display); font-size: 1.85rem; font-weight: 500; color: var(--text-main); margin: 0.2rem 0;">
+        {{ today_medicines|length }}
+      </div>
+      <div style="font-size: 0.84rem; color: var(--text-secondary);">
+        {% if next_medicine %}
+          Next: {{ next_medicine.medicine_name }} at {{ next_medicine.reminder_time }}
+        {% else %}
+          Active only for confirmed schedules
+        {% endif %}
+      </div>
+      <div style="margin-top: 0.85rem;">
+        <a href="{{ url_for('schedule.index') }}" style="font-size: 0.82rem; font-weight: 500;">Open schedule &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Discharge Reconciliation -->
+    <div class="card" style="padding: 1.25rem 1.4rem;">
+      <span class="section-kicker">Discharge reconciliation</span>
+      {% if latest_reconciliation %}
+        <div style="font-family: var(--font-display); font-size: 1.15rem; font-weight: 500; color: var(--text-main); margin: 0.3rem 0;">
+          {{ latest_reconciliation.title }}
         </div>
-        <div style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1rem;">
-          {{ next_medicine.dose_amount }} &bull; <strong>{{ next_medicine.reminder_time }}</strong> ({{ next_medicine.time_slot|capitalize }})
-          {% if next_medicine.food_instruction %}<br><span style="font-size: 0.8rem; color: var(--text-muted);">🍽 {{ next_medicine.food_instruction }}</span>{% endif %}
+        <div style="font-size: 0.82rem; color: var(--text-secondary);">
+          Status: {{ latest_reconciliation.status|replace('_', ' ')|title }}
         </div>
-        <button type="button" class="btn btn-primary btn-sm" style="width: 100%; font-weight: 700;" onclick="logMedicationDose({{ next_medicine.id }}, 'taken')">
-          Mark as Taken ↗
-        </button>
+        <div style="margin-top: 0.85rem;">
+          <a href="{{ url_for('reconciliation.detail', session_id=latest_reconciliation.id) }}" style="font-size: 0.82rem; font-weight: 500;">Review diff &rarr;</a>
+        </div>
       {% else %}
-        <div style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">
-          All Doses Completed
+        <div style="font-size: 0.92rem; color: var(--text-secondary); margin: 0.35rem 0;">
+          Compare prior medications with a new discharge summary.
         </div>
-        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
-          No remaining doses scheduled for today.
+        <div style="margin-top: 0.85rem;">
+          <a href="{{ url_for('reconciliation.index') }}" style="font-size: 0.82rem; font-weight: 500;">Start reconciliation &rarr;</a>
         </div>
-        <a href="{{ url_for('schedule.index') }}" class="btn btn-secondary btn-sm" style="width: 100%;">
-          View Timeline ↗
-        </a>
       {% endif %}
     </div>
 
-    <!-- Active Medicines Count -->
-    <div class="card">
-      <div style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.4rem;">
-        ACTIVE MEDICATIONS
+    <!-- 7-Day Adherence -->
+    <div class="card" style="padding: 1.25rem 1.4rem;">
+      <span class="section-kicker">7-day logged adherence</span>
+      <div style="font-family: var(--font-display); font-size: 1.85rem; font-weight: 500; color: var(--text-main); margin: 0.2rem 0;">
+        {{ adherence.adherence_percentage }}%
       </div>
-      <div style="font-size: 2.2rem; font-weight: 800; color: var(--text-main); line-height: 1.1; margin-bottom: 0.25rem;">
-        {{ today_medicines|length }}
+      <div class="progress-track" style="margin: 0.5rem 0;">
+        <div class="progress-fill" style="width: {{ adherence.adherence_percentage }}%; background: var(--accent-clinical);"></div>
       </div>
-      <div style="font-size: 0.85rem; color: var(--text-muted);">
-        Daily doses across 4 time slots
-      </div>
-      <div style="margin-top: 1rem;">
-        <a href="{{ url_for('medicines.index') }}" style="font-size: 0.82rem; color: var(--text-main); font-weight: 600;">
-          Manage Medications &rarr;
-        </a>
+      <div style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);">
+        Taken {{ adherence.taken }} &bull; Skipped {{ adherence.skipped }} &bull; Missed {{ adherence.missed }}
       </div>
     </div>
 
-    <!-- 7-Day Adherence Metric -->
-    <div class="card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-        <div style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.08em; color: var(--text-muted);">
-          7-DAY ADHERENCE
-        </div>
-        <span style="font-size: 1.3rem; font-weight: 800; color: {% if adherence.adherence_percentage >= 80 %}var(--success){% elif adherence.adherence_percentage >= 50 %}var(--warning){% else %}var(--danger){% endif %};">
-          {{ adherence.adherence_percentage }}%
-        </span>
-      </div>
-      
-      <div class="progress-track" style="margin-bottom: 0.75rem;">
-        <div class="progress-fill" style="width: {{ adherence.adherence_percentage }}%; background: {% if adherence.adherence_percentage >= 80 %}var(--success){% elif adherence.adherence_percentage >= 50 %}var(--warning){% else %}var(--danger){% endif %};"></div>
-      </div>
-
-      <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono);">
-        <span>Taken: <strong style="color: var(--text-main);">{{ adherence.taken }}</strong></span>
-        <span>Skipped: <strong style="color: var(--text-main);">{{ adherence.skipped }}</strong></span>
-        <span>Missed: <strong style="color: var(--text-main);">{{ adherence.missed }}</strong></span>
-      </div>
-      
-      <div style="margin-top: 0.85rem;">
-        <a href="{{ url_for('schedule.index') }}" style="font-size: 0.82rem; color: var(--text-main); font-weight: 600;">
-          Full Schedule &rarr;
-        </a>
-      </div>
-    </div>
-
-    <!-- Active Prescription Info -->
-    <div class="card">
-      <div style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.4rem;">
-        CURRENT PRESCRIPTION
-      </div>
+    <!-- Latest Document -->
+    <div class="card" style="padding: 1.25rem 1.4rem;">
+      <span class="section-kicker">Latest document</span>
       {% if latest_prescription %}
-        <div style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-          {{ latest_prescription.doctor_name or 'Dr. (Not Listed)' }}
+        <div style="font-size: 1rem; font-weight: 500; color: var(--text-main); margin: 0.25rem 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          {{ latest_prescription.original_filename }}
         </div>
-        <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.85rem;">
-          {{ latest_prescription.prescription_date or latest_prescription.created_at.strftime('%d %b %Y') }} &bull; {{ latest_prescription.medicines.count() }} Meds
+        <div style="font-size: 0.82rem; color: var(--text-muted);">
+          {{ latest_prescription.document_type|replace('_', ' ')|title }} &bull; {{ latest_prescription.medicines.count() }} item(s)
         </div>
-        <a href="{{ url_for('prescriptions.result', prescription_id=latest_prescription.id) }}" class="btn btn-secondary btn-sm" style="width: 100%; font-size: 0.82rem;">
-          View Clinical Plan &rarr;
-        </a>
+        <div style="margin-top: 0.85rem;">
+          <a href="{{ url_for('prescriptions.result', prescription_id=latest_prescription.id) }}" style="font-size: 0.82rem; font-weight: 500;">Verify document &rarr;</a>
+        </div>
       {% else %}
-        <div style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 0.75rem;">
-          No prescriptions uploaded yet.
+        <div style="font-size: 0.9rem; color: var(--text-secondary); margin: 0.35rem 0;">No documents uploaded yet.</div>
+        <div style="margin-top: 0.85rem;">
+          <a href="{{ url_for('prescriptions.upload') }}" style="font-size: 0.82rem; font-weight: 500;">Upload document &rarr;</a>
         </div>
-        <a href="{{ url_for('prescriptions.upload') }}" class="btn btn-primary btn-sm" style="width: 100%;">
-          Upload First Prescription
-        </a>
       {% endif %}
     </div>
 
   </div>
 
-  <!-- Main Dashboard Content Grid -->
+  <!-- Main Grid -->
   <div class="dashboard-grid">
-    
-    <!-- Left Column: Today's Medication Flow -->
     <div class="col-8">
-      
       <div class="card">
-        <div class="card-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center;">
+        <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center;">
           <div>
-            <h3 class="card-title" style="font-size: 1.25rem; font-weight: 800; color: var(--text-main);">
-              Today's Medication Flow
-            </h3>
+            <h2 style="font-size: 1.2rem; font-weight: 500; margin: 0;">Verified Medication Schedule</h2>
             <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
-              Confirm intake or record skipped doses to maintain clinical adherence records.
+              Only human-confirmed, complete medication orders appear here.
             </p>
           </div>
-          <span class="badge badge-ai">
-            {{ today_medicines|length }} Dose(s)
-          </span>
+          <span class="badge badge-ai">{{ today_medicines|length }} active</span>
         </div>
 
         {% if today_medicines %}
-          <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
             {% for dose in today_medicines %}
               <div class="dose-item {{ dose.today_status }}" id="dose-item-{{ dose.id }}">
-                
                 <div class="dose-meta">
-                  <div style="display: flex; align-items: center; gap: 0.65rem;">
-                    <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin: 0;">
-                      {{ dose.medicine_name }}
-                    </h4>
-                    <span class="badge badge-ai" style="font-size: 0.75rem;">
-                      {{ dose.dose_amount }}
-                    </span>
+                  <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+                    <h4 style="margin: 0; font-size: 1rem; font-weight: 600;">{{ dose.medicine_name }}</h4>
+                    <span class="badge badge-ai">{{ dose.dose_amount }}</span>
                   </div>
-                  
                   <div class="dose-subtext">
-                    <span>⏰ <strong>{{ dose.reminder_time }}</strong> ({{ dose.time_slot|capitalize }})</span>
+                    <span>Time: <strong>{{ dose.reminder_time }}</strong> ({{ dose.time_slot|capitalize }})</span>
                     {% if dose.food_instruction %}
-                      <span>🍽 {{ dose.food_instruction }}</span>
+                      <span>Meal: {{ dose.food_instruction }}</span>
                     {% endif %}
                   </div>
                 </div>
 
                 <div class="dose-actions">
                   {% if dose.today_status == 'taken' %}
-                    <span class="badge badge-verified" style="padding: 0.45rem 0.85rem;">
-                      ✓ Taken
-                    </span>
+                    <span class="badge badge-verified">Taken</span>
                   {% elif dose.today_status == 'skipped' %}
-                    <span class="badge badge-unclear" style="padding: 0.45rem 0.85rem;">
-                      Skipped
-                    </span>
+                    <span class="badge badge-unclear">Skipped</span>
                   {% else %}
-                    <button type="button" class="btn btn-primary btn-sm" onclick="logMedicationDose({{ dose.id }}, 'taken')">
-                      ✓ Taken
-                    </button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="logMedicationDose({{ dose.id }}, 'skipped')">
-                      Skip
-                    </button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="logMedicationDose({{ dose.id }}, 'taken')">Mark taken</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="logMedicationDose({{ dose.id }}, 'skipped')">Skip</button>
                   {% endif %}
                 </div>
-
               </div>
             {% endfor %}
           </div>
         {% else %}
-          <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
-            <div style="font-size: 2rem; margin-bottom: 0.75rem; opacity: 0.5;">⚚</div>
-            <h4 style="color: var(--text-main); font-weight: 700; margin-bottom: 0.35rem;">No Medications Scheduled For Today</h4>
-            <p style="font-size: 0.9rem; max-width: 440px; margin: 0 auto 1.25rem;">
-              Upload or scan a doctor's prescription to automatically generate your medication timeline and dose reminders.
+          <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+            <h4 style="color: var(--text-main); font-weight: 500; margin-bottom: 0.35rem;">No verified schedules active</h4>
+            <p style="font-size: 0.88rem; max-width: 440px; margin: 0 auto 1.25rem;">
+              Upload a prescription or confirm pending verifications to activate timed reminders safely.
             </p>
-            <a href="{{ url_for('prescriptions.upload') }}" class="btn btn-primary btn-sm">
-              Scan Prescription ↗
-            </a>
+            <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
+              <a href="{{ url_for('prescriptions.upload') }}" class="btn btn-primary btn-sm">Upload document</a>
+              <a href="{{ url_for('reconciliation.index') }}" class="btn btn-secondary btn-sm">Try synthetic reconciliation</a>
+            </div>
           </div>
         {% endif %}
       </div>
-
-      <!-- Treatment Timeline / Current Course -->
-      {% if latest_prescription %}
-        <div class="card" style="margin-top: 1.5rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0;">Active Treatment Course</h3>
-            <a href="{{ url_for('prescriptions.result', prescription_id=latest_prescription.id) }}" style="font-size: 0.85rem; color: var(--text-main); font-weight: 600;">
-              View Prescription Plan &rarr;
-            </a>
-          </div>
-          <div style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.85rem;">
-            Prescribed by <strong>{{ latest_prescription.doctor_name or 'Prescriber' }}</strong> for <strong>{{ latest_prescription.patient_name }}</strong>.
-          </div>
-          <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
-            {% for med in latest_prescription.medicines %}
-              <div style="background: var(--bg-surface-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.45rem 0.85rem; font-size: 0.85rem;">
-                <strong style="color: var(--text-main);">{{ med.display_name }}</strong>
-                {% if med.display_strength %}<span style="color: var(--text-muted);">({{ med.display_strength }})</span>{% endif %}
-                <span style="font-family: var(--font-mono); font-size: 0.75rem; margin-left: 0.35rem; color: var(--text-secondary);">{{ med.display_frequency or '1-0-1' }}</span>
-              </div>
-            {% endfor %}
-          </div>
-        </div>
-      {% endif %}
-
     </div>
 
-    <!-- Right Column: Quick Intelligence & Fast Actions -->
-    <div class="col-4" style="display: flex; flex-direction: column; gap: 1.5rem;">
-      
-      <!-- Ask MediLens Assistant Card -->
-      <div class="card" style="border-left: 3px solid var(--text-main);">
-        <span class="section-kicker">CLINICAL ASSISTANT</span>
-        <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0.2rem 0 0.5rem;">Clinical Consultation</h3>
-        <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1rem;">
-          Ask any question about your active medications, food precautions, or when to take your next dose in English, Hindi, or Hinglish.
-        </p>
-        <button type="button" class="btn btn-secondary btn-sm" style="width: 100%;" onclick="document.getElementById('global-ai-trigger').click()">
-          Open Assistant ↗
-        </button>
-      </div>
-
-      <!-- Nearby Pharmacies Finder -->
+    <!-- Right Column Quick Tools -->
+    <div class="col-4" style="display: flex; flex-direction: column; gap: 1.25rem;">
       <div class="card">
-        <span class="section-kicker">GEOLOCATION</span>
-        <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0.2rem 0 0.5rem;">Nearby Pharmacies</h3>
-        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem;">
-          Locate verified pharmacies near your current GPS or city with directions and phone numbers.
+        <span class="section-kicker">Safety &amp; surveillance</span>
+        <h3 style="font-size: 1.05rem; font-weight: 500; margin: 0.2rem 0 0.4rem;">RecallGuard Batch Checker</h3>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          Screen medicine strip QR codes or batch numbers against official CDSCO NSQ and spurious alert lists.
         </p>
-        <a href="{{ url_for('pharmacy.index') }}" class="btn btn-secondary btn-sm" style="width: 100%;">
-          Locate Pharmacies ↗
-        </a>
+        <a href="{{ url_for('recallguard.index') }}" class="btn btn-secondary btn-sm" style="width: 100%;">Open RecallGuard &rarr;</a>
       </div>
 
-      <!-- Browser Reminders Switcher -->
       <div class="card">
-        <span class="section-kicker">NOTIFICATIONS</span>
-        <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0.2rem 0 0.5rem;">Dose Reminders</h3>
-        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem;">
-          Receive browser alerts for scheduled medicine timings so you never miss a dose.
+        <span class="section-kicker">Caregiver coordination</span>
+        <h3 style="font-size: 1.05rem; font-weight: 500; margin: 0.2rem 0 0.4rem;">FamilyCare &amp; Allergies</h3>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          Manage permission-based caregiver access, shareable reports, and structured allergy records.
         </p>
-        <button id="enable-browser-notifications-btn" class="btn btn-secondary btn-sm" style="width: 100%;">
-          Enable Browser Reminders
-        </button>
+        <a href="{{ url_for('familycare.dashboard') }}" class="btn btn-secondary btn-sm" style="width: 100%;">Manage FamilyCare &rarr;</a>
       </div>
 
-      <!-- Estimated Generic Cost Overview -->
       {% if unique_costs %}
-        <div class="card">
-          <div style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.5rem;">
-            Affordable Generic Overview
-          </div>
-          <table class="cost-table" style="font-size: 0.82rem;">
-            <tbody>
-              {% for item in unique_costs %}
-                <tr>
-                  <td style="padding: 0.4rem 0;"><strong>{{ item.medicine_name }}</strong></td>
-                  <td style="text-align: right; padding: 0.4rem 0; color: var(--success); font-weight: 700; font-family: var(--font-mono);">
-                    {{ item.price }}
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
+      <div class="card">
+        <span class="section-kicker">PMBI Jan Aushadhi MRP</span>
+        <table class="cost-table" style="font-size: 0.82rem; margin-top: 0.5rem;">
+          <tbody>
+            {% for item in unique_costs %}
+              <tr>
+                <td style="padding: 0.4rem 0;"><strong>{{ item.medicine_name }}</strong></td>
+                <td style="text-align: right; padding: 0.4rem 0; font-family: var(--font-mono); color: var(--success);">
+                  {{ item.generic_price }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <a href="{{ url_for('familycare.affordability') }}" style="display: inline-block; margin-top: 0.65rem; font-size: 0.8rem;">Full MRP comparison &rarr;</a>
+      </div>
       {% endif %}
-
     </div>
-
   </div>
 
 </div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 {% endblock %}

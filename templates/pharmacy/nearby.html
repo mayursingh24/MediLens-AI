@@ -1,83 +1,140 @@
 {% extends "base.html" %}
 
-{% block title %}Nearby Pharmacies — MEDILENS{% endblock %}
+{% block title %}Nearby Pharmacies — MediLens AI{% endblock %}
 
 {% block content %}
-<div style="max-width: 920px; margin: 1.5rem auto 4rem; padding: 0 1rem;">
+<div style="max-width: 1080px; margin: 0 auto; padding-bottom: 5rem;">
 
-  <!-- Header Section -->
-  <div style="margin-bottom: 2rem;">
-    <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">
-      // GEOSPATIAL REGISTRY
-    </div>
-    <h1 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.1;">
-      Nearby Pharmacies.
-    </h1>
-    <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
-      Locate verified open pharmacies, licensed chemists, and PMBJP Jan Aushadhi Kendras with navigation coordinates.
+  <div style="margin-bottom: 1.75rem;">
+    <span class="section-kicker">Public Map Pharmacy Directory</span>
+    <h1 style="font-size: 2rem; font-weight: 600; margin: 0;">Nearby Pharmacies</h1>
+    <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0.35rem 0 0;">
+      Locate medical stores near you using GPS coordinates or an address search. Confirm live stock and Jan Aushadhi availability directly with the store.
     </p>
   </div>
 
-  <!-- Search & Geolocation Controls -->
-  <div class="card" style="padding: 2rem; margin-bottom: 2rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
-    <form id="pharmacy-search-form">
-      <div style="display: flex; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1.25rem;">
-        <div style="flex: 3; min-width: 260px;">
-          <label class="form-label" for="manual-address-input" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Location / Landmark / City</label>
-          <input type="text" id="manual-address-input" class="form-control" placeholder="e.g. Indiranagar, Bangalore or Connaught Place, New Delhi" style="border-radius: var(--radius-sm); font-size: 0.9rem;">
-        </div>
-
-        <div style="flex: 1; min-width: 150px;">
-          <label class="form-label" for="radius-select" style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Radius</label>
-          <select id="radius-select" class="form-control" style="border-radius: var(--radius-sm); font-size: 0.9rem; font-family: var(--font-mono);">
-            <option value="2000">2 km</option>
-            <option value="5000" selected>5 km</option>
-            <option value="10000">10 km</option>
-            <option value="15000">15 km</option>
-          </select>
-        </div>
+  <!-- Search Controls -->
+  <div class="card" style="margin-bottom: 1.75rem;">
+    <form id="pharmacy-search-form" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end;">
+      <div style="flex: 1; min-width: 240px;">
+        <label class="form-label" for="pharmacy-address">City, locality, or pincode</label>
+        <input type="text" id="pharmacy-address" class="form-control" placeholder="e.g. Connaught Place, New Delhi">
       </div>
-
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-        <button type="submit" class="btn-ticket btn-ticket-primary" style="padding: 0.7rem 1.4rem; font-size: 0.85rem;">
-          <span>SEARCH PHARMACIES</span>
-          <span class="btn-ticket-arrow">↗</span>
-        </button>
-
-        <span style="font-family: var(--font-mono); color: var(--text-muted); font-size: 0.8rem;">— OR —</span>
-
-        <button type="button" id="use-location-btn" class="btn btn-secondary" style="font-family: var(--font-mono); font-size: 0.82rem; padding: 0.65rem 1.15rem;">
-          📍 Use Current Location
-        </button>
+      <div style="min-width: 140px;">
+        <label class="form-label" for="pharmacy-radius">Search radius</label>
+        <select id="pharmacy-radius" class="form-control">
+          <option value="2000">2 km</option>
+          <option value="5000" selected>5 km</option>
+          <option value="10000">10 km</option>
+        </select>
       </div>
-
-      <!-- Quick Popular Cities -->
-      <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--border-color); display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-        <span style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">Quick Select:</span>
-        <button type="button" class="btn btn-secondary btn-sm quick-city-btn" data-city="Delhi" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px;">Delhi</button>
-        <button type="button" class="btn btn-secondary btn-sm quick-city-btn" data-city="Mumbai" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px;">Mumbai</button>
-        <button type="button" class="btn btn-secondary btn-sm quick-city-btn" data-city="Bengaluru" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px;">Bengaluru</button>
-        <button type="button" class="btn btn-secondary btn-sm quick-city-btn" data-city="Lucknow" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px;">Lucknow</button>
-        <button type="button" class="btn btn-secondary btn-sm quick-city-btn" data-city="Hyderabad" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px;">Hyderabad</button>
-        <button type="button" class="btn btn-secondary btn-sm quick-city-btn" data-city="Kolkata" style="font-size: 0.78rem; font-family: var(--font-mono); border-radius: 9999px;">Kolkata</button>
-      </div>
+      <button type="submit" class="btn btn-primary">Search address</button>
+      <button type="button" id="use-gps-btn" class="btn btn-secondary">Use GPS location</button>
     </form>
   </div>
 
-  <!-- Results Status Indicator -->
-  <div id="pharmacy-search-status" style="margin-bottom: 1.25rem; font-size: 0.9rem;"></div>
+  <!-- Status Notice -->
+  <div id="pharmacy-status" class="alert alert-info" style="display: none; margin-bottom: 1.25rem;"></div>
 
-  <!-- Results List Container -->
-  <div id="pharmacy-results-list"></div>
-
-  <!-- Clinical Safety & Inventory Notice -->
-  <div class="card" style="background: var(--bg-card); border: 1px solid var(--border-color); padding: 1.25rem 1.5rem; margin-top: 2rem; font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; border-radius: var(--radius-sm);">
-    <strong style="color: var(--text-main);">Clinical Dispensary Notice:</strong> MediLens provides verified geographic coordinates and mapped navigation routes to licensed pharmacies. Because inventory changes dynamically, patients should contact the chemist in advance to verify specific brand and dosage availability.
-  </div>
+  <!-- Results Grid -->
+  <div id="pharmacy-results" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;"></div>
 
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{{ url_for('static', filename='js/pharmacy.js') }}"></script>
+<script>
+  const resultsEl = document.getElementById("pharmacy-results");
+  const statusEl = document.getElementById("pharmacy-status");
+
+  async function runPharmacySearch(params) {
+    statusEl.style.display = "flex";
+    statusEl.className = "alert alert-info";
+    statusEl.innerText = "Searching public pharmacy directory...";
+    resultsEl.innerHTML = "";
+
+    try {
+      const qs = new URLSearchParams(params).toString();
+      const res = await fetch("{{ url_for('pharmacy.search') }}?" + qs);
+      const data = await res.json();
+
+      if (data.status !== "success") {
+        statusEl.className = "alert alert-warning";
+        statusEl.innerText = data.message || "No pharmacies found for this area.";
+        return;
+      }
+
+      statusEl.innerText = `Found ${data.count} pharmacy listing(s) near ${data.location.name}. ${data.disclaimer}`;
+
+      if (!data.pharmacies || data.pharmacies.length === 0) {
+        resultsEl.innerHTML = '<div class="card"><p style="margin:0; color:var(--text-muted);">No pharmacies returned within this radius.</p></div>';
+        return;
+      }
+
+      data.pharmacies.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const header = document.createElement("div");
+        header.style.cssText = "display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; margin-bottom:0.4rem;";
+        const title = document.createElement("strong");
+        title.style.fontSize = "1.02rem";
+        title.textContent = p.name || "Pharmacy";
+        const distBadge = document.createElement("span");
+        distBadge.className = "badge badge-ai";
+        distBadge.textContent = p.distance_km != null ? `${Number(p.distance_km).toFixed(1)} km` : "Nearby";
+        header.append(title, distBadge);
+
+        const addr = document.createElement("p");
+        addr.style.cssText = "font-size:0.84rem; color:var(--text-secondary); margin:0 0 0.75rem;";
+        addr.textContent = p.address || "Address unavailable";
+
+        const footer = document.createElement("div");
+        footer.style.cssText = "display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:var(--text-muted);";
+        const srcSpan = document.createElement("span");
+        srcSpan.textContent = p.source || "Map Registry";
+        footer.appendChild(srcSpan);
+
+        if (p.directions_url && /^https?:\/\//i.test(p.directions_url)) {
+          const link = document.createElement("a");
+          link.href = p.directions_url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "btn btn-secondary btn-sm";
+          link.textContent = "Directions \u2192";
+          footer.appendChild(link);
+        }
+
+        card.append(header, addr, footer);
+        resultsEl.appendChild(card);
+      });
+    } catch (err) {
+      statusEl.className = "alert alert-danger";
+      statusEl.innerText = "Failed to query pharmacy lookup service.";
+    }
+  }
+
+  document.getElementById("pharmacy-search-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const addr = document.getElementById("pharmacy-address").value.trim();
+    const rad = document.getElementById("pharmacy-radius").value;
+    if (!addr) {
+      showToast("Enter a location or click Use GPS location", "warning");
+      return;
+    }
+    runPharmacySearch({ address: addr, radius: rad });
+  });
+
+  document.getElementById("use-gps-btn").addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      showToast("Geolocation is unavailable in this browser", "warning");
+      return;
+    }
+    const rad = document.getElementById("pharmacy-radius").value;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => runPharmacySearch({ lat: pos.coords.latitude, lng: pos.coords.longitude, radius: rad }),
+      () => showToast("Location permission denied — enter an address manually", "warning")
+    );
+  });
+</script>
 {% endblock %}

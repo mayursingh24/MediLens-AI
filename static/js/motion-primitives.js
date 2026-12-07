@@ -197,48 +197,56 @@ function initToolbarDynamic() {
     }
   }
 
-  // Live lookup
+  // Live ABDM Drug Registry lookup
   if (input && resultsBox) {
+    let timer = null;
     input.addEventListener("input", () => {
-      const q = input.value.trim().toLowerCase();
+      const q = input.value.trim();
       if (!q) {
         resultsBox.classList.remove("has-results");
         resultsBox.innerHTML = "";
         return;
       }
 
-      const matches = POPULAR_MEDICINES.filter(
-        (m) => m.name.toLowerCase().includes(q) || m.generic.toLowerCase().includes(q)
-      );
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        try {
+          const res = await fetch(`/registry/api/search?q=${encodeURIComponent(q)}`);
+          const payload = await res.json();
+          const matches = payload.results || [];
 
-      if (matches.length === 0) {
-        resultsBox.innerHTML = `
-          <div style="padding: 0.65rem 0.85rem; font-size: 0.82rem; color: var(--text-muted);">
-            No direct matches for "${q}". Search nearby chemist directory ↗
-          </div>
-        `;
-        resultsBox.classList.add("has-results");
-        return;
-      }
+          if (matches.length === 0) {
+            resultsBox.innerHTML = `
+              <div style="padding: 0.65rem 0.85rem; font-size: 0.82rem; color: var(--text-muted);">
+                No direct ABDM catalog match for "${q.replace(/[<>]/g, '')}". Confirm active ingredients on official prescription.
+              </div>
+            `;
+            resultsBox.classList.add("has-results");
+            return;
+          }
 
-      let html = "";
-      matches.slice(0, 4).forEach((m) => {
-        html += `
-          <div class="toolbar-result-item" onclick="window.location.href='/medicines'">
-            <div>
-              <strong style="color: var(--text-main);">${m.name}</strong>
-              <div style="font-size: 0.74rem; color: var(--text-muted);">${m.generic} &bull; ${m.cat}</div>
-            </div>
-            <div style="text-align: right;">
-              <span style="color: #059669; font-weight: 700; font-family: var(--font-mono); font-size: 0.8rem;">Jan Aushadhi: ${m.janPrice}</span>
-              <div style="font-size: 0.7rem; color: var(--text-muted); text-decoration: line-through;">Brand: ${m.brandPrice}</div>
-            </div>
-          </div>
-        `;
-      });
+          let html = "";
+          matches.slice(0, 5).forEach((m) => {
+            html += `
+              <div class="toolbar-result-item" onclick="window.location.href='/registry?q=${encodeURIComponent(m.brand_name)}'">
+                <div>
+                  <strong style="color: var(--text-main);">${m.brand_name}</strong>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">${m.generic_name} &bull; ${m.strength || ''}</div>
+                </div>
+                <div style="text-align: right;">
+                  <span style="color: var(--text-main); font-weight: 600; font-family: var(--font-mono); font-size: 0.75rem;">${m.abdm_code}</span>
+                  <div style="font-size: 0.7rem; color: var(--text-muted);">${m.therapeutic_class || ''}</div>
+                </div>
+              </div>
+            `;
+          });
 
-      resultsBox.innerHTML = html;
-      resultsBox.classList.add("has-results");
+          resultsBox.innerHTML = html;
+          resultsBox.classList.add("has-results");
+        } catch (err) {
+          resultsBox.classList.remove("has-results");
+        }
+      }, 180);
     });
   }
 }
