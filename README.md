@@ -4,7 +4,7 @@
 [![Python Version](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-222222.svg?style=flat-square)](https://www.python.org/)
 [![Framework](https://img.shields.io/badge/framework-Flask%203.1.3-333333.svg?style=flat-square)](https://flask.palletsprojects.com/)
 [![Database](https://img.shields.io/badge/database-MySQL%208.0%2B-444444.svg?style=flat-square)](https://www.mysql.com/)
-[![AI Vision](https://img.shields.io/badge/AI%20Vision-Gemini%203.8%20Flash%20%2B%20Groq-555555.svg?style=flat-square)](https://aistudio.google.com/)
+[![AI Vision](https://img.shields.io/badge/AI%20Vision-Gemini%203%20Flash%20%2B%20Groq-555555.svg?style=flat-square)](https://aistudio.google.com/)
 [![Deployment](https://img.shields.io/badge/deployment-Railway%20Cloud-111111.svg?style=flat-square&logo=railway)](https://medilens-ai-production-d76e.up.railway.app/)
 [![License](https://img.shields.io/badge/license-MIT-666666.svg?style=flat-square)](LICENSE)
 
@@ -47,7 +47,7 @@ In real-world hospital discharges and multi-doctor OPD visits, patients often le
 
 1. **Upload Document (`/prescriptions/upload`)** or **Reconcile Two Documents (`/reconciliation`)**:
    - Accepts handwritten prescriptions, hospital discharge summaries, prior medication lists, and pharmacy bills (`.jpg`, `.jpeg`, `.png`, `.webp`, `.pdf` up to 16 MB).
-   - Multi-page PDFs are rendered with **Poppler** (`pdf2image`), enhanced with **OpenCV** (blur, contrast, lighting quality checks + CLAHE), tokenized with **Tesseract OCR**, and parsed by **Google Gemini (`gemini-3.8-flash` / `gemini-3.5-flash-lite`)** via strict `null`-preserving JSON rules.
+   - Multi-page PDFs are rendered with **Poppler** (`pdf2image`), enhanced with **OpenCV** (blur, contrast, lighting quality checks + CLAHE), tokenized with **Tesseract OCR**, and parsed by **Google Gemini (`gemini-3-flash-preview` / `gemini-3.1-flash-lite`)** via strict `null`-preserving JSON rules.
 2. **ABDM Active-Ingredient Normalization (`app/services/drug_registry/abdm_service.py`)**:
    - Maps Indian trade names and FDCs to canonical generic ingredients, ABDM reference codes, strengths, and dosage forms (for example, mapping `Combiflam` to `["ibuprofen", "paracetamol"]` and both `Telma 40` / `Telmikind 40` to `["telmisartan"]`).
 3. **MedGuard Safety Screening (`app/services/safety/medguard_service.py`)**:
@@ -124,7 +124,7 @@ flowchart LR
     end
 
     subgraph SVC["Core Services & Deterministic Safety Engines"]
-        S1["Poppler + OpenCV + Tesseract OCR + Gemini 3.8 Flash"]
+        S1["Poppler + OpenCV + Tesseract OCR + Gemini 3 Flash Preview"]
         S2["ABDM Active-Ingredient Registry"]
         S3["MedGuard Engine (Curated DDIs, FDC Overlap, Allergy Tree)"]
         S4["Verification Gate + 6-Class Reconciler"]
@@ -153,7 +153,7 @@ flowchart TD
     P -- No --> CV["OpenCV Quality & CLAHE Preprocessing"]
     POP --> CV
     CV --> OCR["Tesseract OCR (Independent Baseline Tokens)"]
-    CV --> VLM["Gemini 3.8 Flash Vision Extraction (google-genai)"]
+    CV --> VLM["Gemini 3 Flash Preview Vision Extraction (google-genai)"]
     OCR & VLM --> PARSE["Strict Null-Preserving Parser & OCR Match Validator"]
     PARSE --> ABDM["ABDM Brand-to-Ingredient Normalization"]
     ABDM --> MG["MedGuard Screening (DDIs, FDC Overlaps, Allergies)"]

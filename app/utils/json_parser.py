@@ -265,3 +265,19 @@ def parse_and_validate_gemini_prescription(raw_response: str) -> Dict[str, Any]:
         normalized["unclear_items"] = [str(item).strip() for item in raw_unclear if item]
 
     return normalized
+
+
+def extract_first_json_object(raw_text: str) -> Optional[Dict[str, Any]]:
+    """Safely decode the first complete JSON object from an LLM response, ignoring trailing prose."""
+    if not raw_text:
+        return None
+    cleaned = re.sub(r"^```json\s*|^```\s*|```$", "", raw_text.strip(), flags=re.IGNORECASE | re.MULTILINE).strip()
+    start = cleaned.find("{")
+    if start == -1:
+        return None
+    decoder = json.JSONDecoder()
+    try:
+        obj, _ = decoder.raw_decode(cleaned, start)
+        return obj if isinstance(obj, dict) else None
+    except Exception:
+        return None

@@ -67,6 +67,8 @@ def analyze_patient_context_for_medicines(
 
     for med in medicines:
         rec = _extract_med_record(med)
+        if rec.get("is_explicitly_discontinued"):
+            continue
         med_display = rec["name"]
         ings = rec["ingredients"]
         form_lower = (rec["form"] or "").lower()

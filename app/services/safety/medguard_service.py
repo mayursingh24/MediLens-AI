@@ -207,6 +207,7 @@ def _extract_med_record(med: Any) -> Dict[str, Any]:
         v_status = med.get("verification_status")
         h_status = med.get("human_verification_status")
         existing_ings = med.get("normalized_ingredients") or []
+        is_disc = bool(med.get("is_explicitly_discontinued", False))
     else:
         name = (med.display_name or med.name or "").strip()
         generic = med.generic_name
@@ -218,6 +219,7 @@ def _extract_med_record(med: Any) -> Dict[str, Any]:
         v_status = med.verification_status
         h_status = getattr(med, "human_verification_status", "pending_review")
         existing_ings = getattr(med, "normalized_ingredients", [])
+        is_disc = bool(getattr(med, "is_explicitly_discontinued", False))
 
     identity = resolve_medicine_identity(name, generic_name=generic, strength=strength, form=form)
     ingredients = list(dict.fromkeys([i.lower() for i in (existing_ings or identity["active_ingredients"]) if i]))
@@ -235,12 +237,13 @@ def _extract_med_record(med: Any) -> Dict[str, Any]:
         "duration_days": duration,
         "verification_status": v_status,
         "human_verification_status": h_status,
+        "is_explicitly_discontinued": is_disc,
     }
 
 
 def screen_drug_interactions(medicines: List[Any]) -> List[Dict[str, Any]]:
-    """Run deterministic source-backed DDI screening over normalized active ingredients."""
-    records = [_extract_med_record(m) for m in medicines]
+    """Run deterministic source-backed DDI screening over active (non-discontinued) normalized ingredients."""
+    records = [r for r in (_extract_med_record(m) for m in medicines) if not r["is_explicitly_discontinued"]]
     if len(records) < 2:
         return []
 
@@ -286,11 +289,11 @@ def screen_drug_interactions(medicines: List[Any]) -> List[Dict[str, Any]]:
 
 def screen_duplicate_ingredients_and_classes(medicines: List[Any]) -> List[Dict[str, Any]]:
     """
-    Detect:
+    Detect across active (non-discontinued) orders:
     1. Exact active ingredient duplication across different brand/FDC names (e.g. Dolo 650 + Combiflam -> paracetamol).
     2. Same-class therapeutic duplication (with strength & dosage form details).
     """
-    records = [_extract_med_record(m) for m in medicines]
+    records = [r for r in (_extract_med_record(m) for m in medicines) if not r["is_explicitly_discontinued"]]
     alerts: List[Dict[str, Any]] = []
 
     # 1. Exact Active Ingredient Overlap
@@ -364,7 +367,7 @@ def screen_allergies(
     if not allergy_entries:
         return []
 
-    records = [_extract_med_record(m) for m in medicines]
+    records = [r for r in (_extract_med_record(m) for m in medicines) if not r["is_explicitly_discontinued"]]
     alerts: List[Dict[str, Any]] = []
 
     for rec in records:

@@ -142,7 +142,7 @@ def persist_analyzed_document(
         prescription_id=prescription.id,
         document_id=doc.id,
         ocr_engine="tesseract-ocr",
-        vlm_model=analysis.get("vlm_model", "gemini-3.8-flash"),
+        vlm_model=analysis.get("vlm_model", "gemini-3-flash-preview"),
         ocr_quality=prescription.ocr_quality,
         raw_ocr_text=prescription.raw_ocr_text,
         raw_vlm_output=prescription.gemini_raw_response,

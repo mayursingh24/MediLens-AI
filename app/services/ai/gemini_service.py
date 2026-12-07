@@ -24,7 +24,7 @@ def get_gemini_client() -> Optional[genai.Client]:
     if not api_key:
         logger.warning("GEMINI_API_KEY is not configured.")
         return None
-    return genai.Client(api_key=api_key)
+    return genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=25000))
 
 
 def _extract_response_text(resp: Any) -> Optional[str]:
@@ -60,7 +60,7 @@ def generate_gemini_text(
     if not client:
         return None
 
-    target_models = models or ["gemini-3.8-flash", "gemini-3.5-flash-lite"]
+    target_models = models or ["gemini-3-flash-preview", "gemini-3.1-flash-lite"]
     for model_id in target_models:
         try:
             interaction = client.interactions.create(
@@ -88,7 +88,7 @@ def generate_gemini_text(
 def analyze_prescription_images_with_gemini(
     image_paths: List[str],
     ocr_context: str = "",
-    model_name: str = "gemini-3.8-flash"
+    model_name: str = "gemini-3-flash-preview"
 ):
     """
     Call Gemini Multimodal Vision API on prescription or hospital discharge document image(s).
@@ -182,7 +182,7 @@ def analyze_prescription_images_with_gemini(
         legacy_contents.append(types.Part.from_bytes(data=img_bytes, mime_type=mime_type))
 
     models_to_try = [model_name]
-    for alt in ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]:
+    for alt in ["gemini-3-flash-preview", "gemini-3.1-flash-lite", "gemini-flash-latest"]:
         if alt not in models_to_try:
             models_to_try.append(alt)
 

@@ -91,7 +91,7 @@ def analyze_complete_prescription(
     is_readable, unreadable_msg = validate_ocr_result(combined_ocr_dict)
 
     # Step 5: Gemini Multimodal Vision Extraction
-    vlm_model_used = "gemini-3.8-flash"
+    vlm_model_used = "gemini-3-flash-preview"
     try:
         gemini_raw = analyze_prescription_images_with_gemini(
             image_paths=enhanced_image_paths,

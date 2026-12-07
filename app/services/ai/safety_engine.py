@@ -21,6 +21,8 @@ def run_prescription_safety_checks(medicines: List[Dict[str, Any]]) -> List[Dict
 
     for idx, med in enumerate(medicines, start=1):
         rec = _extract_med_record(med)
+        if rec.get("is_explicitly_discontinued"):
+            continue
         raw_name = rec["name"]
         name_lower = raw_name.lower()
         status = rec["verification_status"]

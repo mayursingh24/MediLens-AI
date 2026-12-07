@@ -12,7 +12,7 @@ from app.models.prescription import Prescription
 from app.models.medicine import Medicine
 from app.models.schedule import Schedule
 from app.models.v2_models import AllergyRecord, CaregiverAccess, ReconciliationSession, ReconciliationItem
-from app.utils.json_parser import parse_and_validate_gemini_prescription
+from app.utils.json_parser import parse_and_validate_gemini_prescription, extract_first_json_object
 from app.services.ai.extraction_validator import cross_validate_medicine
 from app.services.drug_registry.abdm_service import resolve_medicine_identity, search_abdm_registry
 from app.services.medication.schedule_service import check_medicine_schedule_eligibility, save_schedules_for_prescription
@@ -110,6 +110,9 @@ def test_problem02_no_invented_defaults_in_parser():
     assert med["dosage"] is None
     assert med["frequency"] is None
     assert med["morning"] is None
+
+    trailing_obj = extract_first_json_object('```json\n{"safety_status": "caution"}\n```\nExtra note {"ignored": true}')
+    assert trailing_obj == {"safety_status": "caution"}
 
 
 def test_problem04_ocr_match_never_sets_human_verified():
@@ -268,6 +271,16 @@ def test_problem05_medguard_fdc_duplicate_ddi_allergy_and_benign():
     assert len(benign["interactions"]) == 0
     assert len(benign["duplicates"]) == 0
     assert len(benign["allergy_alerts"]) == 0
+
+    # Explicitly discontinued drugs must not trigger false active DDI/allergy alerts
+    stopped_screen = run_medguard_screening(
+        [
+            {"name": "Clopilet 75", "strength": "75 mg"},
+            {"name": "Omez 20", "strength": "20 mg", "is_explicitly_discontinued": True},
+        ],
+        profile_data={"allergies": ["Penicillin"]},
+    )
+    assert len(stopped_screen["interactions"]) == 0
 
 
 def test_recallguard_strict_three_outcomes(app):

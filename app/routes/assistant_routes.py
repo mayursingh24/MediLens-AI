@@ -106,22 +106,46 @@ def ask():
 
     med_details = []
     prescription_info_str = "No document currently selected."
+    safety_summary_str = "None recorded."
     if target_prescription:
         for m in target_prescription.medicines:
-            med_details.append(
-                f"- {m.display_name} ({m.display_strength or 'Not specified — verification required'}) "
-                f"[Status: {m.human_verification_status}]: "
-                f"Dose: {m.display_dosage or 'Not specified'}, "
-                f"Frequency: {m.display_frequency or 'Not specified'}, "
-                f"Meal Timing: {m.display_food_instruction or 'Not specified'}, "
-                f"Duration: {f'{m.display_duration_days} days' if m.display_duration_days else 'Not specified'}."
-            )
+            if m.is_explicitly_discontinued:
+                med_details.append(
+                    f"- {m.display_name} ({m.display_strength or 'Strength unspecified'}): "
+                    f"EXPLICITLY DISCONTINUED / STOP ORDER ({m.special_instruction or 'Marked STOP on document'}). "
+                    f"Do NOT tell the patient to start or verify a schedule for this stopped drug unless re-prescribed."
+                )
+            else:
+                med_details.append(
+                    f"- {m.display_name} ({m.display_strength or 'Not specified — verification required'}) "
+                    f"[Verification: {m.human_verification_status}]: "
+                    f"Purpose: {m.why_taking_this or 'Not listed'}, "
+                    f"Dose: {m.display_dosage or 'Not specified'}, "
+                    f"Frequency: {m.display_frequency or 'Not specified'}, "
+                    f"Meal Timing: {m.display_food_instruction or 'Not specified'}, "
+                    f"Duration: {f'{m.display_duration_days} days' if m.display_duration_days else 'Not specified'}"
+                    + (f", Note: {m.special_instruction}" if m.special_instruction else "")
+                    + "."
+                )
         prescription_info_str = (
             f"Patient: {target_prescription.patient_name or 'Patient'}\n"
             f"Prescriber: Dr. {target_prescription.doctor_name or 'Not specified'}\n"
             f"Date: {target_prescription.prescription_date or 'Not specified'}\n"
             f"Medicines:\n" + ("\n".join(med_details) if med_details else "None extracted.")
         )
+
+        cs = target_prescription.clinical_safety or {}
+        alert_lines = []
+        for inter in cs.get("interactions", []):
+            alert_lines.append(f"- DDI ({inter.get('severity')}): {inter.get('drug_a')} + {inter.get('drug_b')} — {inter.get('mechanism')}")
+        for dup in cs.get("duplicates", []):
+            alert_lines.append(f"- Duplicate: {dup.get('message')}")
+        p_ctx = cs.get("patient_context") or {}
+        for pa in (p_ctx.get("clinical_alerts", []) if isinstance(p_ctx, dict) else []):
+            if isinstance(pa, dict):
+                alert_lines.append(f"- Patient/Allergy Alert: {pa.get('message')}")
+        if alert_lines:
+            safety_summary_str = "\n".join(alert_lines)
 
     schedule_details = [
         f"- {s.medicine_name}: {s.time_slot} at {s.reminder_time} ({s.dose_amount})"
@@ -139,9 +163,12 @@ def ask():
         f"You are a Medication Document Explainer for MediLens AI 2.0.\n"
         f"STRICT RULES:\n"
         f"1. Explain ONLY what is documented in the database records below.\n"
-        f"2. If a field is 'Not specified', explicitly state it was not written and needs pharmacist/doctor confirmation — NEVER invent defaults.\n"
-        f"3. NEVER diagnose symptoms, triage emergencies, or advise changing/stopping doses.\n\n"
+        f"2. If a medicine is marked EXPLICITLY DISCONTINUED / STOP ORDER, state clearly that it is STOPPED on the document — never tell the user to start it or treat its omitted duration as missing instructions.\n"
+        f"3. For active medicines, if a field is 'Not specified', explicitly state it was not written and needs pharmacist/doctor confirmation — NEVER invent defaults.\n"
+        f"4. Highlight any Safety Alerts listed below clearly so the user discusses them with their doctor/pharmacist.\n"
+        f"5. NEVER diagnose symptoms, triage emergencies, or advise changing/stopping doses yourself.\n\n"
         f"DOCUMENT RECORD:\n{prescription_info_str}\n\n"
+        f"MEDGUARD SAFETY ALERTS:\n{safety_summary_str}\n\n"
         f"VERIFIED SCHEDULES:\n{schedule_info_str}\n\n"
         f"USER QUESTION: \"{question}\"\n"
         f"LANGUAGE: {lang_instruction}"
@@ -161,7 +188,8 @@ def ask():
         )
 
     if answer_text:
-        speech_clean = re.sub(r"[*#_`]", "", answer_text)[:300]
+        speech_clean = re.sub(r"[*#_`|]+", " ", answer_text)
+        speech_clean = re.sub(r"\s{2,}", " ", speech_clean).strip()[:300]
         return jsonify({"response": answer_text, "voice_text": speech_clean, "safety_warning": False})
 
     fallback_resp = (

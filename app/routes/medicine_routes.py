@@ -178,27 +178,19 @@ def check_food_interaction():
     )
 
     result = None
+    from app.utils.json_parser import extract_first_json_object
     try:
         from app.services.ai.groq_service import generate_with_groq
         raw = generate_with_groq(prompt, system_instruction="Return strictly JSON clinical food interaction notes.", temperature=0.1)
         if raw:
-            clean = re.sub(r"^```json\s*|^```\s*", "", raw, flags=re.MULTILINE).strip()
-            match = re.search(r"\{.*\}", clean, re.DOTALL)
-            if match:
-                result = json.loads(match.group(0))
+            result = extract_first_json_object(raw)
     except Exception as e:
         logger.warning(f"Groq food check failed: {e}")
 
     if not result:
         raw_g = generate_gemini_text(prompt)
         if raw_g:
-            try:
-                clean = re.sub(r"^```json\s*|^```\s*", "", raw_g, flags=re.MULTILINE).strip()
-                match = re.search(r"\{.*\}", clean, re.DOTALL)
-                if match:
-                    result = json.loads(match.group(0))
-            except Exception:
-                pass
+            result = extract_first_json_object(raw_g)
 
     if not result:
         result = {

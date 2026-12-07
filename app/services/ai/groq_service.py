@@ -86,6 +86,8 @@ def generate_dietary_precautions_dual_ai(
     prompt = (
         f"Provide plain-language patient reference guidance on established food/beverage precautions "
         f"for the medication '{medicine_name}' (active substance: '{target_name}').\n"
+        f"Write foods_to_eat, foods_to_avoid, substances_warning, and timing_guidance strictly in clear English. "
+        f"Write ONLY hindi_summary in Devanagari Hindi.\n"
         f"Answer strictly in JSON with exact keys:\n"
         f"{{\n"
         f'  "foods_to_eat": ["2-3 gentle, supportive food items if relevant"],\n'
@@ -114,11 +116,9 @@ def generate_dietary_precautions_dual_ai(
 
     if raw_response:
         try:
-            clean_json = re.sub(r"```json\s*", "", raw_response)
-            clean_json = re.sub(r"```\s*", "", clean_json).strip()
-            match = re.search(r"\{.*\}", clean_json, re.DOTALL)
-            if match:
-                parsed = json.loads(match.group(0))
+            from app.utils.json_parser import extract_first_json_object
+            parsed = extract_first_json_object(raw_response)
+            if parsed:
                 return {
                     "status": "success",
                     "foods_to_eat": parsed.get("foods_to_eat", []),

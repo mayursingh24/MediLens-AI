@@ -50,7 +50,7 @@ class ExtractionRun(db.Model):
     document_id = db.Column(db.Integer, db.ForeignKey("documents.id", ondelete="CASCADE"), nullable=True, index=True)
 
     ocr_engine = db.Column(db.String(80), default="tesseract-ocr", nullable=False)
-    vlm_model = db.Column(db.String(120), default="gemini-3.8-flash", nullable=False)
+    vlm_model = db.Column(db.String(120), default="gemini-3-flash-preview", nullable=False)
     ocr_quality = db.Column(db.String(30), default="fair", nullable=False)
     raw_ocr_text = db.Column(db.Text, nullable=True)
     raw_vlm_output = db.Column(db.Text, nullable=True)
