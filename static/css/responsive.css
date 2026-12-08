@@ -219,12 +219,14 @@ img, video, canvas, svg {
   }
 
   .app-header {
-    height: 56px;
+    height: auto;
+    min-height: 56px;
   }
 
   .nav-container {
     height: 56px;
-    padding: 0 0.85rem;
+    padding: 0 0.75rem;
+    gap: 0.5rem;
   }
 
   .brand-logo-icon {
@@ -575,7 +577,16 @@ img, video, canvas, svg {
 
   .nav-actions .btn-ticket {
     font-size: 0.72rem !important;
-    padding: 0.3rem 0.65rem !important;
+    padding: 0.3rem 0.6rem !important;
+    max-width: 104px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .nav-actions .btn-secondary.btn-sm {
+    font-size: 0.72rem !important;
+    padding: 0.3rem 0.55rem !important;
   }
 
   #global-lang-select {

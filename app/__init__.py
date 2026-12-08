@@ -33,10 +33,10 @@ def create_app(config_class=Config):
     with flask_app.app_context():
         try:
             import app.models  # noqa: F401
-            db.create_all()
-
             db_uri = flask_app.config.get("SQLALCHEMY_DATABASE_URI", "")
-            if not db_uri.startswith("sqlite"):
+            if db_uri == "sqlite:///:memory:":
+                db.create_all()
+            else:
                 from app.utils.db_sync import sync_database_schema
                 sync_database_schema()
 
@@ -47,6 +47,7 @@ def create_app(config_class=Config):
 
             flask_app.logger.info("Database schema initialized and synced on boot.")
         except Exception as e:
+            db.session.rollback()
             flask_app.logger.warning(f"Startup db initialization deferred: {e}")
 
     @flask_app.cli.command("init-db")

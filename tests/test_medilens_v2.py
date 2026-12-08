@@ -498,3 +498,72 @@ def test_end_to_end_routes_and_templates(client, app):
 
     assert b"Reference Monograph" in client.get(f"/prescriptions/{rx_id}/result").data
     assert b"What to Take With" in client.get(f"/medicines/{med_id}").data
+
+
+def test_legacy_database_upgrade_sync_repairs_missing_columns(tmp_path):
+    """
+    Regression test for production 500 error:
+    A legacy v1.0 database missing v2 tables and v2 columns on `prescriptions`/`medicines`
+    must be automatically upgraded on boot via `sync_database_schema()` without losing rows.
+    """
+    import sqlite3
+    from app import create_app
+    from config import TestingConfig
+
+    legacy_db = tmp_path / "legacy_v1.sqlite"
+    con = sqlite3.connect(str(legacy_db))
+    con.executescript(
+        """
+        CREATE TABLE users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email VARCHAR(191) NOT NULL UNIQUE,
+            password VARCHAR(255) NOT NULL,
+            name VARCHAR(120) NOT NULL,
+            is_active BOOLEAN NOT NULL DEFAULT 1,
+            preferred_language VARCHAR(10) NOT NULL DEFAULT 'en',
+            created_at DATETIME NOT NULL
+        );
+        CREATE TABLE prescriptions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            original_filename VARCHAR(255) NOT NULL,
+            image_path VARCHAR(255) NOT NULL,
+            file_type VARCHAR(50) NOT NULL,
+            file_size INTEGER NOT NULL,
+            status VARCHAR(30) NOT NULL DEFAULT 'completed',
+            created_at DATETIME NOT NULL
+        );
+        CREATE TABLE medicines (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            prescription_id INTEGER NOT NULL,
+            medicine_name VARCHAR(255) NOT NULL,
+            dosage VARCHAR(100),
+            frequency VARCHAR(100),
+            created_at DATETIME NOT NULL
+        );
+        """
+    )
+    con.commit()
+    con.close()
+
+    class LegacyUpgradeConfig(TestingConfig):
+        SQLALCHEMY_DATABASE_URI = f"sqlite:///{legacy_db}"
+
+    upgraded_app = create_app(LegacyUpgradeConfig)
+    test_cli = upgraded_app.test_client()
+
+    r_reg = test_cli.post(
+        "/register",
+        data={
+            "full_name": "Legacy Upgraded User",
+            "email": "legacy.upgrade@example.com",
+            "password": "LegacyPass123!",
+            "confirm_password": "LegacyPass123!",
+        },
+        follow_redirects=False,
+    )
+    assert r_reg.status_code == 302
+
+    for route in ["/dashboard", "/reconciliation/", "/prescriptions/history", "/schedule/", "/medicines/", "/familycare", "/timeline", "/affordability", "/assistant/"]:
+        r = test_cli.get(route)
+        assert r.status_code == 200, f"Upgraded legacy route {route} returned {r.status_code}"

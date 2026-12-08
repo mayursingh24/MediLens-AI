@@ -795,5 +795,6 @@ def seed_abdm_drug_reference() -> int:
             db.session.commit()
         return inserted
     except Exception as exc:
+        db.session.rollback()
         logger.warning(f"DrugReference seeding skipped: {exc}")
         return 0

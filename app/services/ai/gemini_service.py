@@ -24,7 +24,7 @@ def get_gemini_client() -> Optional[genai.Client]:
     if not api_key:
         logger.warning("GEMINI_API_KEY is not configured.")
         return None
-    return genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=25000))
+    return genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=35000))
 
 
 def _extract_response_text(resp: Any) -> Optional[str]:
@@ -50,38 +50,96 @@ def _extract_response_text(resp: Any) -> Optional[str]:
     return None
 
 
+_FAST_SKIP_ERROR_MARKERS = (
+    "429",
+    "RESOURCE_EXHAUSTED",
+    "503",
+    "UNAVAILABLE",
+    "504",
+    "DEADLINE_EXCEEDED",
+    "404",
+    "NOT_FOUND",
+    "timed out",
+    "Timeout",
+)
+
+
+def _supports_thinking_budget(model_id: str) -> bool:
+    """Return False for lite/legacy variants that reject thinking_budget=0 on generate_content."""
+    low = (model_id or "").lower()
+    return "flash-lite-latest" not in low and "2.0" not in low
+
+
+def _call_generate_content(
+    client: genai.Client,
+    model_id: str,
+    contents: Any,
+    system_instruction: str = "",
+    json_mode: bool = False,
+) -> Optional[str]:
+    """Call models.generate_content cleanly, retrying without thinking_config on 400 INVALID_ARGUMENT."""
+    cfg_kwargs: dict[str, Any] = {}
+    if system_instruction:
+        cfg_kwargs["system_instruction"] = system_instruction
+    if json_mode:
+        cfg_kwargs["response_mime_type"] = "application/json"
+    if _supports_thinking_budget(model_id):
+        cfg_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
+
+    try:
+        resp = client.models.generate_content(
+            model=model_id,
+            contents=contents,
+            config=types.GenerateContentConfig(**cfg_kwargs),
+        )
+        return _extract_response_text(resp)
+    except Exception as exc:
+        err_s = str(exc)
+        if "thinking_config" in cfg_kwargs and ("400" in err_s or "INVALID_ARGUMENT" in err_s):
+            cfg_kwargs.pop("thinking_config", None)
+            resp = client.models.generate_content(
+                model=model_id,
+                contents=contents,
+                config=types.GenerateContentConfig(**cfg_kwargs),
+            )
+            return _extract_response_text(resp)
+        raise
+
+
 def generate_gemini_text(
     prompt: str,
     system_instruction: str = "",
     models: Optional[List[str]] = None,
 ) -> Optional[str]:
-    """Unified text call prioritizing Interactions API on current Gemini 3.8 / 3.5 models."""
+    """Unified text call prioritizing low-latency generate_content before Interactions API."""
     client = get_gemini_client()
     if not client:
         return None
 
-    target_models = models or ["gemini-3-flash-preview", "gemini-3.1-flash-lite"]
+    target_models = models or ["gemini-3-flash-preview", "gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.1-flash-lite"]
     for model_id in target_models:
         try:
-            interaction = client.interactions.create(
-                model=model_id,
-                input=prompt,
-                system_instruction=system_instruction or None,
-                store=False,
-            )
-            txt = _extract_response_text(interaction)
+            txt = _call_generate_content(client, model_id, prompt, system_instruction=system_instruction, json_mode=False)
             if txt:
                 return txt
-        except Exception as e_inter:
-            logger.debug(f"Interactions API fallback for {model_id}: {e_inter}")
+        except Exception as e_gen:
+            err_s = str(e_gen)
+            logger.debug(f"generate_content fallback for {model_id}: {err_s[:160]}")
+            if any(code in err_s for code in _FAST_SKIP_ERROR_MARKERS):
+                continue
             try:
-                cfg = types.GenerateContentConfig(system_instruction=system_instruction) if system_instruction else None
-                resp = client.models.generate_content(model=model_id, contents=prompt, config=cfg)
-                txt = _extract_response_text(resp)
+                interaction = client.interactions.create(
+                    model=model_id,
+                    input=prompt,
+                    system_instruction=system_instruction or None,
+                    generation_config={"thinking_level": "minimal"},
+                    store=False,
+                )
+                txt = _extract_response_text(interaction)
                 if txt:
                     return txt
-            except Exception as e_gen:
-                logger.warning(f"Gemini call failed for '{model_id}': {e_gen}")
+            except Exception as e_inter:
+                logger.warning(f"Gemini call failed for '{model_id}': {e_inter}")
     return None
 
 
@@ -182,42 +240,47 @@ def analyze_prescription_images_with_gemini(
         legacy_contents.append(types.Part.from_bytes(data=img_bytes, mime_type=mime_type))
 
     models_to_try = [model_name]
-    for alt in ["gemini-3-flash-preview", "gemini-3.1-flash-lite", "gemini-flash-latest"]:
+    for alt in ["gemini-3-flash-preview", "gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.1-flash-lite"]:
         if alt not in models_to_try:
             models_to_try.append(alt)
 
     last_error = None
     for target_model in models_to_try:
-        # 1. Try modern Interactions API
+        # 1. Low-latency multimodal generate_content (prevents high-thinking Gunicorn worker timeouts)
+        try:
+            logger.info(f"Invoking Gemini generate_content '{target_model}' on {len(image_paths)} image(s)...")
+            txt = _call_generate_content(
+                client,
+                target_model,
+                legacy_contents,
+                system_instruction=system_instruction,
+                json_mode=True,
+            )
+            if txt:
+                return txt
+        except Exception as e_gen:
+            err_str = str(e_gen)
+            logger.warning(f"Gemini generate_content '{target_model}' error: {err_str[:160]}")
+            last_error = e_gen
+            if any(code in err_str for code in _FAST_SKIP_ERROR_MARKERS):
+                continue
+
+        # 2. Modern Interactions API fallback with minimal thinking
         try:
             logger.info(f"Invoking Gemini Interactions API '{target_model}' on {len(image_paths)} image(s)...")
             interaction = client.interactions.create(
                 model=target_model,
                 input=interaction_input,
                 system_instruction=system_instruction,
+                generation_config={"thinking_level": "minimal"},
                 store=False,
             )
             txt = _extract_response_text(interaction)
             if txt:
                 return txt
         except Exception as e_inter:
-            logger.debug(f"Interactions API fallback for '{target_model}': {e_inter}")
+            logger.warning(f"Gemini call with '{target_model}' failed: {e_inter}")
             last_error = e_inter
-
-        # 2. SDK compatibility fallback (models.generate_content without deprecated models)
-        try:
-            logger.info(f"Invoking Gemini generate_content '{target_model}' on {len(image_paths)} image(s)...")
-            response = client.models.generate_content(
-                model=target_model,
-                contents=legacy_contents,
-                config=types.GenerateContentConfig(system_instruction=system_instruction),
-            )
-            txt = _extract_response_text(response)
-            if txt:
-                return txt
-        except Exception as e:
-            logger.warning(f"Gemini call with '{target_model}' failed: {e}")
-            last_error = e
 
     logger.error(f"All Gemini Vision attempts failed. Last error: {last_error}")
     raise RuntimeError(f"Gemini API error: {str(last_error)}")

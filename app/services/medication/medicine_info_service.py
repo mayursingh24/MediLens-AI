@@ -228,7 +228,23 @@ def fetch_general_medicine_info(medicine_name: str, patient_age_category: str = 
 
     resolved = resolve_brand_to_generic_dual_ai(clean_med)
     generic_name = resolved.get("generic_name") or clean_med
-    search_tokens = [generic_name.split()[0], clean_med.split()[0]]
+    _dosage_prefixes = {
+        "tab", "tablet", "tablets", "cap", "capsule", "capsules",
+        "syp", "syrup", "inj", "injection", "drop", "drops",
+        "oint", "ointment", "cream", "gel", "inhaler", "susp", "suspension",
+    }
+
+    def _meaningful_token(text_val: str) -> str:
+        for tok in re.split(r"[\s+,/&()-]+", text_val or ""):
+            alpha = re.sub(r"[^a-zA-Z]", "", tok)
+            if len(alpha) >= 3 and alpha.lower() not in _dosage_prefixes:
+                return alpha
+        return ""
+
+    search_tokens = []
+    for cand in (_meaningful_token(generic_name), _meaningful_token(clean_med)):
+        if cand and cand.lower() not in {t.lower() for t in search_tokens}:
+            search_tokens.append(cand)
 
     fda_data = None
     for token in search_tokens:

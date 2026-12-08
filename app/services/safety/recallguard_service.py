@@ -127,6 +127,7 @@ def seed_cdsco_batch_alerts() -> int:
         db.session.commit()
         return count
     except Exception as exc:
+        db.session.rollback()
         logger.warning(f"BatchAlertRecord seeding skipped: {exc}")
         return 0
 
