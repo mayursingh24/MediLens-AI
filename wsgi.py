@@ -1,4 +1,6 @@
 import os
+
+os.environ.setdefault("MEDILENS_NO_EAGER_APP", "1")
 from app import create_app
 
 app = create_app()

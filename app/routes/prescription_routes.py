@@ -346,12 +346,13 @@ def upload():
         except Exception as e:
             db.session.rollback()
             logger.error(f"Prescription processing error: {e}")
-            record_audit("PRESCRIPTION_UPLOAD_FAILED", "prescription", None, {"error": str(e)})
+            record_audit("PRESCRIPTION_UPLOAD_FAILED", "prescription", None, {"error": str(e)[:400]})
 
+            err_msg = "Document extraction failed. Please ensure the image/PDF is readable and try again."
             if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest":
-                return jsonify({"status": "error", "message": str(e)}), 400
+                return jsonify({"status": "error", "message": err_msg}), 400
 
-            flash(f"Document extraction failed: {str(e)}", "danger")
+            flash(err_msg, "danger")
             return redirect(url_for("prescriptions.upload"))
 
     return render_template(

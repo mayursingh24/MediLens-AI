@@ -1,5 +1,6 @@
 import os
 import sys
+import threading
 from pathlib import Path
 from flask import Flask, render_template, session, jsonify, request
 from config import Config
@@ -8,6 +9,36 @@ from app.utils.logger import setup_logger
 from app.routes import register_blueprints
 from app.models.user import User
 from app.models.notification import Notification
+
+_SCHEMA_SYNC_LOCK = threading.Lock()
+
+
+def _bootstrap_database_state(flask_app: Flask) -> bool:
+    """Ensure tables, legacy columns, and reference seed catalogs are ready without blocking boot."""
+    with flask_app.app_context():
+        try:
+            import app.models  # noqa: F401
+            db_uri = flask_app.config.get("SQLALCHEMY_DATABASE_URI", "")
+            if db_uri == "sqlite:///:memory:":
+                db.create_all()
+                ready = True
+            else:
+                from app.utils.db_sync import sync_database_schema
+                ready = bool(sync_database_schema())
+
+            from app.services.drug_registry.abdm_service import seed_abdm_drug_reference
+            from app.services.safety.recallguard_service import seed_cdsco_batch_alerts
+            seed_abdm_drug_reference()
+            seed_cdsco_batch_alerts()
+
+            flask_app.extensions["schema_ready"] = ready
+            flask_app.logger.info(f"Database schema initialized and synced (ready={ready}).")
+            return ready
+        except Exception as e:
+            db.session.rollback()
+            flask_app.extensions["schema_ready"] = False
+            flask_app.logger.warning(f"Database initialization deferred: {e}")
+            return False
 
 
 def create_app(config_class=Config):
@@ -30,25 +61,42 @@ def create_app(config_class=Config):
 
     register_blueprints(flask_app)
 
-    with flask_app.app_context():
+    flask_app.extensions["schema_ready"] = False
+    _bootstrap_database_state(flask_app)
+
+    @flask_app.before_request
+    def _ensure_schema_ready():
+        if flask_app.extensions.get("schema_ready"):
+            return
+        if request.path.startswith("/static/"):
+            return
+        with _SCHEMA_SYNC_LOCK:
+            if not flask_app.extensions.get("schema_ready"):
+                _bootstrap_database_state(flask_app)
+
+    @flask_app.route("/health", methods=["GET"])
+    def health_check():
+        """Safe production health endpoint reporting DB connectivity & schema readiness (zero PII)."""
+        from app.utils.db_sync import LAST_SYNC_REPORT, verify_schema_integrity
+        db_uri = flask_app.config.get("SQLALCHEMY_DATABASE_URI", "")
+        if not flask_app.extensions.get("schema_ready") and db_uri != "sqlite:///:memory:":
+            with _SCHEMA_SYNC_LOCK:
+                if not flask_app.extensions.get("schema_ready"):
+                    _bootstrap_database_state(flask_app)
+
         try:
-            import app.models  # noqa: F401
-            db_uri = flask_app.config.get("SQLALCHEMY_DATABASE_URI", "")
-            if db_uri == "sqlite:///:memory:":
-                db.create_all()
-            else:
-                from app.utils.db_sync import sync_database_schema
-                sync_database_schema()
-
-            from app.services.drug_registry.abdm_service import seed_abdm_drug_reference
-            from app.services.safety.recallguard_service import seed_cdsco_batch_alerts
-            seed_abdm_drug_reference()
-            seed_cdsco_batch_alerts()
-
-            flask_app.logger.info("Database schema initialized and synced on boot.")
-        except Exception as e:
-            db.session.rollback()
-            flask_app.logger.warning(f"Startup db initialization deferred: {e}")
+            missing = {} if db_uri == "sqlite:///:memory:" else verify_schema_integrity()
+            status_ok = not missing
+            return jsonify({
+                "status": "ok" if status_ok else "degraded",
+                "schema_ready": bool(flask_app.extensions.get("schema_ready")),
+                "dialect": db.engine.dialect.name,
+                "missing_schema": missing,
+                "sync_errors": LAST_SYNC_REPORT.get("errors", [])[:10],
+                "columns_added_count": len(LAST_SYNC_REPORT.get("columns_added", [])),
+            }), 200 if status_ok else 503
+        except Exception as exc:
+            return jsonify({"status": "error", "schema_ready": False, "error": str(exc)[:200]}), 500
 
     @flask_app.cli.command("init-db")
     def init_db_command():
