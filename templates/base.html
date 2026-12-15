@@ -69,7 +69,9 @@
     {% if session.get('user_id') %}
     <!-- Quiet Secondary Continuity Sub-Navigation -->
     <div style="border-top: 1px solid var(--border-color); background: var(--bg-card-subtle);">
-      <div style="max-width: 1320px; margin: 0 auto; padding: 0.45rem 2rem; display: flex; gap: 1.25rem; overflow-x: auto; font-size: 0.8rem; color: var(--text-secondary);">
+      <div class="subnav-strip" style="max-width: 1320px; margin: 0 auto; padding: 0.45rem 2rem; display: flex; gap: 1.25rem; overflow-x: auto; font-size: 0.8rem; color: var(--text-secondary);">
+        <a href="{{ url_for('medicines.index') }}" class="mobile-only-subnav" style="{% if request.endpoint and 'medicines' in request.endpoint %}color: var(--text-main); font-weight: 600;{% endif %} white-space: nowrap;">Medicines</a>
+        <a href="{{ url_for('familycare.dashboard') }}" class="mobile-only-subnav" style="{% if request.endpoint and 'familycare' in request.endpoint %}color: var(--text-main); font-weight: 600;{% endif %} white-space: nowrap;">FamilyCare</a>
         <a href="{{ url_for('familycare.timeline') }}" style="{% if request.endpoint == 'familycare.timeline' %}color: var(--text-main); font-weight: 600;{% endif %} white-space: nowrap;">Health Timeline</a>
         <a href="{{ url_for('familycare.affordability') }}" style="{% if request.endpoint == 'familycare.affordability' %}color: var(--text-main); font-weight: 600;{% endif %} white-space: nowrap;">Jan Aushadhi Affordability</a>
         <a href="{{ url_for('registry.index') }}" style="{% if request.endpoint == 'registry.index' %}color: var(--text-main); font-weight: 600;{% endif %} white-space: nowrap;">ABDM Drug Registry</a>
