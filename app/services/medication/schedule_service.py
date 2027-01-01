@@ -3,6 +3,7 @@ from typing import List, Dict, Any, Optional, Tuple
 from app.models.medicine import Medicine
 from app.models.schedule import Schedule
 from app.extensions import db
+from app.utils.frequency_parser import format_dose_number, parse_frequency_pattern
 
 
 # Standard circadian slot anchor times (customizable per patient)
@@ -103,7 +104,7 @@ def generate_schedules_for_medicine(
     for slot_name, dose in slots:
         if dose is not None and dose > 0:
             has_specific_slots = True
-            dose_str = f"{int(dose) if isinstance(dose, float) and dose.is_integer() else dose} {medicine.display_form or 'unit'}"
+            dose_str = f"{format_dose_number(dose)} {medicine.display_form or 'unit'}"
             schedules.append(Schedule(
                 medicine_id=medicine.id,
                 prescription_id=medicine.prescription_id,
@@ -118,44 +119,31 @@ def generate_schedules_for_medicine(
                 is_active=True,
             ))
 
-    # Only parse frequency if frequency explicitly indicates known unambiguous dosing schedule
+    # Only parse frequency if frequency explicitly indicates known unambiguous daily dosing schedule
     if not has_specific_slots and medicine.display_frequency:
-        freq = medicine.display_frequency.lower().replace(" ", "")
-        target_slots = None
-        if "1-0-1" in freq or "bd" in freq or "bid" in freq or "twice" in freq or "2times" in freq:
-            target_slots = [("morning", slot_times["morning"]), ("night", slot_times["night"])]
-        elif "1-1-1" in freq or "tds" in freq or "tid" in freq or "thrice" in freq or "3times" in freq:
-            target_slots = [("morning", slot_times["morning"]), ("afternoon", slot_times["afternoon"]), ("night", slot_times["night"])]
-        elif "0-0-1" in freq or "hs" in freq or "bedtime" in freq or "night" in freq:
-            target_slots = [("night", slot_times["night"])]
-        elif "0-1-0" in freq or "noon" in freq or "afternoon" in freq:
-            target_slots = [("afternoon", slot_times["afternoon"])]
-        elif "1-1-1-1" in freq or "qid" in freq or "4times" in freq:
-            target_slots = [
-                ("morning", slot_times["morning"]),
-                ("afternoon", slot_times["afternoon"]),
-                ("evening", slot_times["evening"]),
-                ("night", slot_times["night"]),
-            ]
-        elif "1-0-0" in freq or "od" in freq or "oncedaily" in freq or "morning" in freq:
-            target_slots = [("morning", slot_times["morning"])]
-
-        if target_slots:
-            dose_text = medicine.display_dosage or f"Verified {form_label}"
-            for s_name, s_time in target_slots:
-                schedules.append(Schedule(
-                    medicine_id=medicine.id,
-                    prescription_id=medicine.prescription_id,
-                    profile_id=medicine.profile_id,
-                    user_id=user_id,
-                    time_slot=s_name,
-                    reminder_time=s_time,
-                    dose_amount=dose_text,
-                    food_instruction=food,
-                    start_date=effective_start,
-                    end_date=effective_end,
-                    is_active=True,
-                ))
+        parsed = parse_frequency_pattern(medicine.display_frequency)
+        if parsed:
+            parsed_slots, is_numeric_pattern = parsed
+            slot_names = ("morning", "afternoon", "evening", "night")
+            for s_name, dose in zip(slot_names, parsed_slots):
+                if dose > 0:
+                    if is_numeric_pattern and not medicine.display_dosage:
+                        dose_text = f"{format_dose_number(dose)} {medicine.display_form or 'unit'}"
+                    else:
+                        dose_text = medicine.display_dosage or f"Verified {form_label}"
+                    schedules.append(Schedule(
+                        medicine_id=medicine.id,
+                        prescription_id=medicine.prescription_id,
+                        profile_id=medicine.profile_id,
+                        user_id=user_id,
+                        time_slot=s_name,
+                        reminder_time=slot_times.get(s_name, "08:00"),
+                        dose_amount=dose_text,
+                        food_instruction=food,
+                        start_date=effective_start,
+                        end_date=effective_end,
+                        is_active=True,
+                    ))
 
     return schedules
 
