@@ -3,7 +3,7 @@ from app.models.user import User
 from app.models.profile import Profile
 from app.extensions import db
 from app.utils.validators import validate_email, validate_password
-from app.utils.security import login_required, rate_limit, record_audit
+from app.utils.security import login_required, rate_limit, record_audit, is_safe_redirect_url
 from app.utils.logger import get_logger
 
 logger = get_logger()
@@ -76,7 +76,7 @@ def register():
         except Exception as e:
             db.session.rollback()
             logger.error(f"Error registering user {email}: {e}")
-            flash(f"Registration error: {str(e)}", "danger")
+            flash("Registration failed due to an unexpected error. Please try again.", "danger")
             return render_template("register.html", email=email, full_name=full_name), 400
 
     return render_template("register.html")
@@ -125,13 +125,13 @@ def login():
             record_audit("USER_LOGIN", "user", user.id)
 
             next_url = session.pop("next_url", None)
-            if next_url and next_url.startswith("/"):
+            if is_safe_redirect_url(next_url):
                 return redirect(next_url)
             return redirect(url_for("dashboard.index"))
         except Exception as e:
             db.session.rollback()
             logger.error(f"Login error for {email}: {e}")
-            flash(f"Login error: {str(e)}", "danger")
+            flash("Login failed due to an unexpected error. Please try again.", "danger")
             return render_template("login.html", email=email), 400
 
     return render_template("login.html")

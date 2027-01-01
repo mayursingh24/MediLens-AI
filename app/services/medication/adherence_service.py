@@ -5,30 +5,38 @@ from app.models.schedule import Schedule
 from app.extensions import db
 
 
+VALID_ADHERENCE_ACTIONS = {"taken", "skipped", "snoozed", "missed"}
+
+
 def record_medication_action(
     schedule_id: int,
     user_id: int,
-    action: str,  # 'taken', 'skipped', 'snoozed'
+    action: str,  # 'taken', 'skipped', 'snoozed', 'missed'
     target_date: date = None,
     notes: str = None
 ) -> MedicationLog:
-    """Record an adherence action event for a scheduled dose."""
-    schedule = Schedule.query.get(schedule_id)
+    """Record an adherence action event for a scheduled dose belonging to user_id."""
+    normalized_action = (action or "").strip().lower()
+    if normalized_action not in VALID_ADHERENCE_ACTIONS:
+        raise ValueError("Invalid adherence action.")
+
+    schedule = Schedule.query.filter_by(id=schedule_id, user_id=user_id).first()
     if not schedule:
         raise ValueError("Schedule not found.")
 
     eff_date = target_date or date.today()
 
-    # Check if an existing log exists for this schedule on the target date
+    # Check if an existing log exists for this user's schedule on the target date
     existing = MedicationLog.query.filter_by(
         schedule_id=schedule.id,
+        user_id=user_id,
         scheduled_date=eff_date
     ).first()
 
     if existing:
-        existing.action = action
+        existing.action = normalized_action
         existing.logged_at = datetime.now(timezone.utc)
-        if notes:
+        if notes is not None:
             existing.notes = notes
         log_entry = existing
     else:
@@ -39,7 +47,7 @@ def record_medication_action(
             user_id=user_id,
             scheduled_date=eff_date,
             scheduled_time=schedule.reminder_time,
-            action=action,
+            action=normalized_action,
             notes=notes,
             logged_at=datetime.now(timezone.utc),
         )
@@ -59,6 +67,9 @@ def calculate_adherence_metrics(user_id: int, profile_id: int = None, days: int 
     - missed_count
     - total_expected
     """
+    if not isinstance(days, int) or days < 1:
+        raise ValueError("days must be a positive integer.")
+
     start_date = date.today() - timedelta(days=days - 1)
     end_date = date.today()
 
