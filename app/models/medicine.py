@@ -1,6 +1,7 @@
 import json
 from datetime import datetime, timezone
 from app.extensions import db
+from app.utils.frequency_parser import format_slot_frequency
 
 
 class Medicine(db.Model):
@@ -138,12 +139,7 @@ class Medicine(db.Model):
         if self.frequency and self.frequency.strip():
             return self.frequency.strip()
         slots = (self.effective_morning, self.effective_afternoon, self.effective_evening, self.effective_night)
-        if any(s is not None and s > 0 for s in slots):
-            m = int(slots[0] or 0)
-            a = int(slots[1] or 0)
-            n = int(slots[3] or 0)
-            return f"{m}-{a}-{n}"
-        return None
+        return format_slot_frequency(*slots)
 
     @property
     def display_duration_days(self):

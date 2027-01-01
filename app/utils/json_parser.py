@@ -1,6 +1,7 @@
 import json
 import re
 from typing import Dict, Any, List, Optional
+from app.utils.frequency_parser import parse_explicit_slots_from_frequency
 from app.utils.logger import get_logger
 
 logger = get_logger()
@@ -60,38 +61,8 @@ def _to_int_or_none(v: Any) -> Optional[int]:
 
 
 def _parse_explicit_slots_from_frequency(freq_str: Optional[str]) -> Optional[tuple]:
-    """
-    Parse explicit, unambiguous Indian / Latin circadian notations (1-0-1, BD, TDS, HS, etc.)
-    ONLY when clearly present. Returns None if frequency is absent or ambiguous — NEVER invents 1-0-0.
-    """
-    if not freq_str:
-        return None
-    f_clean = freq_str.lower().strip()
-
-    # Exact hyphenated numeric pattern like 1-0-1 or 1-1-1 or 0-0-1 or 1-0-0 or 1-1-1-1
-    dash_match = re.search(r"\b(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\b", f_clean)
-    if dash_match:
-        m = float(dash_match.group(1))
-        a = float(dash_match.group(2))
-        if dash_match.group(4) is not None:
-            e = float(dash_match.group(3))
-            n = float(dash_match.group(4))
-        else:
-            e = 0.0
-            n = float(dash_match.group(3))
-        return (m, a, e, n)
-
-    if re.search(r"\b(?:bd|bid|twice daily|twice a day|2 times)\b", f_clean):
-        return (1.0, 0.0, 0.0, 1.0)
-    if re.search(r"\b(?:tds|tid|thrice daily|3 times)\b", f_clean):
-        return (1.0, 1.0, 0.0, 1.0)
-    if re.search(r"\b(?:qid|4 times)\b", f_clean):
-        return (1.0, 1.0, 1.0, 1.0)
-    if re.search(r"\b(?:hs|at bedtime|bedtime|night only)\b", f_clean):
-        return (0.0, 0.0, 0.0, 1.0)
-    if re.search(r"\b(?:od|once daily|once a day)\b", f_clean):
-        return (1.0, 0.0, 0.0, 0.0)
-    return None
+    """Delegate to the shared frequency parser so extraction and scheduling stay consistent."""
+    return parse_explicit_slots_from_frequency(freq_str)
 
 
 def parse_and_validate_gemini_prescription(raw_response: str) -> Dict[str, Any]:

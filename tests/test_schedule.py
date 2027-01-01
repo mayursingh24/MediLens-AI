@@ -214,3 +214,83 @@ def test_schedule_routes_validate_schedule_id_and_reminder_time():
     with app.app_context():
         assert db.session.get(Schedule, sched_id).reminder_time == "23:45"
 
+
+def test_schedule_qid_four_slots_not_truncated():
+    """Regression: 1-1-1-1 (QID) must create all four daily slots including evening."""
+    med = Medicine(
+        id=3,
+        prescription_id=1,
+        profile_id=1,
+        name="Amoxicillin",
+        strength="500 mg",
+        form="Capsule",
+        dosage="1 capsule",
+        frequency="1-1-1-1",
+    )
+    schedules = generate_schedules_for_medicine(med, user_id=1, start_date=date(2027, 1, 1))
+    assert [s.time_slot for s in schedules] == ["morning", "afternoon", "evening", "night"]
+
+
+def test_schedule_blocks_substring_and_prn_false_positives():
+    """Ordinary prose ('after food', 'for 3 months') and PRN/SOS text must not invent reminders."""
+    for freq in ("after food", "for 3 months", "1-0-1 SOS", "BD PRN", "twice weekly"):
+        med = Medicine(
+            id=4,
+            prescription_id=1,
+            profile_id=1,
+            name="Paracetamol",
+            form="Tablet",
+            frequency=freq,
+        )
+        assert generate_schedules_for_medicine(med, user_id=1) == []
+
+
+def test_schedule_supports_1_0_0_1_and_fractional_without_dosage():
+    """1-0-0-1 keeps morning+night and 0.5-0-0.5 preserves fractional doses."""
+    med_mn = Medicine(
+        id=5,
+        prescription_id=1,
+        profile_id=1,
+        name="Insulin Mix",
+        form="Unit",
+        dosage="1 dose",
+        frequency="1-0-0-1",
+    )
+    assert [s.time_slot for s in generate_schedules_for_medicine(med_mn, user_id=1)] == ["morning", "night"]
+
+    med_half = Medicine(
+        id=6,
+        prescription_id=1,
+        profile_id=1,
+        name="Levothyroxine",
+        form="Tablet",
+        frequency="0.5-0-0.5",
+    )
+    scheds = generate_schedules_for_medicine(med_half, user_id=1)
+    assert [(s.time_slot, s.dose_amount) for s in scheds] == [
+        ("morning", "0.5 Tablet"),
+        ("night", "0.5 Tablet"),
+    ]
+
+
+def test_display_frequency_preserves_evening_and_fraction():
+    """Medicine.display_frequency must not drop evening or truncate 0.5 to 0."""
+    evening_med = Medicine(
+        id=7,
+        prescription_id=1,
+        profile_id=1,
+        name="Montelukast",
+        evening=1.0,
+    )
+    assert evening_med.display_frequency == "0-0-1-0"
+
+    half_med = Medicine(
+        id=8,
+        prescription_id=1,
+        profile_id=1,
+        name="Warfarin",
+        morning=0.5,
+        night=0.5,
+    )
+    assert half_med.display_frequency == "0.5-0-0.5"
+
