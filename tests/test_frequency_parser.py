@@ -119,7 +119,16 @@ def test_parse_explicit_valid_frequencies(freq, expected_slots, expected_numeric
         "OD or BD",
         "1-0-1 or 1-1-1",
         "1-0-1 (TDS)",
+        "1-0-1 (OD)",
         "morning and night",
+        # Slash-fraction safety regression (must NOT partially match 2-0-1)
+        "1/2-0-1/2",
+        # Alternate-day and conditional symptom-triggered dosing
+        "EOD",
+        "every other day",
+        "once in 2 days",
+        "1-0-1 if fever",
+        "1-0-1 only if pain",
     ],
 )
 def test_parse_rejects_ambiguous_unsafe_or_substring_matches(unsafe_or_ambiguous):

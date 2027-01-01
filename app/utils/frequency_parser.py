@@ -25,8 +25,13 @@ _NON_DAILY_OR_PRN_RE = re.compile(
     r"p\.?r\.?n\.?|"
     r"s\.?o\.?s\.?|"
     r"stat|"
+    r"e\.?o\.?d\.?|"
+    r"every\s+other\s+day|"
+    r"once\s+in\s+\d+\s*(?:d|days?|wk|wks|week|weeks|mo|month|months)|"
     r"as\s+needed|"
     r"if\s+needed|"
+    r"only\s+if|"
+    r"if\s+(?:fever|pain|headache|cough|nausea|vomiting|required|symptoms?)|"
     r"when\s+needed|"
     r"when\s+required|"
     r"as\s+required|"
@@ -50,10 +55,11 @@ _DATE_RE = re.compile(
     r"(?<!\d)(?:\d{4}\s*-\s*\d{1,2}\s*-\s*\d{1,2}|\d{1,2}\s*-\s*\d{1,2}\s*-\s*\d{4})(?!\d)"
 )
 
-# Exact 3-part (M-A-N) or 4-part (M-A-E-N) numeric pattern bounded away from digits and hyphens.
+# Exact 3-part (M-A-N) or 4-part (M-A-E-N) numeric pattern bounded away from digits, slashes, and hyphens.
+# Excluding '/' prevents '1/2-0-1/2' from partially matching '2-0-1'.
 _HYPHENATED_RE = re.compile(
-    r"(?<![\d.-])(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)"
-    r"(?:\s*-\s*(\d+(?:\.\d+)?))?(?![\d.-])"
+    r"(?<![\d./-])(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)"
+    r"(?:\s*-\s*(\d+(?:\.\d+)?))?(?![\d./-])"
 )
 
 # Ordered token-bounded circadian/Latin frequency patterns.
