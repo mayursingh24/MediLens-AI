@@ -116,16 +116,17 @@ def save_uploaded_file(file_storage, user_id: int):
 
 
 def get_safe_file_path(filename: str, folder_type: str = "prescriptions") -> Path:
-    """Resolve file path ensuring no directory traversal."""
-    if not filename or ".." in filename or "/" in filename or "\\" in filename:
+    """Resolve file path ensuring no directory traversal or sibling-prefix bypass."""
+    if not filename or "\x00" in filename or ".." in filename or "/" in filename or "\\" in filename:
         raise PermissionError("Illegal path traversal attempt detected.")
 
     if folder_type == "processed":
         base = Path(current_app.config["PROCESSED_FOLDER"])
     else:
         base = Path(current_app.config["UPLOAD_FOLDER"])
-    
+
+    base_resolved = base.resolve()
     target = (base / filename).resolve()
-    if not str(target).startswith(str(base.resolve())):
+    if not target.is_relative_to(base_resolved):
         raise PermissionError("Illegal path traversal attempt detected.")
     return target
