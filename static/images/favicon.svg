@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#111111"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" stroke="#2A2A28" stroke-width="1"/>
+  <!-- Architectural lens ring -->
+  <circle cx="32" cy="32" r="20" stroke="#F4F4F0" stroke-width="2.5" stroke-opacity="0.22"/>
+  <!-- Clinical precision cross -->
+  <rect x="28" y="16" width="8" height="32" rx="2.5" fill="#F4F4F0"/>
+  <rect x="16" y="28" width="32" height="8" rx="2.5" fill="#F4F4F0"/>
+  <!-- Apothecary teal optical focal dot -->
+  <circle cx="44" cy="20" r="6.5" fill="#0F766E" stroke="#111111" stroke-width="2.5"/>
+</svg>

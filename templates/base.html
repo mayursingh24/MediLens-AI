@@ -4,6 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}MediLens AI — Medication Reconciliation & Safety Platform{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}AI-assisted medication reconciliation and safety continuity platform helping patients and caregivers verify prescriptions, hospital discharge changes, active-ingredient risks, and daily care.{% endblock %}">
+  <meta name="theme-color" content="#111111">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MediLens AI">
+  <meta property="og:title" content="{% block og_title %}MediLens AI — Medication Reconciliation & Safety Platform{% endblock %}">
+  <meta property="og:description" content="AI-assisted medication reconciliation and safety continuity platform for verifying prescriptions, discharge summaries, and active-ingredient interactions.">
+  <meta property="og:image" content="{{ url_for('static', filename='images/icon-512.png', _external=True) }}">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +24,12 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
 
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32x32.png') }}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='images/favicon-16x16.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+  <link rel="manifest" href="/site.webmanifest">
   {% block extra_head %}{% endblock %}
 </head>
 <body>

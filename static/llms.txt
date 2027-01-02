@@ -1,0 +1,44 @@
+# MediLens AI
+
+> AI-assisted medication reconciliation and safety continuity platform helping patients and caregivers verify prescriptions, reconcile hospital discharge changes, screen active-ingredient risks, and coordinate home medication care safely.
+
+Live site: https://medilens-ai-production-d76e.up.railway.app/
+Repository: https://github.com/mayursingh24/MediLens-AI
+
+## Important Safety Boundary
+
+MediLens AI is an AI-assisted medication verification, reconciliation, and care coordination tool. It is NOT an autonomous clinical system, diagnostic engine, or prescribing authority.
+
+- Never auto-generates active dose schedules before human verification (`transcription_confirmed`).
+- Never invents missing prescription fields — omitted values remain `null` and display as requiring verification.
+- Never declares a medication batch authentic from absence on an alert index.
+- Never advises stopping, starting, or changing therapy without clinician or pharmacist confirmation.
+
+## Public Pages
+
+- [Overview & Landing Page](https://medilens-ai-production-d76e.up.railway.app/): Platform overview, synthetic discharge-to-home reconciliation preview, and safety architecture.
+- [Sign In](https://medilens-ai-production-d76e.up.railway.app/login): Account login for patients and caregivers.
+- [Create Account](https://medilens-ai-production-d76e.up.railway.app/register): Register a new MediLens AI workspace.
+
+## Core Capabilities (Authenticated Workspace)
+
+- **Smart Discharge Reconciliation (`/reconciliation`)**: Compares baseline medication lists against hospital discharge summaries by canonical ABDM active ingredients into 6 explicit states (`unchanged`, `dose_changed`, `newly_prescribed`, `explicitly_discontinued`, `not_mentioned_review_required`, `conflicting_instructions`).
+- **Side-by-Side Verification Workspace (`/prescriptions/<id>/result`)**: Displays original prescription/discharge scans alongside editable extracted fields before unlocking reminder schedules.
+- **MedGuard Safety Screening**: Deterministic checks for curated drug-drug interactions (`CURATED_DDI_DATABASE`), hidden fixed-dose combination (FDC) ingredient overlaps, and allergy cross-sensitivity (`ALLERGY_CLASS_TREE`).
+- **ABDM Drug Registry Explorer (`/registry`)**: Normalizes Indian trade names and FDCs to canonical generic ingredients, strengths, and dosage forms.
+- **FamilyCare Continuity (`/familycare`)**: Multi-profile allergy and adherence tracking with revocable role-scoped caregiver access (`viewer`, `dose_logger`, `care_coordinator`) and printable shared care reports containing only verified active medications.
+- **RecallGuard Batch & QR Checker (`/recallguard`)**: Checks GS1/Schedule H2 QR strings or manual drug/batch entries against imported CDSCO alert records with three strict outcomes (`alert_match_found`, `insufficient_information`, `no_matching_alert_found`).
+- **Smart Affordability Comparison (`/affordability`)**: Exact active ingredient, strength, dosage form, and pack size PMBI Jan Aushadhi MRP comparisons with prescriber/pharmacist switch cautions.
+- **Patient Health Timeline (`/timeline`)**: Reverse-chronological continuity audit ledger preserving original source documents and verification events.
+- **Read-Only Document Explainer (`/assistant`)**: Explains saved document entries and verified reminder slots in English, Hindi, or Hinglish. Automated symptom triage is disabled (HTTP `410`).
+- **Nearby Pharmacy Finder (`/pharmacy`)**: Map discovery via Google Places or OpenStreetMap Nominatim.
+
+## Technical Stack
+
+- Backend: Python 3.11+, Flask 3.1.3, SQLAlchemy, MySQL 8.0+
+- Vision & AI: OpenCV, Poppler (`pdf2image`), Tesseract OCR, Google Gemini (`gemini-3-flash-preview` / `gemini-3.1-flash-lite`) with Groq fallback
+- Hosting: Railway Cloud
+
+## Privacy & Crawling
+
+Authenticated patient routes, uploaded documents, shared care report tokens, and API endpoints are disallowed in `robots.txt` and excluded from `sitemap.xml`.

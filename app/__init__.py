@@ -2,7 +2,7 @@ import os
 import sys
 import threading
 from pathlib import Path
-from flask import Flask, render_template, session, jsonify, request
+from flask import Flask, render_template, session, jsonify, request, send_from_directory
 from config import Config
 from app.extensions import db, migrate, cors
 from app.utils.logger import setup_logger
@@ -68,11 +68,57 @@ def create_app(config_class=Config):
     def _ensure_schema_ready():
         if flask_app.extensions.get("schema_ready"):
             return
-        if request.path.startswith("/static/"):
+        if request.path.startswith("/static/") or request.path in (
+            "/favicon.ico",
+            "/robots.txt",
+            "/sitemap.xml",
+            "/llms.txt",
+            "/site.webmanifest",
+        ):
             return
         with _SCHEMA_SYNC_LOCK:
             if not flask_app.extensions.get("schema_ready"):
                 _bootstrap_database_state(flask_app)
+
+    @flask_app.route("/favicon.ico", methods=["GET"])
+    def favicon():
+        return send_from_directory(
+            Path(flask_app.static_folder) / "images",
+            "favicon.ico",
+            mimetype="image/vnd.microsoft.icon",
+        )
+
+    @flask_app.route("/robots.txt", methods=["GET"])
+    def robots_txt():
+        return send_from_directory(
+            flask_app.static_folder,
+            "robots.txt",
+            mimetype="text/plain; charset=utf-8",
+        )
+
+    @flask_app.route("/sitemap.xml", methods=["GET"])
+    def sitemap_xml():
+        return send_from_directory(
+            flask_app.static_folder,
+            "sitemap.xml",
+            mimetype="application/xml; charset=utf-8",
+        )
+
+    @flask_app.route("/llms.txt", methods=["GET"])
+    def llms_txt():
+        return send_from_directory(
+            flask_app.static_folder,
+            "llms.txt",
+            mimetype="text/plain; charset=utf-8",
+        )
+
+    @flask_app.route("/site.webmanifest", methods=["GET"])
+    def web_manifest():
+        return send_from_directory(
+            flask_app.static_folder,
+            "site.webmanifest",
+            mimetype="application/manifest+json",
+        )
 
     @flask_app.route("/health", methods=["GET"])
     def health_check():

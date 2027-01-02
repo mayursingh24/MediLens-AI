@@ -1,0 +1,29 @@
+{
+  "name": "MediLens AI — Medication Reconciliation & Safety Platform",
+  "short_name": "MediLens AI",
+  "description": "AI-assisted medication reconciliation and safety continuity platform for verifying prescriptions, hospital discharge changes, active-ingredient interactions, and family care.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F4F0",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "/static/images/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+User-agent: *
+Allow: /
+Allow: /preview
+Allow: /login
+Allow: /register
+Allow: /llms.txt
+Allow: /sitemap.xml
+Allow: /static/
+
+# Private, authenticated, and patient-data routes
+Disallow: /dashboard
+Disallow: /prescriptions/
+Disallow: /reconciliation/
+Disallow: /medicines/
+Disallow: /schedule/
+Disallow: /profiles/
+Disallow: /familycare/
+Disallow: /affordability
+Disallow: /timeline
+Disallow: /recallguard/
+Disallow: /pharmacy/
+Disallow: /assistant/
+Disallow: /registry
+Disallow: /evaluation
+Disallow: /care-report/
+Disallow: /api/
+Disallow: /logout
+Disallow: /health
+
+Sitemap: https://medilens-ai-production-d76e.up.railway.app/sitemap.xml
